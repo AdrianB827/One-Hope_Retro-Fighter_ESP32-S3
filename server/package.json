@@ -1,0 +1,7 @@
+{
+  "name": "retro-fighter-test-host",
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "node src/server.js", "test": "node --test" },
+  "engines": { "node": ">=22" }
+}
