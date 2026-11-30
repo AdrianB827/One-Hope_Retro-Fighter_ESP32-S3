@@ -5,7 +5,7 @@
 - Class: Lord
 - RGB Color: Purple
 - Playstyle: High-risk, high-damage offensive combat
-- Weapons: Greatsword and left prosthetic hand
+- Weapons: Greatsword and left prosthetic hand w/ claws
 - Hidden Passive: Solar Eclipse
 - Version: 1.0
 
