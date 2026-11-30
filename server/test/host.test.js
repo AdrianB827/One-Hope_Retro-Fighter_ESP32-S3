@@ -5,7 +5,7 @@ import { createHost } from '../src/server.js';
 import { rules } from '../src/rules.js';
 
 async function setup(t, options) {
-  const { server, match } = createHost(options);
+  const { server, match } = createHost({ ...options, party: { setLed: () => {} } });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   t.after(() => new Promise(resolve => { server.close(resolve); server.closeAllConnections(); }));
   const base = `http://127.0.0.1:${server.address().port}`;
@@ -148,7 +148,7 @@ test('lobby validates selections and the first player cannot attack early', asyn
 
 test('HTTP host serves the test page and rejects invalid request bodies', async t => {
   const h = await setup(t);
-  const page = await fetch(h.base);
+  const page = await fetch(h.base + '/diagnostics');
   assert.equal(page.status, 200);
   assert.match(await page.text(), /Select Jayden/);
   for (const body of ['{', 'null', '[]']) {

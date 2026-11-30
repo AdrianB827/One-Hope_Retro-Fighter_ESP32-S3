@@ -31,3 +31,15 @@ Automated results do not verify browser interactions, phone networking, Flutter 
 | Portable Android milestone | Complete match with two Android phones and ESP32; internet and laptop server disconnected; observe RGB cue | Pending team demonstration |
 
 Before December 2, confirm the protocol and provisional combat values with Adrian and Mina. Hardware results and course approval for standalone web play remain unresolved.
+
+## Party hub Task 1 — November 30, 2026
+
+Separate checkout: `codex/party-hub`, based on `feature/party-pack` `cd6cd7b` and the committed Nicholas branch `a997995`. The original checkout's uncommitted roster changes were preserved separately. The preceding entries describe the earlier Retro Fighter milestone.
+
+`cd server; npm test`: **21 passed, 0 failed** (10 existing HTTP tests and 11 party integration tests). `cd party; node --test`: **11 passed, 0 failed**, with Mina's rules and client unchanged.
+
+Real `ws` clients verified slots 1/2, host-only picks, countdown, third-player rejection, private RPS hands on immediate and periodic frames, full matches of all three games, rematch, reconnect/duplicate-socket handling, shortened injected disconnect expiry, explicit leave, malformed/oversized UTF-8 and fragmented messages, binary rejection, pong, periodic timers, route/asset delivery, coexistence with the HTTP match and shutdown. Production disconnect grace is 30 seconds. A local HTTP LED stand-in received the expected color GET; HTTP failures were surfaced. No physical LED was used.
+
+Browser check: two in-app browser tabs at `localhost:8765` and `127.0.0.1:8765` supplied separate localStorage identities. Both joined the same Node room. P1 selected RPS, both readied, and the match finished 3–0 with VICTORY for P1 and DEFEAT for P2. Before reveal, P2 saw only that P1 was locked in. Rematch returned to the lobby; P2's Ready restarted the countdown. Quit returned both to the game hub. Neither tab recorded console errors during the match. This was desktop browser validation, not a two-phone or mobile-layout test.
+
+The server printed its localhost URL, diagnostic route and LAN URL at startup. The temporary verification server used port 8765; the normal default remains 8080. Physical-phone LAN play, ESP32 LED forwarding, Android shell and Task 2 firmware remain pending.
