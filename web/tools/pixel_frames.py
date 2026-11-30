@@ -4,7 +4,7 @@ Frame: 24x24, slice 8. Gem: 11x11 (and 13x13 for the big top gem)."""
 from PIL import Image
 import os
 
-OUT = "/home/claude/work/pixel"
+OUT = "assets/ui"  # run from the repo root
 os.makedirs(OUT, exist_ok=True)
 N = 24
 C = 4  # chamfer (notched corner) size
