@@ -74,7 +74,6 @@ a bolt of yellow lightning toward his opponent.
 - DEF decreases from 50 to 40.
 - Both effects last for Lysander's next three turns.
 - The activation turn does not count toward the duration.
-- Repeated use refreshes the duration.
 - The stat modifications cannot stack.
 - Both ATK and DEF return to their original values
   after expiration.
