@@ -9,7 +9,7 @@ Owner: Mina. Branch: `feature/battle-layout`.
 - **Battle screen** in the README layout. Player 1 is on the left and Player 2 on the right, facing each other across a grassy field with the moon centered in a starry sky. Each fighter's full name, HP and MP sit in their top corner. The bottom panel shows four moves, each with the stat it scales with, its MP or HP cost, and its effect. On the opponent's turn it shows only "Player N's Turn...".
 - **Turn banner**: an ornate "Player 1's Turn" plate accented in the active fighter's color (white for Jayden, gold for Lysander), plus a small LED gem on that fighter's HUD.
 - **Victory screen** with a big **VICTORY**, after which the fight ends. In online play the loser sees **DEFEAT**. It offers Rematch or New Match, and Main Menu.
-- Character select is skipped for now. The matchup is fixed at **Jayden (P1) vs Lysander (P2)**.
+- **Character select.** All five fighters are playable, with portraits, HP and MP, five-segment ATK/DEF/ARC/SPD bars, LED color and all four moves. In same-screen play, P1 picks first and then P2. Online, you pick your own fighter, and the host falls back to Jayden if it doesn't support that fighter yet.
 
 ## Run it
 

@@ -211,7 +211,7 @@ canvas.layer{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;image
 .vstats b{display:block;font-family:var(--pixel);font-size:clamp(12px,1.4vw,16px);color:#fff;text-shadow:0 0 10px rgba(95,200,255,.5)}
 .vstats span{display:block;font-size:8px;line-height:1.5;color:var(--text-2);margin-top:5px}
 .victory .close{margin-top:12px;font:400 clamp(9px,1vw,12px)/1.5 var(--title);color:#ffd76b;text-shadow:0 0 12px rgba(255,215,107,.6),0 2px 0 var(--ink)}
-.victory .seriesline{margin-top:10px;font-size:9px;color:var(--text-2)}
+.victory .seriesline{margin-top:14px;font-size:9px;color:var(--text-2);text-align:center;width:100%}
 .victory .keys{font-family:var(--pixel);font-size:7px;color:var(--text-3);margin-top:12px}
 
 /* Match pacing chip + phase banner tint */
@@ -250,7 +250,70 @@ body.ko::after{content:"";position:fixed;inset:0;z-index:2;pointer-events:none;b
 .quake{animation:quake .07s steps(1) infinite}
 @keyframes quake{0%{transform:translate(4px,-3px)}25%{transform:translate(-5px,2px)}50%{transform:translate(3px,4px)}75%{transform:translate(-3px,-4px)}100%{transform:translate(0,0)}}
 body.quaking #battleArt,body.quaking #scene{animation:quake .06s steps(1) infinite}
+.flash.red{background:radial-gradient(circle at 50% 60%,#ffd0da,#ff3040 35%,rgba(160,0,40,0) 80%)}
 .flash.gold{background:radial-gradient(circle at var(--fx,50%) var(--fy,60%),#fff6c4,#ffd76b 30%,rgba(242,201,76,.0) 75%)}
+
+/* Character select */
+.sel-wrap{position:absolute;inset:0;display:grid;place-items:center;background:rgba(6,12,40,.62);backdrop-filter:blur(4px);overflow:auto;padding:16px}
+.sel-box{width:min(96vw,1080px);display:flex;flex-direction:column;gap:16px;margin:auto}
+.sel-head{text-align:center}.sel-head h2{margin:0;font:400 clamp(16px,2.4vw,28px)/1.3 var(--title)}
+.sel-head p{margin:8px 0 0;font-size:9px;color:var(--text-2);line-height:1.7}
+.sel-head p b{color:var(--pc,#fff);font-weight:400;text-shadow:0 0 8px var(--pc,#fff)}
+.sel-roster{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.sel-card{position:relative;--px:2px;padding:14px 6px 12px;display:flex;flex-direction:column;align-items:center;gap:7px;color:#fff;outline:none}
+.sel-card img{width:clamp(52px,7vw,92px);image-rendering:pixelated;image-rendering:crisp-edges;filter:drop-shadow(0 3px 0 rgba(0,0,0,.45))}
+.sel-card .nm{font-size:clamp(7px,.85vw,10px);text-shadow:0 2px 0 var(--ink)}.sel-card .cl{font-size:7px;color:var(--fc)}
+.sel-card.p2cur{--frame:var(--frame-rs);filter:drop-shadow(0 0 3px #ffd0da) drop-shadow(0 0 12px rgba(255,80,110,.8)) drop-shadow(0 3px 0 rgba(5,10,35,.85))}
+.sel-card .pk{position:absolute;top:-9px;font:7px var(--pixel);padding:4px 5px 3px;color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.sel-card .pk.p1{left:6px;background:#8fb2ff}.sel-card .pk.p2{right:6px;background:#ff9aa5}
+.sel-detail{--px:3px;padding:24px 28px}
+#selDetailIn{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr) minmax(0,1.25fr);gap:26px;align-items:center}
+.sd-sprite{display:grid;place-items:center;position:relative}
+.sd-sprite img{width:min(100%,190px);image-rendering:pixelated;image-rendering:crisp-edges;position:relative;z-index:1;animation:sdBob 1.6s steps(2) infinite}
+.sd-sprite::after{content:"";position:absolute;bottom:4px;width:70%;height:14px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--fc) 55%,transparent),transparent)}
+@keyframes sdBob{50%{transform:translateY(-3px)}}
+.sd-name{font:400 clamp(13px,1.6vw,19px)/1.3 var(--title)}.sd-cls{font-size:9px;color:var(--fc);margin-top:6px;display:flex;align-items:center;gap:8px}
+.sd-cls i{width:9px;height:9px;transform:rotate(45deg);background:var(--fc);box-shadow:0 0 8px var(--fc);display:inline-block}
+.sd-style{font-size:8px;line-height:1.8;color:var(--text-2);margin:10px 0 12px}
+.sd-res{display:grid;grid-template-columns:28px 1fr 46px;gap:6px 8px;align-items:center;font-size:8px;margin-bottom:10px}
+.sd-res .bar{height:9px}.sd-res .num{text-align:right}
+.seg-row{display:grid;grid-template-columns:30px 1fr 22px;gap:8px;align-items:center;font-size:8px;margin-top:6px}
+.segs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+.segs i{height:10px;background:#0a1238;border:1px solid #5d6a8f}
+.segs i.on{background:linear-gradient(180deg,#fff,var(--fc) 45%,color-mix(in srgb,var(--fc) 60%,#000));border-color:#fff}
+.sd-moves{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sd-move{padding:9px 10px;background:rgba(5,10,35,.55);border:1px solid rgba(196,210,248,.3);font-size:7.5px;line-height:1.7;color:var(--text-2)}
+.sd-move b{display:block;font-size:9px;font-weight:400;color:#fff;margin-bottom:3px}
+.sd-move .sgem{display:inline-block;width:7px;height:7px;margin-left:8px;transform:rotate(45deg);background:#ffd76b;box-shadow:0 0 6px #ffd76b;vertical-align:1px}
+.sd-move.sig{border-color:#ffd76b;box-shadow:inset 0 0 14px rgba(255,215,107,.18)}.sd-move.sig b{color:#ffd76b}
+.sel-actions{display:flex;justify-content:center;gap:16px}
+.sel-keys{text-align:center;font-size:7px;color:var(--text-3)}
+.move .meta .sigt{color:var(--ink);background:linear-gradient(180deg,#fff7d1,#ffd76b);border-color:#ffd76b}
+/* Signature cut-in */
+.cutin{position:fixed;inset:0;z-index:7;pointer-events:none;background:rgba(4,8,30,.6);animation:fadeIn .12s both;opacity:0}
+.cutin .band{position:absolute;left:-10%;right:-10%;top:50%;height:clamp(130px,26vh,230px);transform:translateY(-50%) skewY(-6deg);overflow:hidden;
+  background:linear-gradient(90deg,#060c2a,color-mix(in srgb,var(--fc) 45%,#0b1950) 45%,#060c2a);border-block:4px solid #fff;box-shadow:0 0 0 4px var(--ink),0 0 34px var(--fc);
+  display:flex;align-items:center;justify-content:center;gap:4vw;animation:bandIn .3s cubic-bezier(.2,.9,.2,1) both}
+.cutin .band::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.14) 0 2px,transparent 2px 46px);animation:speed .35s linear infinite}
+@keyframes speed{to{background-position:-46px 0}}@keyframes bandIn{from{transform:translate(-100%,-50%) skewY(-6deg)}}
+.cutin img{height:clamp(150px,30vh,260px);transform:skewY(6deg);image-rendering:pixelated;image-rendering:crisp-edges;position:relative;animation:portIn .45s .05s cubic-bezier(.2,.9,.2,1) both;filter:drop-shadow(0 0 12px var(--fc))}
+@keyframes portIn{from{transform:skewY(6deg) translateX(-40vw)}}
+.cutin .txt{transform:skewY(6deg);position:relative;animation:txtIn .4s .12s cubic-bezier(.2,.9,.2,1) both}@keyframes txtIn{from{transform:skewY(6deg) translateX(40vw);opacity:0}}
+.cutin small{display:block;font-size:clamp(8px,.9vw,11px);color:var(--fc);text-shadow:0 2px 0 var(--ink);margin-bottom:10px}
+.cutin b{display:block;font:400 clamp(20px,3.6vw,48px)/1.2 var(--title)}
+.cutin.out{opacity:0 !important;transition:opacity .2s}
+/* Blood Moon (Backstab instant defeat) */
+#bloodmoon{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .6s;mix-blend-mode:multiply;
+  background:radial-gradient(circle at 50% var(--my,15%),#ff2a3c 0 var(--mr,60px),#b0102a calc(var(--mr,60px) * 1.8),#5a1628 calc(var(--mr,60px) * 5),#3a0c1e 100%)}
+#bloodmoon.on{opacity:1}
+@media (max-width:760px){
+  .victory .inner{width:100%;padding:0 14px;box-sizing:border-box}
+  .victory .plate{width:100%;box-sizing:border-box;padding:18px 16px 30px}
+  .victory .row{flex-wrap:wrap;gap:10px}.victory .row .btn{min-width:0;flex:1 1 100px;padding-inline:10px}
+  .sel-roster{gap:6px}.sel-card{padding:10px 2px 8px}.sel-card .cl{display:none}.sel-card .nm{font-size:6.5px}
+  #selDetailIn{grid-template-columns:110px minmax(0,1fr);gap:14px}.sd-moves{grid-column:1/-1}.sd-sprite img{width:110px}
+  .sel-detail{padding:16px 14px}.sd-moves{grid-template-columns:1fr 1fr}
+}
 
 /* Floating numbers */
 #floaters{position:fixed;inset:0;pointer-events:none;z-index:4}
@@ -286,12 +349,12 @@ body.quaking #battleArt,body.quaking #scene{animation:quake .06s steps(1) infini
   -webkit-mask:radial-gradient(circle,#000 0,transparent 55%);mask:radial-gradient(circle,#000 0,transparent 55%)}
 @keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
 .victory .inner{position:relative;text-align:center;padding:0 4vw;display:flex;flex-direction:column;align-items:center}
-.victory h2{margin:0;font:400 clamp(36px,8vw,112px)/1.1 var(--title);letter-spacing:.02em}
+.victory h2{margin:0;font:400 clamp(26px,8vw,112px)/1.1 var(--title);letter-spacing:.02em;white-space:nowrap}
 .victory h2 span{display:inline-block;padding-inline:.12em;margin-inline:-.12em;animation:drop .55s cubic-bezier(.2,1.6,.4,1) both}
 .victory h2 .chrome{filter:drop-shadow(2px 0 0 #14216b) drop-shadow(-2px 0 0 #14216b) drop-shadow(0 2px 0 #14216b) drop-shadow(0 -2px 0 #14216b) drop-shadow(0 6px 0 var(--ink)) drop-shadow(0 0 28px rgba(140,190,255,.75))}
 .victory.defeat h2 .chrome{background:linear-gradient(180deg,#e6ebf7,#8d99b8 50%,#4b5677 56%,#a8b3cf);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(2px 0 0 #0a1238) drop-shadow(-2px 0 0 #0a1238) drop-shadow(0 2px 0 #0a1238) drop-shadow(0 -2px 0 #0a1238) drop-shadow(0 6px 0 #000)}
 @keyframes drop{0%{transform:translateY(-120px) scale(1.4);opacity:0}100%{transform:none;opacity:1}}
-.victory .plate{margin-top:18px;padding:20px clamp(30px,4vw,52px) 22px;--px:3px}
+.victory .plate{margin-top:18px;padding:20px clamp(30px,4vw,52px) 34px;--px:3px;text-align:center}
 .victory .who{font:400 clamp(10px,1.15vw,14px)/1.5 var(--ui);text-shadow:0 2px 0 var(--ink)}
 .victory .who b{color:var(--fc,#fff);text-shadow:0 0 12px var(--fc,#fff),0 2px 0 var(--ink)}
 .victory .stats{font-size:10px;color:var(--text-2);margin-top:4px}
@@ -353,7 +416,18 @@ body.quaking #battleArt,body.quaking #scene{animation:quake .06s steps(1) infini
     <button class="mbtn orn" data-act="options"><span class="gem l"></span><span class="gem r"></span><span class="gem t"></span><span class="gem b"></span><span class="cursor">▶</span>Options</button>
     <button class="mbtn orn" data-act="credits"><span class="gem l"></span><span class="gem r"></span><span class="gem t"></span><span class="gem b"></span><span class="cursor">▶</span>Credits</button>
   </nav>
-  <div class="footer"><span class="blink">PRESS ENTER</span> &nbsp;·&nbsp; DS 3870 DEMO BUILD v0.3</div>
+  <div class="footer"><span class="blink">PRESS ENTER</span> &nbsp;·&nbsp; DS 3870 DEMO BUILD v0.7</div>
+</section>
+
+<!-- CHARACTER SELECT -->
+<section id="select" class="screen" aria-label="Choose your fighter">
+  <div class="sel-wrap"><div class="sel-box">
+    <div class="sel-head"><h2 class="chrome" id="selTitle">Choose Your Fighter</h2><p id="selSub"></p></div>
+    <div class="sel-roster" id="selRoster" role="listbox" aria-label="Fighters"></div>
+    <div class="sel-detail orn" id="selDetail"><span class="gem t"></span><span class="gem l"></span><span class="gem r"></span><div id="selDetailIn"></div></div>
+    <div class="sel-actions"><button class="btn orn" id="selBack">Back</button><button class="btn orn sel" id="selLock">Lock In</button></div>
+    <div class="sel-keys">ARROWS CHOOSE · ENTER LOCK IN · ESC BACK</div>
+  </div></div>
 </section>
 
 <!-- CONNECT TO PLAYER -->
@@ -423,6 +497,7 @@ body.quaking #battleArt,body.quaking #scene{animation:quake .06s steps(1) infini
 </section>
 
 <div id="floaters"></div>
+<div id="bloodmoon" aria-hidden="true"></div>
 <div class="flash" id="flash"></div>
 <div class="toast orn" id="toast" role="alert"></div>
 
@@ -439,30 +514,58 @@ const CONFIG = {
   // Stats from README roster table. Colors from the RGB/LED column.
   fighters: {
     jayden:   { name: "Jayden Kamikage",  short: "Jayden",   cls: "Hero",      hp: 350, mp: 150, atk: 30, def: 30, arc: 30, spd: 30, color: "#FFFFFF", led: "FFFFFF",
+      style: "Balanced all-rounder with light and dark swords", signature: "luminescent-shadow",
       moves: ["crescent-fang", "radiant-light", "mothers-rosaria", "luminescent-shadow"] },
     lysander: { name: "Lysander Goldwyn", short: "Lysander", cls: "Warrior",   hp: 400, mp: 100, atk: 30, def: 50, arc: 20, spd: 10, color: "#F2C94C", led: "FFC000",
+      style: "Highest defense, slowest swing, huge claymore", signature: "stormbringer",
       moves: ["tempest-slash", "golden-vow", "lions-roar", "stormbringer"] },
-    sophia:   { name: "Sophia Fuyuki",    short: "Sophia",   cls: "Sorceress", hp: 270, mp: 200, atk: 10, def: 20, arc: 50, spd: 30, color: "#8FD3FF", led: "66CCFF", moves: [] },
-    zora:     { name: "Zora Dreamer",     short: "Zora",     cls: "Rogue",     hp: 250, mp: 160, atk: 40, def: 20, arc: 10, spd: 50, color: "#FF5D6C", led: "FF0000", moves: [] },
-    damon:    { name: "Damon Wolfbane",   short: "Damon",    cls: "Lord",      hp: 230, mp: 90,  atk: 50, def: 10, arc: 40, spd: 30, color: "#B07CFF", led: "8000FF", moves: [] },
+    sophia:   { name: "Sophia Fuyuki",    short: "Sophia",   cls: "Sorceress", hp: 270, mp: 200, atk: 10, def: 20, arc: 50, spd: 30, color: "#8FD3FF", led: "66CCFF",
+      style: "Arcana specialist with the biggest MP pool", signature: "shattered-dreams",
+      moves: ["glacier", "celestias-respite", "frozen-tomb", "shattered-dreams"] },
+    zora:     { name: "Zora Dreamer",     short: "Zora",     cls: "Rogue",     hp: 250, mp: 160, atk: 40, def: 20, arc: 10, spd: 50, color: "#FF5D6C", led: "FF0000",
+      style: "Fastest fighter, risky knife play", signature: "vengeance",
+      moves: ["devils-kiss", "bloodlust", "backstab", "vengeance"] },
+    damon:    { name: "Damon Wolfbane",   short: "Damon",    cls: "Lord",      hp: 230, mp: 90,  atk: 50, def: 10, arc: 40, spd: 30, color: "#B07CFF", led: "8000FF",
+      style: "Glass cannon who pays HP for power", signature: "twilight-moon",
+      moves: ["revenge-counter", "siphon", "fenrir", "twilight-moon"] },
   },
 
   // Moves: names, types, scaling and effects come from characters/*.md.
   // power / mp / hp costs are PLACEHOLDERS (marked TBD in the character files).
   moves: {
+    // Jayden
     "crescent-fang":      { name: "Crescent Fang",      type: "physical", scale: "ATK", power: 55, mp: 15, fx: "crescent",
                             effect: { kind: "darkness", target: "foe", turns: 3, perTurn: 5 }, text: "Inflicts Darkness: −5 HP per turn for 3 turns (ignores DEF)" },
     "radiant-light":      { name: "Radiant Light",      type: "arcana",   scale: "ARC", power: 60, mp: 20, fx: "radiant",
                             effect: { kind: "atkDown", target: "foe", turns: 2, amount: 10 }, text: "Lowers enemy ATK by 10 for 2 turns" },
     "mothers-rosaria":    { name: "Mother's Rosaria",   type: "utility",  scale: null,  power: 0,  mp: 20, fx: "rosaria",
                             effect: { kind: "regen", target: "self", turns: 3, pct: 5 }, text: "Restores 5% max HP per turn for 3 turns" },
-    "luminescent-shadow": { name: "Luminescent Shadow", type: "hybrid",   scale: "ATK+ARC", power: 95, mp: 45, fx: "xslash",
-                            effect: null, text: "Signature hybrid strike. Jayden's strongest attack" },
-    "tempest-slash":      { name: "Tempest Slash",      type: "physical", scale: "ATK", power: 50, mp: 10, fx: "tempest", effect: null, text: "Physical sword strike" },
-    "golden-vow":         { name: "Golden Vow",         type: "arcana",   scale: "ARC", power: 60, mp: 15, fx: "vow", effect: null, text: "Arcana strike" },
+    "luminescent-shadow": { name: "Luminescent Shadow", type: "hybrid",   scale: "ATK+ARC", power: 95, mp: 45, fx: "xslash", signature: true,
+                            effect: null, text: "Signature X-slash of light and darkness" },
+    // Lysander
+    "tempest-slash":      { name: "Tempest Slash",      type: "physical", scale: "ATK", power: 42, mp: 0, fx: "tempest", effect: null, text: "Diagonal wind slash. Free to use" },
+    "golden-vow":         { name: "Golden Vow",         type: "arcana",   scale: "ARC", power: 60, mp: 15, fx: "vow", effect: null, text: "Golden lightning from his open hand" },
     "lions-roar":         { name: "Lion's Roar",        type: "utility",  scale: null,  power: 0,  mp: 15, fx: "roar",
                             effect: { kind: "roar", target: "self", turns: 3, atk: 10, def: -10 }, text: "+10 ATK, −10 DEF for 3 turns" },
-    "stormbringer":       { name: "Stormbringer",       type: "physical", scale: "ATK", power: 100, mp: 30, hpCost: 25, fx: "storm", effect: null, text: "Massive blow. Costs HP and MP" },
+    "stormbringer":       { name: "Stormbringer",       type: "physical", scale: "ATK", power: 100, mp: 30, hpCost: 25, fx: "storm", signature: true, effect: null, text: "Crimson-lightning slash. Costs HP and MP" },
+    // Sophia
+    "glacier":            { name: "Glacier",            type: "arcana",   scale: "ARC", power: 58, mp: 18, fx: "glacier", effect: null, text: "Jagged glass erupts from the ground" },
+    "celestias-respite":  { name: "Celestia's Respite", type: "physical", scale: "ATK", power: 16, mp: 20, heal: 10, fx: "respite", effect: null, text: "Heal 10% max HP, then a grimoire bonk" },
+    "frozen-tomb":        { name: "Frozen Tomb",        type: "utility",  scale: null,  power: 0,  mp: 22, fx: "tomb",
+                            effect: { kind: "shield", target: "self", turns: 99, pct: 50 }, text: "Glass shell: 50% less damage until her next turn" },
+    "shattered-dreams":   { name: "Shattered Dreams",   type: "arcana",   scale: "ARC", power: 105, mp: 60, fx: "dreams", signature: true, effect: null, text: "Shatters a glass replica of the foe" },
+    // Zora
+    "devils-kiss":        { name: "Devil's Kiss",       type: "physical", scale: "ATK", power: 44, mp: 8, fx: "kiss", effect: null, text: "Muay Thai roundhouse kick" },
+    "bloodlust":          { name: "Bloodlust",          type: "physical", scale: "ATK+SPD", stats: ["atk", "spd"], power: 50, mp: 18, fx: "bloodlust",
+                            effect: { kind: "defDown", target: "foe", turns: 2, amount: 10 }, text: "Roll, lunge, slash. Enemy DEF −10 for 2 turns" },
+    "backstab":           { name: "Backstab",           type: "physical", scale: "ATK", power: 48, mp: 20, instakill: 0.05, fx: "backstab", effect: null, text: "5% chance to instantly defeat (Blood Moon)" },
+    "vengeance":          { name: "Vengeance",          type: "physical", scale: "ATK+LOST HP", power: 55, missingHpBonus: 1.6, mp: 40, fx: "vengeance", signature: true, effect: null, text: "Hits harder the more HP Zora has lost" },
+    // Damon
+    "revenge-counter":    { name: "Revenge Counter",    type: "physical", scale: "ATK", power: 50, mp: 0, revenge: 0.25, fx: "counter", effect: null, text: "+25% damage if Damon was hit last turn" },
+    "siphon":             { name: "Siphon",             type: "drain",    scale: "DRAIN", power: 0, mp: 10, drain: { hp: 18, mp: 25 }, fx: "siphon", effect: null, text: "Claw that steals 18 HP and 25 MP" },
+    "fenrir":             { name: "Fenrir",             type: "physical", scale: "ATK", power: 82, mp: 0, hpCost: 25, fx: "fenrir",
+                            effect: { kind: "defDown", target: "foe", turns: 2, amount: 10, refresh: true }, text: "Prosthetic blast. Costs HP. Enemy DEF −10" },
+    "twilight-moon":      { name: "Twilight Moon",      type: "arcana",   scale: "ARC", power: 112, mp: 0, hpCost: 35, fx: "twilight", signature: true, effect: null, text: "Crescent claw wave. Costs HP" },
     // Nicholas's current dev host (ruleset development-xslash-v1) only knows this move.
     "x-slash":            { name: "X-Slash",            type: "physical", scale: "ATK", power: null, mp: 10, fx: "xslash", effect: null, text: "Dev host fixture: fixed 50 damage" },
   },
@@ -493,6 +596,7 @@ const CONFIG = {
   // Music in /audio (repo root). Used when this page is served next to it; otherwise silently skipped.
   music: {
     menu:    "../audio/Main Menu Theme - Fantasy Adventure Quest by Alex Morgan.mp3",
+    select:  "../audio/Character Select Theme - Cyberpunk Moonlight Sonata by Joth.mp3",
     battle:  "../audio/Battle Theme - Japanese Gaming Boss Battle Music by OpenMindAudio.mp3",
     victory: "../audio/Victory Screen Theme - Video Game Pixel Chiptune Music by Alex Morgan.mp3",
   },
@@ -866,7 +970,7 @@ const R = (() => {
     ctx.save(); ctx.globalAlpha = f.alpha;
     const x = Math.round(f.x + f.lunge * f.facing), y = Math.round(f.y - (f.hop || 0));
     if (f.pose === "defeated") { ctx.translate(x - 6 * f.facing, y - 8); ctx.rotate(-Math.PI / 2 * f.facing); }
-    else ctx.translate(x, y);
+    else { ctx.translate(x, y); if (f.rot) { ctx.translate(0, -16); ctx.rotate(f.rot); ctx.translate(0, 16); } }
     ctx.scale(f.facing, 1);
     ctx.drawImage(off, -48, -80);
     ctx.restore();
@@ -878,6 +982,11 @@ const R = (() => {
     if (st.darkness) for (let i = 0; i < 6; i++) { const a = t * 2 + i * 1.05, yy = ((t * 14 + i * 9) % 30); ctx.globalAlpha = 0.6 * (1 - yy / 30); rect(ctx, f.x + Math.cos(a) * 9, f.y - 4 - yy, 2, 2, i % 2 ? "#3b2a6b" : "#7b5cd6"); }
     if (st.regen) { ctx.globalAlpha = 0.35 + 0.15 * Math.sin(t * 4); ring(ctx, f.x, f.y - 16, 14, 20, "#e8fff4", 0.05); ctx.globalAlpha = .12; disc(ctx, f.x, f.y - 16, 13, "#ffffff"); }
     if (st.roar) for (let i = 0; i < 5; i++) { const yy = (t * 20 + i * 7) % 28; ctx.globalAlpha = 0.7 * (1 - yy / 28); rect(ctx, f.x - 10 + i * 5, f.y - 2 - yy, 1, 3, "#ffd76b"); }
+    if (st.shield) { const sx = f.x, sy = f.y; ctx.globalAlpha = .18; disc(ctx, sx, sy - 16, 15, "#bfe6ff"); ctx.globalAlpha = .9;
+      const P = [[0, -36], [14, -28], [15, -6], [0, 2], [-15, -6], [-14, -28]];
+      for (let i = 0; i < 6; i++) { const [x0, y0] = P[i], [x1, y1] = P[(i + 1) % 6]; line(ctx, sx + x0, sy + y0, sx + x1, sy + y1, i % 2 ? "#bfe6ff" : "#ffffff"); }
+      const g = (t * 30) % 40 - 36; ctx.globalAlpha = .7; line(ctx, sx - 10, sy + g, sx - 4, sy + g - 6, "#ffffff"); }
+    if (st.defDown) { ctx.globalAlpha = .85; rect(ctx, f.x - 12, f.y - 41, 4, 5, "#ff9aa5"); rect(ctx, f.x - 11, f.y - 39, 1, 3, "#5a1010"); }
     if (st.atkDown) { ctx.globalAlpha = .8; rect(ctx, f.x + 9, f.y - 40, 1, 4, "#ff9aa5"); rect(ctx, f.x + 8, f.y - 37, 3, 1, "#ff9aa5"); }
     ctx.globalAlpha = 1;
   }
@@ -895,10 +1004,10 @@ const R = (() => {
     beamDown(x, y, color, w = 10) { addVfx({ life: .7, draw(k) { const a = k < .2 ? k / .2 : 1 - (k - .2) / .8; ctx.globalAlpha = a * .85; rect(ctx, x - w / 2, 0, w, y, color); ctx.globalAlpha = a; rect(ctx, x - 1, 0, 2, y, "#ffffff"); ctx.globalAlpha = a * .5; disc(ctx, x, y - 6, Math.round(w * (1 + k)), color); } }); },
     rings(x, y, color) { addVfx({ life: .8, draw(k) { for (let i = 0; i < 3; i++) { const kk = clamp(k * 1.4 - i * .2, 0, 1); if (!kk) continue; ctx.globalAlpha = 1 - kk; ring(ctx, x, y, 6 + kk * 40, 4 + kk * 22, color, .04); } } }); },
     star(x, y, color = "#ffffff") { addVfx({ life: .6, draw(k) { const r = 3 + k * 10; ctx.globalAlpha = k < .7 ? 1 : 1 - (k - .7) / .3; for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + i * 1.2566; line(ctx, x, y, x + Math.cos(a) * r, y + Math.sin(a) * r, color, 2); } disc(ctx, x, y, Math.round(r / 3), "#ffffff"); } }); },
-    lightning(x, y) { const pts = []; let xx = x + 10; for (let yy = 0; yy < y; yy += 6) { pts.push([xx, yy]); xx += (Math.random() - .5) * 10; } pts.push([x, y - 10]);
-      addVfx({ life: .5, draw(k) { ctx.globalAlpha = (Math.floor(k * 10) % 2 ? .4 : 1) * (1 - k); for (let i = 1; i < pts.length; i++) { line(ctx, pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], "#fff6c4", 3); line(ctx, pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], "#ffffff", 1); } } }); },
-    afterimage(f) { const x = f.x + f.lunge * f.facing, snap = document.createElement("canvas"); snap.width = snap.height = 96; const sc = snap.getContext("2d"); drawBody(sc, LOOKS[f.id] || LOOKS.jayden, f.pose, t);
-      sc.globalCompositeOperation = "source-atop"; sc.fillStyle = "#8fb2ff"; sc.globalAlpha = .5; sc.fillRect(0, 0, 96, 96);
+    lightning(x, y, col = "#fff6c4", core = "#ffffff") { const pts = []; let xx = x + 10; for (let yy = 0; yy < y; yy += 6) { pts.push([xx, yy]); xx += (Math.random() - .5) * 10; } pts.push([x, y - 10]);
+      addVfx({ life: .5, draw(k) { ctx.globalAlpha = (Math.floor(k * 10) % 2 ? .4 : 1) * (1 - k); for (let i = 1; i < pts.length; i++) { line(ctx, pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], col, 3); line(ctx, pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], core, 1); } } }); },
+    afterimage(f, col = "#8fb2ff") { const x = f.x + f.lunge * f.facing, snap = document.createElement("canvas"); snap.width = snap.height = 96; const sc = snap.getContext("2d"); drawBody(sc, LOOKS[f.id] || LOOKS.jayden, f.pose, t);
+      sc.globalCompositeOperation = "source-atop"; sc.fillStyle = col; sc.globalAlpha = .5; sc.fillRect(0, 0, 96, 96);
       addVfx({ life: .3, draw(k) { ctx.globalAlpha = .45 * (1 - k); ctx.save(); ctx.translate(Math.round(x), f.y); ctx.scale(f.facing, 1); ctx.drawImage(snap, -48, -80); ctx.restore(); } }); },
     shockwave(x, y, color, maxR = 160) { addVfx({ life: .75, draw(k) { const r = 6 + (maxR - 6) * (1 - Math.pow(1 - k, 2.2)); ctx.globalAlpha = (1 - k) * .9;
       for (let w = 0; w < 3; w++) ring(ctx, x, y, r - w, (r - w) * .42, w ? color : "#ffffff", Math.max(.006, 1 / r)); } }); },
@@ -912,6 +1021,32 @@ const R = (() => {
       disc(ctx, x - R(9), y - R(11), R(3), "#f2c94c"); disc(ctx, x + R(9), y - R(11), R(3), "#f2c94c");
       rect(ctx, x - R(5), y - R(3), R(3), R(2), "#3b2a05"); rect(ctx, x + R(2), y - R(3), R(3), R(2), "#3b2a05");
       rect(ctx, x - R(2), y + R(1), R(4), R(2), "#7a4a10"); rect(ctx, x - R(4), y + R(4), R(8), R(5), "#5a1010"); rect(ctx, x - R(3), y + R(4), R(1), R(2), "#ffffff"); rect(ctx, x + R(2), y + R(4), R(1), R(2), "#ffffff"); } }); },
+    bolt(x0, y0, x1, y1, col = "#ffe066", life = .45) { const pts = []; for (let i = 0; i <= 10; i++) { const k = i / 10, edge = i && i < 10; pts.push([lerp(x0, x1, k) + (edge ? (Math.random() - .5) * 4 : 0), lerp(y0, y1, k) + (edge ? (Math.random() - .5) * 12 : 0)]); }
+      addVfx({ life, draw(k) { ctx.globalAlpha = (Math.floor(k * 14) % 2 ? .45 : 1) * (1 - k); for (let i = 1; i < pts.length; i++) { line(ctx, pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], col, 3); line(ctx, pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], "#ffffff", 1); } } }); },
+    wind(x, y, dir, life = .5) { const L = Array.from({ length: 9 }, () => ({ y: y + (Math.random() - .5) * 26, o: Math.random() * 20, w: 6 + Math.random() * 10 }));
+      addVfx({ life, draw(k) { ctx.globalAlpha = .8 * (1 - k); for (const l of L) rect(ctx, x + (l.o + k * 60) * dir - (dir < 0 ? l.w : 0), l.y, l.w, 1, "#e8f6ff"); } }); },
+    spike(x, gy, h) { const w = Math.max(4, h * .38); addVfx({ life: .95, draw(k) { const g = Math.min(1, k * 6), hh = Math.round(h * g), a = k > .7 ? (1 - k) / .3 : 1; ctx.globalAlpha = a;
+      for (let r = 0; r < hh; r++) { const ww = Math.max(1, Math.round(w * (1 - r / h))); rect(ctx, x - ww / 2, gy - r, ww, 1, r % 4 ? "#8fd3ff" : "#cfe8ff"); rect(ctx, x - ww / 2, gy - r, 1, 1, "#ffffff"); } } }); },
+    shards(x, y, n = 18, col = "#bfe6ff") { const ps = Array.from({ length: n }, () => ({ a: Math.random() * 6.28, v: 25 + Math.random() * 70, s: Math.random() < .5 })); addVfx({ life: .8, draw(k) { ctx.globalAlpha = 1 - k;
+      for (const q of ps) { const px2 = x + Math.cos(q.a) * q.v * k, py2 = y + Math.sin(q.a) * q.v * k + 40 * k * k; rect(ctx, px2, py2, q.s ? 3 : 1, q.s ? 1 : 3, k < .25 ? "#ffffff" : col); } } }); },
+    replica(f, x, life) { const snap = document.createElement("canvas"); snap.width = snap.height = 96; const sc = snap.getContext("2d"); drawBody(sc, LOOKS[f.id] || LOOKS.jayden, "idle", t);
+      sc.globalCompositeOperation = "source-atop"; sc.globalAlpha = .7; sc.fillStyle = "#bfe6ff"; sc.fillRect(0, 0, 96, 96);
+      return addVfx({ life, draw(k) { ctx.globalAlpha = Math.min(.75, k * 2.2); ctx.save(); ctx.translate(Math.round(x), f.y); ctx.scale(f.facing, 1); ctx.drawImage(snap, -48, -80); ctx.restore();
+        ctx.globalAlpha = .6; if (Math.floor(t * 8) % 3 === 0) rect(ctx, x - 8 + (t * 40) % 16, f.y - 30, 1, 3, "#ffffff"); } }); },
+    rapier(f, life) { return addVfx({ life, draw(k) { const hx = f.x + (f.lunge + 12) * f.facing, hy = f.y - 18, L = Math.min(18, k * 60); ctx.globalAlpha = 1;
+      line(ctx, hx, hy, hx + L * f.facing, hy - 1, "#bfe6ff", 2); rect(ctx, hx + L * f.facing, hy - 2, 1, 1, "#ffffff"); rect(ctx, hx - 1, hy - 3, 2, 6, "#e8f6ff"); } }); },
+    eye(f, ms, col = "#ff2040") { addVfx({ life: ms / 1000, draw(k) { const x = f.x + (2 + f.lunge) * f.facing, y = f.y - (f.hop || 0) - 28; ctx.globalAlpha = .35 + .25 * Math.sin(t * 20); disc(ctx, x, y, 3, col); ctx.globalAlpha = 1; rect(ctx, x - 1, y, 2, 1, col); rect(ctx, x, y, 1, 1, "#ffffff"); } }); },
+    charge(x, y, col, life) { addVfx({ life, draw(k) { const r = Math.round(2 + k * 7 + Math.sin(t * 30) * 1); ctx.globalAlpha = .35; disc(ctx, x, y, r + 3, col); ctx.globalAlpha = 1; disc(ctx, x, y, r, col); disc(ctx, x, y, Math.max(1, r - 3), "#ffffff");
+      for (let i = 0; i < 6; i++) { const a = i * 1.05 + t * 3, d = 18 * (1 - ((k * 3 + i / 6) % 1)); rect(ctx, x + Math.cos(a) * d, y + Math.sin(a) * d, 1, 1, col); } } }); },
+    beam(x0, y0, x1, y1, col, life = .35) { addVfx({ life, draw(k) { const w = Math.max(1, Math.round(6 * (1 - k))); ctx.globalAlpha = 1 - k * .6; line(ctx, x0, y0, x1, y1, col, w + 2); line(ctx, x0, y0, x1, y1, "#ffffff", Math.max(1, w - 2)); } }); },
+    boom(x, y, col) { addVfx({ life: .7, draw(k) { const r = Math.round(4 + k * 30); ctx.globalAlpha = (1 - k) * .8; disc(ctx, x, y, r, col); ctx.globalAlpha = 1 - k; disc(ctx, x, y, Math.max(1, Math.round(14 * (1 - k))), "#ffffff"); ring(ctx, x, y, r + 6, (r + 6) * .6, "#ffffff", .05); } }); },
+    claws(x, y, col) { addVfx({ life: .8, draw(k) { for (let i = 0; i < 3; i++) { const kk = clamp(k * 4 - i * .4, 0, 1); if (!kk) continue; ctx.globalAlpha = 1 - k; const yy = y - 8 + i * 8, L = 26 * kk; line(ctx, x + 13, yy - 3, x + 13 - L, yy + 3, col, 2); line(ctx, x + 13, yy - 3, x + 13 - L, yy + 3, "#ffffff", 1); } } }); },
+    stream(x0, y0, x1, y1, cols, life = .9) { const ps = Array.from({ length: 22 }, (_, i) => ({ d: i / 22, j: (Math.random() - .5) * 14, c: cols[i % cols.length] }));
+      addVfx({ life, draw(k) { for (const q of ps) { const u = clamp(k * 1.6 - q.d * .6, 0, 1); if (!u || u >= 1) continue; ctx.globalAlpha = 1; rect(ctx, lerp(x0, x1, u), lerp(y0, y1, u) + Math.sin(u * 3.14) * q.j, 2, 2, q.c); } } }); },
+    crescent(x0, x1, y, dir, col, life = .55) { addVfx({ life, draw(k) { const x = lerp(x0, x1, k), R2 = 26; ctx.globalAlpha = 1;
+      for (let a = -1.25; a <= 1.25; a += .03) for (let r = R2 - 7; r <= R2; r++) { const w = 1 - Math.abs(a) / 1.25; if (r < R2 - 7 * w) continue; rect(ctx, x + Math.cos(a) * r * dir - R2 * .6 * dir, y + Math.sin(a) * r * 1.3, 1, 1, r > R2 - 2 ? "#ffffff" : col); }
+      for (let i = 0; i < 3; i++) line(ctx, x - 14 * dir, y - 12 + i * 12, x + 4 * dir, y - 15 + i * 12, "#e8d8ff", 1);
+      ctx.globalAlpha = .5; for (let i = 1; i < 6; i++) rect(ctx, x - i * 7 * dir, y - 20 + i * 5, 2, 2, col); } }); },
     pulse(x, y, color) { addVfx({ life: .45, draw(k) { ctx.globalAlpha = .7 * (1 - k); ring(ctx, x, y, 8 + k * 14, 10 + k * 18, color, .05); } }); },
   };
 
@@ -938,6 +1073,9 @@ const R = (() => {
     setMode(m) { mode = m; vfx.length = 0; BattleArt.show(m === "battle"); layoutFighters(); },
     mode: () => mode,
     centerX: () => Math.round(W / 2), scale: () => S,
+    portrait(id, pose = "idle", sc = 4, crop = "full") { const c = document.createElement("canvas"); c.width = c.height = 96; drawBody(c.getContext("2d"), LOOKS[id] || LOOKS.jayden, pose, .25);
+      const [cx, cy, cw, ch] = crop === "bust" ? [28, 40, 40, 30] : [20, 34, 56, 52]; const o = document.createElement("canvas"); o.width = cw * sc; o.height = ch * sc;
+      const g = o.getContext("2d"); g.imageSmoothingEnabled = false; g.drawImage(c, cx, cy, cw, ch, 0, 0, cw * sc, ch * sc); return o.toDataURL(); },
     setFighters(ids) { ids.forEach((id, i) => fighters[i] = { id, side: i, walkTo: null, dance: false, hop: 0, danceT: 0, facing: i === 0 ? 1 : -1, pose: "idle", lunge: 0, flash: 0, alpha: 1, status: null, x: 0, y: 0 }); layoutFighters(); },
     fighter: i => fighters[i],
     shake: v => { shake = Math.max(shake, v); },
@@ -966,13 +1104,15 @@ function createLocalMatch(p1, p2) {
   const stat = (p, key) => {
     const base = F(p.fighterId)[key]; let v = base;
     if (key === "atk" && p.effects.atkDown) v -= p.effects.atkDown.amount;
+    if (key === "def" && p.effects.defDown) v -= p.effects.defDown.amount;
     if (p.effects.roar) v += key === "atk" ? p.effects.roar.atk : key === "def" ? p.effects.roar.def : 0;
     return key === "atk" || key === "def" ? Math.max(CONFIG.rules.statMin, v) : v;
   };
   function damageOf(move, a, d) {
     const def = stat(d, "def");
     const factor = s => 1 + (s - def) / 100;
-    let k = move.type === "arcana" ? factor(stat(a, "arc")) : move.type === "hybrid" ? (factor(stat(a, "atk")) + factor(stat(a, "arc"))) / 2 : factor(stat(a, "atk"));
+    const keys = move.stats || ({ arcana: ["arc"], hybrid: ["atk", "arc"] }[move.type]) || ["atk"];
+    const k = keys.reduce((sum, key) => sum + factor(stat(a, key)), 0) / keys.length;
     return Math.max(1, Math.round(move.power * k));
   }
   function canUse(p, moveId) {
@@ -984,6 +1124,7 @@ function createLocalMatch(p1, p2) {
   // Start-of-turn effects for the player about to act. Returns list of tick events for animation.
   function startTurn() {
     const p = players[state.activePlayer - 1], ticks = [];
+    if (p.effects.shield) { delete p.effects.shield; ticks.push({ kind: "shatter", playerId: p.id }); } // Frozen Tomb lasts until her next turn
     if (p.effects.darkness) { const dmg = Math.min(p.hp, p.effects.darkness.perTurn); p.hp -= dmg; ticks.push({ kind: "darkness", playerId: p.id, amount: dmg }); }
     if (p.effects.regen && p.hp > 0 && !pacing(state.turnCount).heal) { ticks.push({ kind: "noheal", playerId: p.id, amount: 0 }); }
     else if (p.effects.regen && p.hp > 0) { const max = F(p.fighterId).hp; const heal = Math.min(max - p.hp, Math.round(max * p.effects.regen.pct / 100)); p.hp += heal; ticks.push({ kind: "regen", playerId: p.id, amount: heal }); }
@@ -1003,10 +1144,27 @@ function createLocalMatch(p1, p2) {
       const m = M(moveId), why = canUse(a, moveId); if (why) throw Error(why);
       a.mp -= m.mp; ev.mpCost = m.mp; if (m.hpCost) { a.hp -= m.hpCost; ev.hpCost = m.hpCost; }
       const pc = pacing(state.turnCount); ev.mult = pc.mult;
-      if (m.power) { ev.damage = Math.min(d.hp, Math.max(1, Math.round(damageOf(m, a, d) * pc.mult))); d.hp -= ev.damage; }
+      if (m.heal) { if (pc.heal) { const max = F(a.fighterId).hp; ev.heal = Math.min(max - a.hp, Math.round(max * m.heal / 100)); a.hp += ev.heal; } else ev.noheal = true; }
+      if (m.power) {
+        let dmg = damageOf(m, a, d) * pc.mult;
+        if (m.missingHpBonus) dmg *= 1 + (1 - a.hp / F(a.fighterId).hp) * m.missingHpBonus;
+        if (m.revenge && a.wasHit) { dmg *= 1 + m.revenge; ev.revenge = true; }
+        if (d.effects.shield) { dmg *= 1 - d.effects.shield.pct / 100; ev.shielded = true; }
+        ev.damage = Math.min(d.hp, Math.max(1, Math.round(dmg)));
+        if (m.instakill && Math.random() < m.instakill) { ev.instakill = true; ev.damage = d.hp; }
+        d.hp -= ev.damage;
+      }
+      if (m.drain) {
+        const hp = Math.min(d.hp, m.drain.hp), take = Math.min(d.mp, m.drain.mp), fa = F(a.fighterId);
+        d.hp -= hp; d.mp -= take; ev.damage += hp;
+        const gh = pc.heal ? Math.min(fa.hp - a.hp, hp) : 0, gm = Math.min(fa.mp - a.mp, take); a.hp += gh; a.mp += gm;
+        ev.drain = { hp: gh, mp: gm };
+      }
+      if (ev.damage > 0) d.wasHit = true;
+      a.wasHit = false;
       if (m.effect) {
         const tgt = m.effect.target === "self" ? a : d;
-        if (tgt.effects[m.effect.kind]) ev.blocked = m.effect.kind; // README: no stacking or refreshing while active
+        if (tgt.effects[m.effect.kind] && !m.effect.refresh) ev.blocked = m.effect.kind; // README: no stacking or refreshing while active
         else { tgt.effects[m.effect.kind] = { ...m.effect, fresh: tgt === a }; ev.applied = { kind: m.effect.kind, playerId: tgt.id }; }
       }
     }
@@ -1061,7 +1219,7 @@ class OnlineSession {
    ====================================================================================== */
 const Screens = {
   show(id) {
-    const under = { pause: "battle", options: "menu", credits: "menu", connect: "menu" }[id]; // dialogs sit over the screen behind them
+    const under = { pause: "battle", options: "menu", credits: "menu", connect: "menu", select: "menu" }[id]; // dialogs sit over the screen behind them
     $$(".screen").forEach(s => s.classList.toggle("on", s.id === id || s.id === under)); this.current = id;
   },
   current: "menu",
@@ -1080,8 +1238,8 @@ const Menu = {
   open() { Screens.show("menu"); R.setMode("menu"); Sound.music("menu"); this.sel(this.idx); layoutMenu(); },
   go(act) {
     Sound.unlock(); Sound.sfx("select");
-    if (act === "local") Battle.startLocal();
-    if (act === "online") Connect.open();
+    if (act === "local") Select.open("local", picks => Battle.startLocal(picks));
+    if (act === "online") Select.open("online", picks => { Connect.wanted = picks[1]; Connect.open(); });
     if (act === "options") Options.open();
     if (act === "credits") { Screens.show("credits"); }
   },
@@ -1123,6 +1281,44 @@ function layoutMenu() {
 }
 addEventListener("resize", () => { if (Screens.current === "menu") { layoutMenu(); R.setMode("menu"); } });
 
+/* --- Character select: same-screen picks P1 then P2; online picks just "you" --- */
+const Select = {
+  ids: ["jayden", "lysander", "sophia", "zora", "damon"], idx: 0, step: 1, picks: {}, mode: "local", onDone: null, cache: {},
+  img(id, pose, sc) { const k = id + pose + sc; return this.cache[k] ||= R.portrait(id, pose, sc); },
+  open(mode, onDone) { this.mode = mode; this.onDone = onDone; this.step = 1; this.picks = {}; this.idx = Math.max(0, this.ids.indexOf(Battle.picks?.[1] || "jayden"));
+    Screens.show("select"); R.setMode("menu"); Sound.music("select"); this.render(); },
+  render() {
+    const cur = this.ids[this.idx], f = F(cur), local = this.mode === "local", pc = this.step === 1 ? "#8fb2ff" : "#ff9aa5";
+    $("#selTitle").textContent = local ? `Player ${this.step} · Choose Your Fighter` : "Choose Your Fighter";
+    const sub = $("#selSub"); sub.style.setProperty("--pc", pc);
+    sub.innerHTML = local ? (this.step === 1 ? "<b>Player 1</b> picks first. Player 2 picks next." : `<b>Player 2</b>, your turn. Player 1 is ${esc(F(this.picks[1]).short)}.`)
+      : "Pick who you'll play online. The match host decides which fighters it supports.";
+    $("#selRoster").innerHTML = this.ids.map((id, i) => { const g = F(id), on = i === this.idx;
+      return `<button class="sel-card orn ${on ? (this.step === 2 && local ? "p2cur" : "sel") : ""}" data-pick="${i}" role="option" aria-selected="${on}" style="--fc:${g.color}">
+        ${this.picks[1] === id ? `<span class="pk p1">P1</span>` : ""}${on && this.step === 2 && local ? `<span class="pk p2">P2</span>` : ""}
+        <img src="${this.img(id, "idle", 3)}" alt=""><span class="nm">${esc(g.short)}</span><span class="cl">${esc(g.cls)}</span></button>`; }).join("");
+    const seg = (lbl, v) => `<div class="seg-row"><span>${lbl}</span><span class="segs">${[1, 2, 3, 4, 5].map(n => `<i class="${v >= n * 10 ? "on" : ""}"></i>`).join("")}</span><span>${v}</span></div>`;
+    const bar = (v, max, cls) => `<div class="bar ${cls}"><i class="fill" style="width:${v / max * 100}%"></i></div>`;
+    $("#selDetail").style.setProperty("--fc", f.color);
+    $("#selDetailIn").innerHTML = `<div class="sd-sprite"><img src="${this.img(cur, "victory", 4)}" alt="${esc(f.name)}"></div>
+      <div><div class="sd-name chrome">${esc(f.name)}</div><div class="sd-cls"><i></i>${esc(f.cls)} · LED ${esc(f.led)}</div><div class="sd-style">${esc(f.style || "")}</div>
+        <div class="sd-res"><span>HP</span>${bar(f.hp, 400, "hp")}<span class="num">${f.hp}</span><span>MP</span>${bar(f.mp, 200, "mp")}<span class="num">${f.mp}</span></div>
+        ${seg("ATK", f.atk)}${seg("DEF", f.def)}${seg("ARC", f.arc)}${seg("SPD", f.spd)}</div>
+      <div class="sd-moves">${f.moves.map(id => { const m = M(id); return `<div class="sd-move ${m.signature ? "sig" : ""}"><b>${esc(m.name)}${m.signature ? `<span class="sgem"></span>` : ""}</b>${esc(m.scale || "UTILITY")} · ${m.mp} MP${m.hpCost ? ` · ${m.hpCost} HP` : ""}<br>${esc(m.text)}</div>`; }).join("")}</div>`;
+    $("#selLock").textContent = local ? `Lock In P${this.step}` : "Lock In";
+  },
+  move(d) { this.idx = (this.idx + d + this.ids.length) % this.ids.length; Sound.sfx("move"); this.render(); },
+  lock() {
+    const id = this.ids[this.idx]; this.picks[this.step] = id; Sound.sfx("select"); ledSignal(id);
+    if (this.mode === "local" && this.step === 1) { this.step = 2; Sound.sfx("buff"); this.render(); return; }
+    Sound.sfx("buff"); this.onDone?.(this.picks);
+  },
+  back() { Sound.sfx("back"); if (this.mode === "local" && this.step === 2) { this.step = 1; delete this.picks[1]; this.render(); } else Menu.open(); },
+};
+$("#selRoster").addEventListener("click", e => { const b = e.target.closest("[data-pick]"); if (!b) return; const i = +b.dataset.pick; if (i === Select.idx) Select.lock(); else { Select.idx = i; Sound.sfx("move"); Select.render(); } });
+$("#selLock").addEventListener("click", () => Select.lock());
+$("#selBack").addEventListener("click", () => Select.back());
+
 /* --- Options --- */
 const Options = {
   open() { Screens.show("options"); this.render(); $("#ledUrl").value = settings.ledUrl; },
@@ -1136,6 +1332,7 @@ const Connect = {
   session: null,
   open() {
     Screens.show("connect");
+    if (this.wanted) $("#cxIntro").innerHTML = `You picked <b>${esc(F(this.wanted).name)}</b>. Both players open this same page on the same Wi-Fi, then press Join Match. The first to join is Player 1.`;
     const here = location.protocol.startsWith("http") ? location.origin + location.pathname : null;
     $("#cxAddr").textContent = here ? `Opponent opens: ${here}` : "This page was opened as a file. Start the match host and open the address it prints.";
     this.status(""); $("#cxJoin").disabled = false; $("#cxJoin").textContent = "Join Match";
@@ -1158,7 +1355,7 @@ const Connect = {
     ses.start(); this.lobbyUpdate(ses.state);
   },
   async pickFighter(ses) {
-    const want = ses.playerId === 1 ? CONFIG.matchup.p1 : CONFIG.matchup.p2;
+    const want = this.wanted || (ses.playerId === 1 ? CONFIG.matchup.p1 : CONFIG.matchup.p2);
     for (const id of [want, "jayden"]) {
       try { await ses.command({ type: "select_fighter", fighterId: id }); return id; }
       catch (e) { if (e.code === "unknown_fighter") continue; if (e.code === "already_selected") return; if (e.code === "stale_revision") { return this.pickFighter(ses); } this.status(`Could not pick a fighter (${e.code}).`, true); return; }
@@ -1184,9 +1381,11 @@ const Battle = {
   series: { 1: 0, 2: 0, mode: null }, stats: null, heartTimer: null, myTurns: 0,
 
   /* --- entry points --- */
-  async startLocal() {
+  async startLocal(picks) {
+    if (picks) this.picks = { 1: picks[1], 2: picks[2] };
+    this.picks ||= { 1: CONFIG.matchup.p1, 2: CONFIG.matchup.p2 };
     this.reset("local");
-    this.engine = createLocalMatch(CONFIG.matchup.p1, CONFIG.matchup.p2);
+    this.engine = createLocalMatch(this.picks[1], this.picks[2]);
     this.view = this.engine.state;
     const g = this.gen; await this.intro(); if (g !== this.gen) return;
     await this.beginTurn();
@@ -1203,13 +1402,14 @@ const Battle = {
     this.onOnlineState(session.state); // catch anything that changed during the intro
   },
   reset(mode) {
-    document.body.classList.remove("ko"); R.slowmo(1);
+    document.body.classList.remove("ko"); R.slowmo(1); $("#bloodmoon").classList.remove("on");
     this.gen = (this.gen || 0) + 1; this.latest = null; this.processing = false;
     $$(".hud").forEach(h => h.dataset.fid = "");
     this.mode = mode; this.engine = null; this.session = null; this.me = null; this.busy = true; this.sel = 0; this.over = false; this.shownActive = null;
     $$(".victory,.vs,.banner").forEach(n => n.remove());
     Screens.show("battle"); R.setMode("battle"); Sound.music("battle");
-    if (this.series.mode !== mode) this.series = { 1: 0, 2: 0, mode };
+    const skey = mode === "local" ? `local:${this.picks[1]}:${this.picks[2]}` : mode;
+    if (this.series.mode !== skey) this.series = { 1: 0, 2: 0, mode: skey };
     this.stats = { moves: { 1: 0, 2: 0 }, dmg: { 1: 0, 2: 0 }, big: null, low: { 1: Infinity, 2: Infinity } };
     clearTimeout(this.ultTimer); this.capTop = null; R.setGroundCapPx(null); this.myTurns = 0; this.lastPhase = null; $("#phaseTag").textContent = ""; this.setDanger(false); $("#coach").classList.remove("on");
     this.renderSeries();
@@ -1229,8 +1429,9 @@ const Battle = {
     Sound.sfx(ph.key === "eclipse" ? "heavy" : "buff"); R.shake(ph.key === "eclipse" ? 8 : 3); if (ph.key !== "normal") this.flash();
     await sleep(1600); b.remove();
   },
+  pairIds() { return this.mode === "local" && this.picks ? [this.picks[1], this.picks[2]] : (this.view?.players?.map(p => p.fighterId || "jayden") || [CONFIG.matchup.p1, CONFIG.matchup.p2]); },
   renderSeries() {
-    const [a, b] = [CONFIG.matchup.p1, CONFIG.matchup.p2].map(id => F(id).short), s = this.series, tag = $("#modeTag");
+    const [a, b] = this.pairIds().map(id => F(id).short), s = this.series, tag = $("#modeTag");
     if (s[1] + s[2] === 0) { tag.textContent = this.mode === "local" ? "SAME-SCREEN MATCH · PLACEHOLDER BALANCE" : "ONLINE MATCH"; return; }
     tag.innerHTML = `<span class="series">${esc(a)} <b>${s[1]} – ${s[2]}</b> ${esc(b)} <i>SERIES</i></span>`;
   },
@@ -1291,6 +1492,8 @@ const Battle = {
     if (e.atkDown) chips.push(`<span class="chip down">ATK −${e.atkDown.amount} · ${e.atkDown.turns}</span>`);
     if (e.regen) chips.push(`<span class="chip regen">REGEN ${e.regen.turns}</span>`);
     if (e.roar) chips.push(`<span class="chip up">ATK +10 DEF −10 · ${e.roar.turns}</span>`);
+    if (e.defDown) chips.push(`<span class="chip down">DEF −${e.defDown.amount} · ${e.defDown.turns}</span>`);
+    if (e.shield) chips.push(`<span class="chip regen">GLASS SHELL −50%</span>`);
     const you = this.mode === "online" && p.id === this.me ? " · YOU" : "";
     return `<span class="gem ${idx ? "l" : "r"}"></span><div class="name"><span class="tag">P${idx + 1}${you}</span><span class="full">${esc(f.name)}</span><span class="cls">${esc(f.cls)}</span><span class="led" title="Cartridge LED color"></span></div>
       <div class="bar-row"><span class="lbl">HP</span><div class="bar hp"><i class="ghost" style="width:${hpPct}%"></i><i class="fill ${hpPct <= 25 ? "low" : hpPct <= 50 ? "mid" : ""}" style="width:${hpPct}%"></i></div><span class="num">${Math.max(0, p.hp)}/${f.hp}</span></div>
@@ -1323,12 +1526,12 @@ const Battle = {
   },
   moveCard(id, i, p, suggested = false) {
     const m = M(id);
-    const tcls = { physical: "atk", arcana: "arc", utility: "util", hybrid: "hyb" }[m.type] || "atk";
+    const tcls = { physical: "atk", arcana: "arc", utility: "util", hybrid: "hyb", drain: "arc" }[m.type] || "atk";
     const scale = m.scale ? m.scale : "UTILITY";
     const why = this.mode === "local" ? this.engine.canUse(p, id) : (p.mp < m.mp ? "Not enough MP" : null);
     return `<button class="move orn ${i === this.sel ? "sel" : ""}" data-move="${esc(id)}" ${why || this.busy ? "disabled" : ""}>
       <span class="cur">▶</span><span class="k">${i + 1}</span>${suggested && !why ? `<span class="sug">SUGGESTED</span>` : ""}<span class="mn">${esc(m.name)}</span>
-      <span class="meta"><span class="${tcls}">${esc(scale)}</span><span class="cost">${m.mp} MP</span>${m.hpCost ? `<span class="hpc">${m.hpCost} HP</span>` : ""}</span>
+      <span class="meta">${m.signature ? `<span class="sigt">SIGNATURE</span>` : ""}<span class="${tcls}">${esc(scale)}</span><span class="cost">${m.mp} MP</span>${m.hpCost ? `<span class="hpc">${m.hpCost} HP</span>` : ""}</span>
       <span class="fx">${esc(m.text || "")}</span>${why ? `<span class="why">${esc(why.toUpperCase())}</span>` : ""}</button>`;
   },
   renderPanel() {
@@ -1397,6 +1600,16 @@ const Battle = {
     $("#floaters").appendChild(el); setTimeout(() => el.remove(), 1700);
   },
   flash(kind) { const f = $("#flash"); f.classList.remove("go", "gold"); if (kind) f.classList.add(kind); void f.offsetWidth; f.classList.add("go"); },
+  async cutIn(fid, moveName) {
+    const f = F(fid), el = document.createElement("div"); el.className = "cutin"; el.style.setProperty("--fc", f.color);
+    el.innerHTML = `<div class="band"><img src="${R.portrait(fid, "attack", 9, "bust")}" alt=""><div class="txt"><small>${esc(f.name)} · signature</small><b class="chrome">${esc(moveName)}</b></div></div>`;
+    document.body.appendChild(el); Sound.sfx("crit"); Sound.sfx("magic"); R.shake(3);
+    await sleep(1150); el.classList.add("out"); await sleep(220); el.remove();
+  },
+  bloodMoon(on) {
+    const el = $("#bloodmoon"); if (on) { const r = $("#battleArt").getBoundingClientRect(); el.style.setProperty("--my", Math.round(r.top + r.height * .155) + "px"); el.style.setProperty("--mr", Math.round(r.height * .075) + "px"); }
+    el.classList.toggle("on", on); clearTimeout(this._bm); if (on) this._bm = setTimeout(() => el.classList.remove("on"), 2600);
+  },
   quake(ms) { const b = $("#battle"); b.classList.add("quake"); document.body.classList.add("quaking"); clearTimeout(this._qt);
     this._qt = setTimeout(() => { b.classList.remove("quake"); document.body.classList.remove("quaking"); }, ms * (settings.fast ? .45 : 1)); },
 
@@ -1420,6 +1633,7 @@ const Battle = {
     for (const tk of ticks) {
       const side = tk.playerId - 1, rf = R.fighter(side);
       if (tk.kind === "darkness") { this.stats.dmg[3 - tk.playerId] += tk.amount; R.FX.pulse(rf.x, rf.y - 16, "#7b5cd6"); rf.flash = .8; rf.tint = "#3b2a6b"; Sound.sfx("dot"); this.floatAt(side, `−${tk.amount}`, "dot"); this.say(`${F(this.view.players[side].fighterId).short} takes ${tk.amount} Darkness damage.`); }
+      if (tk.kind === "shatter") { R.FX.shards(rf.x, rf.y - 18, 30, "#bfe6ff"); Sound.sfx("hit"); this.floatAt(side, "SHELL BREAKS", "info", -14); }
       if (tk.kind === "noheal") { Sound.sfx("dot"); this.floatAt(side, "NO HEALING", "info", -14); this.say("The Eclipse blocks Mother's Rosaria."); }
       if (tk.kind === "regen") { R.FX.pulse(rf.x, rf.y - 16, "#e8fff4"); Sound.sfx("heal"); this.floatAt(side, `+${tk.amount}`, "heal"); this.say(`Mother's Rosaria restores ${tk.amount} HP.`); }
       this.renderHud(); await sleep(750); if (g !== this.gen) return;
@@ -1509,11 +1723,21 @@ const Battle = {
       }
       this.stats.moves[ev.playerId]++;
       if (ev.hpCost) this.floatAt(aSide, `−${ev.hpCost} HP`, "self", 10);
-      if (ev.applied) { const lbl = { darkness: "DARKNESS", atkDown: "ATK DOWN", regen: "REGEN", roar: "ATK UP · DEF DOWN" }[ev.applied.kind]; this.floatAt(ev.applied.playerId - 1, lbl, "info", -14); }
-      if (ev.blocked) this.floatAt(ev.blocked === "regen" || ev.blocked === "roar" ? aSide : dSide, "ALREADY ACTIVE", "info", -14);
+      if (ev.applied) { const lbl = { darkness: "DARKNESS", atkDown: "ATK DOWN", regen: "REGEN", roar: "ATK UP · DEF DOWN", defDown: "DEF DOWN", shield: "GLASS SHELL" }[ev.applied.kind]; this.floatAt(ev.applied.playerId - 1, lbl, "info", -14); }
+      if (ev.blocked) this.floatAt(["regen", "roar", "shield"].includes(ev.blocked) ? aSide : dSide, "ALREADY ACTIVE", "info", -14);
+      if (ev.heal && !ev._healShown) this.floatAt(aSide, `+${ev.heal}`, "heal", -10);
+      if (ev.noheal) this.floatAt(aSide, "NO HEALING", "info", -24);
+      if (ev.drain && !ev._drainLater) { if (ev.drain.hp) this.floatAt(aSide, `+${ev.drain.hp} HP`, "heal", -6); if (ev.drain.mp) setTimeout(() => this.floatAt(aSide, `+${ev.drain.mp} MP`, "heal", -26), 220); }
+      if (ev.shielded) this.floatAt(dSide, "SHELL −50%", "info", -34);
+      if (ev.revenge) this.floatAt(aSide, "COUNTER!", "close", -30);
+      if (ev.instakill) this.floatAt(dSide, "INSTANT DEFEAT", "close", -38, 1.2);
       this.renderHud();
     };
     const recover = async () => { await sleep(380); D.pose = this.view.players[dSide].hp <= 0 ? "defeated" : "idle"; D.lunge = 0; A.pose = "idle"; A.lunge = 0; };
+
+    const dash = async (to, steps = 4, col = null, ms = 30) => { const from = A.lunge; for (let i = 1; i <= steps; i++) { A.lunge = lerp(from, to, i / steps); if (col) R.FX.afterimage(A, col); await sleep(ms); } };
+    const gap = Math.max(0, Math.abs(D.x - A.x) - 26);
+    if (m.signature) await this.cutIn(this.view.players[aSide].fighterId, m.name);
 
     switch (m.fx) {
       case "crescent": {
@@ -1540,18 +1764,23 @@ const Battle = {
         await impact(true); await sleep(200); for (let i = 4; i >= 0; i--) { A.lunge = dist * i / 4; await sleep(25); } await recover(); break;
       }
       case "tempest": {
-        A.pose = "attack"; A.lunge = 5; R.FX.slash(hand()[0], hand()[1], "#cfe8ff", A.facing, 0, 14); await sleep(120);
-        const [hx, hy] = hand();
-        R.FX.projectile(hx, hy, tgt[0], tgt[1], (x, y, k) => { for (let i = 0; i < 3; i++) R_ring(x - i * 4 * A.facing, y, 3 + i, 6 + i * 2, i ? "#8fb2ff" : "#ffffff"); }, .32);
-        await sleep(320); await impact(); await recover(); break;
+        // wind gathers around the claymore, then one diagonal wind slash flies at the foe
+        A.pose = "cast"; R.FX.wind(A.x - 10 * A.facing, A.y - 20, A.facing, .55); Sound.sfx("move"); await sleep(300);
+        A.pose = "attack"; A.lunge = 6; R.FX.slash(hand()[0], hand()[1], "#e8f6ff", A.facing, -.75, 17); Sound.sfx("hit");
+        const [hx, hy] = hand(); R.FX.wind(hx, hy, A.facing, .45);
+        R.FX.projectile(hx, hy, tgt[0], tgt[1], (x, y) => { for (let i = 0; i < 4; i++) R_line(x - i * 5 * A.facing, y + 6 - i * 4, x - i * 5 * A.facing + 7 * A.facing, y - 2 - i * 4, i ? "#8fb2ff" : "#ffffff", 1); }, .3);
+        await sleep(300); R.FX.wind(tgt[0] - 10 * A.facing, tgt[1], A.facing, .4); await impact(); await recover(); break;
       }
       case "vow": {
-        A.pose = "cast"; Sound.sfx("magic"); R.FX.rings(A.x, A.y - 20, "#ffd76b"); await sleep(380);
-        R.FX.beamDown(tgt[0], D.y, "#ffd76b", 12); this.flash(); await sleep(220); await impact(); await recover(); break;
+        // golden aura, then yellow lightning straight from his left hand
+        A.pose = "cast"; R.FX.aura(A, 950, "#ffd76b"); Sound.sfx("magic"); await sleep(480);
+        const [hx, hy] = hand(); R.FX.bolt(hx, hy - 2, tgt[0], tgt[1], "#ffe066"); R.FX.bolt(hx, hy - 2, tgt[0], tgt[1] + 3, "#fff6c4", .32);
+        Sound.sfx("crit"); this.flash(); await sleep(110); R.FX.sparks(tgt[0], tgt[1], "#ffe066", 22); await impact(); await recover(); break;
       }
       case "roar": {
-        // wind-up: crouch back, gold aura gathers
-        A.pose = "cast"; A.lunge = -3; A.flash = .5; A.tint = "#ffd76b"; R.FX.aura(A, 1500); Sound.sfx("buff"); R.shake(2); await sleep(480);
+        // wind-up: gold aura gathers, then he beats his chest three times — each strike a golden pulse
+        A.lunge = -2; R.FX.aura(A, 2200); Sound.sfx("buff");
+        for (let i = 0; i < 3; i++) { A.pose = "cast"; A.flash = .6; A.tint = "#ffd76b"; R.FX.pulse(A.x, A.y - 18, "#ffd76b"); R.FX.shockwave(A.x, A.y - 18, "#ffd76b", 40 + i * 14); Sound.sfx("hit"); R.shake(2 + i); await sleep(130); A.pose = "idle"; await sleep(110); }
         // the ROAR: lion flare, double shockwave, screen-wide rumble, gold flash, opponent flinches
         A.pose = "victory"; A.lunge = 4; A.flash = 1; Sound.sfx("roar"); R.hitstop(70);
         R.FX.lion(A.x + 4 * A.facing, A.y - 72, A.facing);
@@ -1564,9 +1793,102 @@ const Battle = {
         await sleep(300); D.pose = "idle"; D.lunge = 0; A.pose = "idle"; A.lunge = 0; break;
       }
       case "storm": {
-        A.pose = "victory"; A.flash = .6; A.tint = "#fff6c4"; Sound.sfx("magic"); await sleep(380);
-        R.FX.lightning(tgt[0], D.y - 4); this.flash(); await sleep(120);
-        A.pose = "attack"; A.lunge = 10; R.FX.slash(hand()[0], hand()[1], "#fff6c4", A.facing, .6, 16); await impact(true); await recover(); break;
+        // crimson lightning strikes his raised claymore, red electricity crackles, then a crushing downward slash
+        A.pose = "victory"; Sound.sfx("magic"); await sleep(220);
+        R.FX.lightning(A.x + 4 * A.facing, A.y - 40, "#ff4060", "#ffd0da"); A.flash = 1; A.tint = "#ff4060"; Sound.sfx("crit"); this.flash(); R.shake(5);
+        R.FX.aura(A, 1100, "#ff4060"); await sleep(520);
+        A.pose = "attack"; await dash(gap * .75, 4, "#ff4060");
+        R.FX.slash(tgt[0], tgt[1] - 4, "#ff4060", A.facing, -1.5, 20); R.FX.slash(tgt[0], tgt[1] - 4, "#ffffff", A.facing, -1.5, 15);
+        R.FX.lightning(tgt[0], D.y - 4, "#ff4060", "#ffffff"); this.flash("red"); R.rumble(9, 600); this.quake(350);
+        await impact(true); await sleep(200); await dash(0, 3); await recover(); break;
+      }
+      /* ---- Sophia (characters/sophia-fuyuki.md) ---- */
+      case "glacier": {
+        A.pose = "cast"; A.flash = .7; A.tint = "#8fd3ff"; Sound.sfx("magic"); await sleep(380);
+        for (let i = 1; i <= 6; i++) { R.FX.spike(Math.round(lerp(A.x + 14 * A.facing, D.x - 8 * A.facing, i / 7)), D.y, 8 + i * 4); if (i % 2) Sound.sfx("move"); await sleep(55); }
+        R.FX.spike(D.x, D.y, 44); R.shake(4); await sleep(170);
+        R.FX.shards(D.x, D.y - 22, 30); Sound.sfx("heavy"); await impact(); await recover(); break;
+      }
+      case "respite": {
+        A.pose = "cast"; R.FX.aura(A, 1000, "#bfe6ff"); R.FX.rings(A.x, A.y - 16, "#e8f6ff"); Sound.sfx("heal"); await sleep(560);
+        if (ev.heal) { this.floatAt(aSide, `+${ev.heal}`, "heal", -10); ev._healShown = true; this.renderHud(); }
+        await sleep(240); A.pose = "attack"; await dash(gap, 3);
+        R.FX.star(tgt[0], tgt[1] - 6, "#bfe6ff"); this.floatAt(dSide, "BONK!", "info", -26); await impact(); await dash(0, 3); await recover(); break;
+      }
+      case "tomb": {
+        A.pose = "cast"; A.flash = .8; A.tint = "#8fd3ff"; Sound.sfx("magic"); R.FX.rings(A.x, A.y - 16, "#bfe6ff");
+        for (let i = 0; i < 6; i++) { R.FX.spike(A.x + (i - 2.5) * 6, A.y + 1, 8 + (i % 3) * 6); await sleep(70); }
+        Sound.sfx("buff"); R.FX.pulse(A.x, A.y - 16, "#ffffff"); await sleep(250); await impact(); A.pose = "idle"; break;
+      }
+      case "dreams": {
+        // a glass replica of the foe appears, a crystal rapier forms, the replica shatters — and the real foe takes the hit
+        A.pose = "cast"; A.flash = .7; A.tint = "#8fd3ff"; Sound.sfx("magic"); await sleep(320);
+        const rx = Math.round(lerp(A.x, D.x, .5)); const rep = R.FX.replica(D, rx, 3); Sound.sfx("heal"); await sleep(700);
+        const rap = R.FX.rapier(A, 3); Sound.sfx("move"); await sleep(380);
+        A.pose = "attack"; await dash(Math.max(0, Math.abs(rx - A.x) - 16), 4, "#bfe6ff");
+        rep.t = rep.life; rap.t = rap.life; R.FX.shards(rx, A.y - 18, 46, "#bfe6ff"); R.FX.shockwave(rx, A.y - 16, "#bfe6ff", 90); Sound.sfx("crit");
+        this.flash(); R.FX.shards(tgt[0], tgt[1], 20, "#bfe6ff"); R.rumble(7, 450); await impact(true); await sleep(160); await dash(0, 3); await recover(); break;
+      }
+      /* ---- Zora (characters/zora-dreamer.md) ---- */
+      case "kiss": {
+        A.pose = "attack"; await dash(gap, 3, null, 35);
+        A.rot = .5 * A.facing; R.FX.slash(tgt[0] - 8 * A.facing, D.y - 12, "#ff5d6c", A.facing, .5, 15); R.FX.slash(tgt[0] - 8 * A.facing, D.y - 12, "#ffffff", A.facing, .5, 11);
+        Sound.sfx("hit"); await sleep(90); A.rot = 0; R.FX.sparks(tgt[0], tgt[1], "#ff5d6c", 18); await impact(); await dash(0, 3); await recover(); break;
+      }
+      case "bloodlust": {
+        // backward handstand roll, land on her knees, then a vicious lunging dagger slice
+        for (let i = 1; i <= 8; i++) { A.lunge = -i * 3; A.rot = -i / 8 * 6.283 * A.facing; A.hop = Math.sin(i / 8 * 3.14) * 8; await sleep(38); }
+        A.rot = 0; A.hop = 0; A.pose = "cast"; Sound.sfx("move"); await sleep(200);
+        A.pose = "attack"; await dash(gap, 4, "#ff5d6c", 26);
+        R.FX.slash(tgt[0], tgt[1], "#ff5d6c", A.facing, -.6, 17); R.FX.slash(tgt[0], tgt[1], "#ffffff", A.facing, .7, 12); Sound.sfx("hit");
+        await impact(); await dash(0, 3); await recover(); break;
+      }
+      case "backstab": {
+        // hair falls over her face, one red eye glows — and if fate allows, the moon turns to blood
+        A.pose = "cast"; A.flash = 1; A.tint = "#14060c"; R.FX.eye(A, 1100); Sound.sfx("dot"); await sleep(650);
+        if (ev.instakill) { this.bloodMoon(true); Sound.sfx("roar"); this.flash("red"); R.rumble(6, 1200); await sleep(1300); }
+        A.pose = "attack"; await dash(gap, 2, "#ff2040", 25);
+        R.FX.beam(tgt[0] - 14 * A.facing, tgt[1], tgt[0] + 14 * A.facing, tgt[1], "#ff2040", .3); Sound.sfx("crit");
+        await impact(ev.instakill); await dash(0, 3); await recover(); break;
+      }
+      case "vengeance": {
+        // crimson aura — brighter the more HP she has lost — then a dagger-fist strike that erupts in red
+        const ap = this.view.players[aSide], lost = 1 - ap.hp / F(ap.fighterId).hp, pw = clamp(.4 + lost * 1.4, .4, 1.4);
+        A.pose = "cast"; R.FX.aura(A, 1300, "#ff3040"); if (lost > .4) R.FX.aura(A, 1300, "#ffd0da"); R.FX.eye(A, 1500);
+        A.flash = .7; A.tint = "#ff3040"; Sound.sfx("magic"); Sound.sfx("heart"); R.shake(3 * pw); await sleep(700);
+        A.pose = "attack"; await dash(gap, 4, "#ff3040", 24);
+        R.FX.shockwave(tgt[0], tgt[1], "#ff3040", Math.round(70 + 90 * pw)); R.FX.sparks(tgt[0], tgt[1], "#ff3040", 34); R.FX.boom(tgt[0], tgt[1], "#ff3040");
+        this.flash("red"); R.rumble(Math.round(6 + 6 * pw), 600); this.quake(300); await impact(true); await sleep(160); await dash(0, 3); await recover(); break;
+      }
+      /* ---- Damon (characters/damon-wolfbane.md) ---- */
+      case "counter": {
+        A.pose = "victory"; Sound.sfx("move"); await sleep(260);
+        A.pose = "attack"; await dash(gap * .6, 3);
+        const col = ev.revenge ? "#ff4060" : "#d8c8ff"; R.FX.slash(tgt[0], tgt[1] - 6, col, A.facing, -1.57, 19); R.FX.slash(tgt[0], tgt[1] - 6, "#ffffff", A.facing, -1.57, 14);
+        if (ev.revenge) { this.flash(); R.FX.shockwave(tgt[0], tgt[1], "#ff4060", 70); }
+        Sound.sfx(ev.revenge ? "crit" : "hit"); await impact(!!ev.revenge); await dash(0, 3); await recover(); break;
+      }
+      case "siphon": {
+        A.pose = "cast"; const [hx, hy] = hand(); R.FX.charge(hx, hy, "#b07cff", .6); Sound.sfx("magic"); await sleep(480);
+        A.pose = "attack"; R.FX.claws(tgt[0], tgt[1], "#b07cff"); Sound.sfx("hit"); ev._drainLater = true; await sleep(200); await impact();
+        R.FX.stream(tgt[0], tgt[1], A.x, A.y - 18, ["#4ee08a", "#5aa9ff", "#b07cff"]); Sound.sfx("heal"); await sleep(750);
+        if (ev.drain) { if (ev.drain.hp) this.floatAt(aSide, `+${ev.drain.hp} HP`, "heal", -6); if (ev.drain.mp) this.floatAt(aSide, `+${ev.drain.mp} MP`, "heal", -26); this.renderHud(); }
+        await recover(); break;
+      }
+      case "fenrir": {
+        A.pose = "cast"; const [hx, hy] = hand(); R.FX.charge(hx, hy, "#b07cff", 1.0); Sound.sfx("magic"); R.shake(2); await sleep(800);
+        A.pose = "attack"; R.FX.beam(hx, hy, tgt[0], tgt[1], "#b07cff", .4); A.lunge = -10; Sound.sfx("heavy");
+        R.FX.boom(tgt[0], tgt[1], "#b07cff"); R.FX.shockwave(tgt[0], tgt[1], "#d8c8ff", 110); this.flash(); R.rumble(9, 550);
+        await impact(true); await sleep(220); await recover(); break;
+      }
+      case "twilight": {
+        // claws dragged down the greatsword leave violet trails, then an upward swing releases a giant crescent claw wave
+        A.pose = "victory"; R.FX.aura(A, 1000, "#8a52c8"); const [hx, hy] = hand();
+        for (let i = 0; i < 3; i++) { R.FX.claws(hx, hy - 10 + i * 4, "#b07cff"); Sound.sfx("move"); await sleep(140); }
+        await sleep(150); A.pose = "attack"; Sound.sfx("crit"); R.shake(4);
+        R.FX.crescent(hx, tgt[0], tgt[1], A.facing, "#b07cff", .6); await sleep(600);
+        R.FX.boom(tgt[0], tgt[1], "#8a52c8"); R.FX.shockwave(tgt[0], tgt[1], "#b07cff", 130); this.flash(); R.rumble(11, 700); this.quake(450);
+        await impact(true); await sleep(200); await recover(); break;
       }
       default: {
         A.pose = m.type === "arcana" ? "cast" : "attack"; A.lunge = 6; await sleep(200);
@@ -1608,7 +1930,7 @@ const Battle = {
     const nearHtml = !near ? "" : this.mode === "online"
       ? (youLost ? `<div class="nearmiss">So close! You were ${wp.hp} damage away from winning.</div>` : "")
       : `<div class="nearmiss">So close! ${esc(lf.short)} was ${wp.hp} damage away.</div>`;
-    const againLabel = this.mode === "local" ? (near ? "Run It Back" : "Rematch") : "New Match";
+    const againLabel = this.mode === "local" ? "Rematch" : "New Match";
     const ov = document.createElement("div"); ov.className = `victory ${youLost ? "defeat" : ""}`; ov.style.setProperty("--fc", wf.color);
     ov.innerHTML = `<div class="rays"></div><div class="inner">
       <h2 aria-label="${word}">${[...word].map((c, i) => `<span class="chrome" style="animation-delay:${i * 70}ms">${c}</span>`).join("")}</h2>
@@ -1620,12 +1942,13 @@ const Battle = {
           <div><b>${st.moves[1] + st.moves[2]}</b><span>Moves · ${st.dmg[1]} vs ${st.dmg[2]} dmg</span></div>
           <div><b>${lowHp} HP</b><span>Winner's closest call</span></div>
         </div>
-        <div class="seriesline">Series · ${esc(F(CONFIG.matchup.p1).short)} <b>${this.series[1]} – ${this.series[2]}</b> ${esc(F(CONFIG.matchup.p2).short)}</div></div>
-      <div class="row"><button class="btn orn sel" data-x="again">${againLabel}</button><button class="btn orn" data-x="menu">Main Menu</button></div>
+        <div class="seriesline">Series · ${esc(F(this.pairIds()[0]).short)} <b>${this.series[1]} – ${this.series[2]}</b> ${esc(F(this.pairIds()[1]).short)}</div></div>
+      <div class="row"><button class="btn orn sel" data-x="again">${againLabel}</button>${this.mode === "local" ? `<button class="btn orn" data-x="fighters">Fighters</button>` : ""}<button class="btn orn" data-x="menu">Main Menu</button></div>
       <div class="keys">${this.mode === "local" ? "ENTER OR R · REMATCH &nbsp;&nbsp; ESC · MENU" : "ESC · MENU"}</div></div>`;
     document.body.appendChild(ov);
     ov.querySelector("[data-x=again]").onclick = () => this.again();
     ov.querySelector("[data-x=menu]").onclick = () => this.quit();
+    ov.querySelector("[data-x=fighters]")?.addEventListener("click", () => { Sound.sfx("select"); $$(".victory").forEach(n => n.remove()); document.body.classList.remove("ko"); R.slowmo(1); this.gen++; Select.open("local", p => this.startLocal(p)); });
   },
   async again() {
     Sound.sfx("select");
@@ -1667,6 +1990,13 @@ addEventListener("keydown", e => {
     if (k === "Enter" || k === " ") { Menu.go(Menu.btns()[Menu.idx].dataset.act); e.preventDefault(); }
     return;
   }
+  if (Screens.current === "select") {
+    if (k === "ArrowRight" || k === "d" || k === "ArrowDown") { Select.move(1); e.preventDefault(); }
+    else if (k === "ArrowLeft" || k === "a" || k === "ArrowUp") { Select.move(-1); e.preventDefault(); }
+    else if (k === "Enter" || k === " ") { Select.lock(); e.preventDefault(); }
+    else if (k === "Escape") Select.back();
+    return;
+  }
   const vic = $(".victory .row [data-x]");
   if (vic && Screens.current === "battle") {
     if (k === "Escape") { $(".victory [data-x=menu]").click(); return; }
@@ -1704,7 +2034,7 @@ if (window.SPRITES) R.loadSprites(window.SPRITES); // drop-in hook for Adrian's 
 Menu.open();
 addEventListener("pointerdown", () => { Sound.unlock(); if (Screens.current === "menu") Sound.music("menu"); }, { once: true });
 // Test/debug hooks (used by the automated playthrough; harmless in normal play)
-window.OHRF = { CONFIG, Battle, Menu, Connect, createLocalMatch, settings };
+window.OHRF = { CONFIG, Battle, Menu, Connect, Select, createLocalMatch, settings };
 </script>
 </body>
 </html>
