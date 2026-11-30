@@ -1,0 +1,25 @@
+{
+  "note": "Provisional integration fixture; damage, MP cost and opening order need Adrian's approval.",
+  "before": {
+    "protocolVersion": 1, "ruleset": "development-xslash-v1", "matchId": "example-match",
+    "revision": 4, "phase": "battle", "activePlayer": 1, "winner": null,
+    "lastEvent": { "type": "select_fighter", "playerId": 2, "fighterId": "jayden" },
+    "players": [
+      { "id": 1, "connected": true, "fighterId": "jayden", "hp": 350, "mp": 150 },
+      { "id": 2, "connected": true, "fighterId": "jayden", "hp": 350, "mp": 150 }
+    ]
+  },
+  "request": {
+    "matchId": "example-match", "expectedRevision": 4, "requestId": "example-xslash-1",
+    "type": "move", "moveId": "x-slash"
+  },
+  "after": {
+    "protocolVersion": 1, "ruleset": "development-xslash-v1", "matchId": "example-match",
+    "revision": 5, "phase": "battle", "activePlayer": 2, "winner": null,
+    "lastEvent": { "type": "move", "playerId": 1, "moveId": "x-slash", "damage": 50, "mpCost": 10 },
+    "players": [
+      { "id": 1, "connected": true, "fighterId": "jayden", "hp": 350, "mp": 140 },
+      { "id": 2, "connected": true, "fighterId": "jayden", "hp": 300, "mp": 150 }
+    ]
+  }
+}

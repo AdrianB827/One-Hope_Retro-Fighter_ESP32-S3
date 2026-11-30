@@ -31,27 +31,35 @@ void main() {
         return res.statusCode;
       }
 
-      expect(host.game.select(1, 'X-Slash', 0), isFalse);
+      final game = host.game;
+      expect(game.choose(1, 'Damon Wolfbane'), isFalse);
       final join = await request('POST', '/join');
-      expect(join.statusCode, 200);
       player = join.cookies.single;
       await join.drain<void>();
       expect(await post('/join', guest: false), 409);
-      expect(await post('/move?move=X-Slash&revision=0'), 409);
-      expect(host.game.select(1, 'X-Slash', 0), isTrue);
-      expect(host.game.select(1, 'X-Slash', 1), isFalse);
+      expect(await post('/choose?fighter=Sophia%20Fuyuki'), 200);
+      expect(await post('/choose?fighter=Jayden%20Kamikage'), 409);
+      expect(game.choose(1, 'Damon Wolfbane'), isTrue);
+      expect(await post('/move?move=Glacier&revision=2'), 409);
+      expect(game.select(1, 'Siphon', 2), isFalse);
+      while (game.winner == null) {
+        expect(game.select(1, 'Revenge Counter', game.revision), isTrue);
+        expect(await post('/move?move=Glacier&revision=0'), 409);
+        expect(await post('/move?move=Glacier&revision=${game.revision}'), 200);
+      }
       final state = await request('GET', '/state');
       final data = jsonDecode(await utf8.decoder.bind(state).join());
-      expect(data['status'], 'Player 1 selected X-Slash. Your turn.');
-      expect(await post('/move?move=Unknown&revision=1'), 409);
-      expect(await post('/move?move=Crescent%20Fang&revision=1'), 200);
-      expect(
-        host.game.status(1),
-        'Player 2 selected Crescent Fang. Your turn.',
+      expect(data['status'], 'Victory!');
+      expect(data['opponent']['hp'], 0);
+      expect(data['self']['mp'], 140);
+      expect(game.status(1), 'Defeat...');
+      expect(await post('/move?move=Glacier&revision=${game.revision}'), 409);
+      expect(await post('/finish'), 200);
+
+      await expectLater(
+        request('GET', '/state'),
+        throwsA(anyOf(isA<SocketException>(), isA<HttpException>())),
       );
-      expect(host.game.select(1, 'Radiant Light', 2), isTrue);
-      expect(await post('/move?move=Crescent%20Fang&revision=1'), 409);
-      expect(host.game.revision, 3);
     },
   );
 }

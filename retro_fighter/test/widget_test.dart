@@ -1,23 +1,34 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_fighter/main.dart';
+import 'package:retro_fighter/turn_test.dart';
 
 void main() {
-  testWidgets('Jayden can select X-Slash', (tester) async {
+  testWidgets('all five fighters open with their stats and one playable move', (
+    tester,
+  ) async {
     await tester.pumpWidget(const MyApp());
-    expect(find.text('Jayden Kamikage'), findsOneWidget);
-    expect(find.text('HP 350  •  MP 150'), findsOneWidget);
-    expect(find.text('Choose a move'), findsOneWidget);
-
-    expect(
-      find.text('ATK 30  •  DEF 30  •  ARC 30  •  SPD 30'),
-      findsOneWidget,
-    );
-    expect(find.text('Radiant Light'), findsOneWidget);
-    expect(find.text('Crescent Fang'), findsOneWidget);
-    expect(find.text('Luminescent Shadow'), findsOneWidget);
-    await tester.tap(find.text('X-Slash'));
-    await tester.pump();
-    expect(find.text('Choose a move'), findsNothing);
-    expect(find.text('X-Slash'), findsNWidgets(2));
+    for (final fighter in roster) {
+      expect(find.text('Start Demo'), findsOneWidget);
+      await tester.tap(find.text(fighter.name));
+      await tester.pump();
+      expect(find.text('${fighter.hp}'), findsOneWidget);
+      for (final move in fighter.moves) {
+        expect(find.text(move), findsOneWidget);
+      }
+      await tester.tap(find.text(fighter.moves.last));
+      await tester.pump();
+      expect(find.text('${fighter.mp}'), findsOneWidget);
+      await tester.tap(find.text(fighter.moves.first));
+      await tester.pump();
+      expect(
+        find.text(
+          "${fighter.name.split(' ').first} used ${fighter.moves.first}.",
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('${fighter.mp - demoCost}'), findsOneWidget);
+      await tester.tap(find.text('Back to fighter select'));
+      await tester.pump();
+    }
   });
 }

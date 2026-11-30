@@ -37,7 +37,8 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
-  String _selectedMove = 'Choose a move';
+  Combatant? _solo;
+  String _message = '';
   TestHost? _host;
   bool _starting = false;
   String? _error;
@@ -58,90 +59,178 @@ class _MyHomePageState extends State<MyHomePage> {
       setState(() => _host = host);
     } catch (error) {
       if (mounted) {
-        setState(() => _error = 'Could not host the test. Check Wi-Fi. $error');
+        setState(
+          () => _error = 'Could not start the test. Check Wi-Fi. $error',
+        );
       }
     } finally {
       if (mounted) setState(() => _starting = false);
     }
   }
 
-  void _stopTest() {
-    _host?.close();
+  void _leave() {
+    // A finished host stays available briefly so the guest can receive its result.
+    if (_host?.game.winner == null) _host?.close();
     setState(() {
       _host = null;
-      _selectedMove = 'Choose a move';
+      _solo = null;
+      _message = '';
+      _error = null;
     });
   }
 
   @override
   void dispose() {
-    _host?.close();
+    if (_host?.game.winner == null) _host?.close();
     super.dispose();
   }
 
-  void _selectMove(String move) {
-    setState(() {
-      final game = _host?.game;
-      if (game == null) {
-        _selectedMove = move;
-      } else {
-        game.select(1, move, game.revision);
-      }
-    });
-  }
+  Widget _table(Map<String, int> values) => Table(
+    border: TableBorder.all(
+      color: Theme.of(context).colorScheme.outlineVariant,
+    ),
+    children: [
+      for (final row in [values.keys, values.values])
+        TableRow(
+          children: [
+            for (final cell in row)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Text('$cell', textAlign: TextAlign.center),
+              ),
+          ],
+        ),
+    ],
+  );
 
   @override
   Widget build(BuildContext context) {
-    final host = _host;
-    final active = host == null || (host.game.joined && host.game.turn == 1);
+    final host = _host, game = host?.game;
+    final self = game?.players[1] ?? _solo, opponent = game?.players[2];
+    final heading = Theme.of(context).textTheme.headlineSmall;
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         title: Text(widget.title),
+        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
       ),
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            children: [
-              Text(
-                fighterName,
-                style: Theme.of(context).textTheme.headlineSmall,
-              ),
-              const Text(resources),
-              const Text(attributes),
-              const SizedBox(height: 16),
-              Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 8,
-                runSpacing: 8,
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(18),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 500),
+              child: Column(
                 children: [
-                  for (final move in moves)
-                    FilledButton(
-                      onPressed: active ? () => _selectMove(move) : null,
-                      child: Text(move),
+                  if (self == null) ...[
+                    Text(
+                      host == null ? 'Start Demo' : 'Two-Phone Test',
+                      style: heading,
+                    ),
+                    if (host != null && !host.game.joined) ...[
+                      const SizedBox(height: 12),
+                      const Text(
+                        'On the same Wi-Fi, open this address on the second phone and join as Player 2.',
+                        textAlign: TextAlign.center,
+                      ),
+                      for (final url in host.urls) SelectableText(url),
+                      Text(host.game.status(1)),
+                    ] else ...[
+                      const SizedBox(height: 12),
+                      const Text('Choose your fighter'),
+                      for (final fighter in roster)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: SizedBox(
+                            width: 260,
+                            child: FilledButton(
+                              onPressed: _starting
+                                  ? null
+                                  : () => setState(() {
+                                      if (game == null) {
+                                        _solo = Combatant(fighter);
+                                      } else {
+                                        game.choose(1, fighter.name);
+                                      }
+                                    }),
+                              child: Text(fighter.name),
+                            ),
+                          ),
+                        ),
+                    ],
+                    if (host == null && canHost)
+                      TextButton(
+                        onPressed: _starting ? null : _startTest,
+                        child: const Text('Two-Phone Test'),
+                      ),
+                    if (_error != null) Text(_error!),
+                  ] else ...[
+                    Text(
+                      self.fighter.name,
+                      style: heading,
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 12),
+                    _table({'HP': self.hp, 'MP': self.mp}),
+                    const SizedBox(height: 8),
+                    _table(self.fighter.stats),
+                    if (opponent != null)
+                      Text(
+                        'Opponent · ${opponent.fighter.name} · HP ${opponent.hp}',
+                      ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'First move · $demoPower ${self.fighter.attackType} · $demoCost MP',
+                    ),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final move in self.fighter.moves)
+                          FilledButton(
+                            onPressed:
+                                move != self.fighter.moves.first ||
+                                    self.mp < demoCost ||
+                                    (game != null &&
+                                        (opponent == null ||
+                                            game.turn != 1 ||
+                                            game.winner != null))
+                                ? null
+                                : () {
+                                    if (game == null) {
+                                      setState(() {
+                                        self.mp -= demoCost;
+                                        _message =
+                                            "${self.fighter.name.split(' ').first} used $move.";
+                                      });
+                                    } else if (game.select(
+                                      1,
+                                      move,
+                                      game.revision,
+                                    )) {
+                                      host!.changed();
+                                    }
+                                  },
+                            child: Text(move),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Text(game?.lastMove ?? _message),
+                    if (game != null) Text(game.status(1), style: heading),
+                  ],
+                  if (host != null || self != null)
+                    TextButton(
+                      onPressed: _leave,
+                      child: Text(
+                        host != null && game?.winner == null
+                            ? 'End two-phone test'
+                            : 'Back to fighter select',
+                      ),
                     ),
                 ],
               ),
-              const SizedBox(height: 12),
-              Text(host?.game.status(1) ?? _selectedMove),
-              if (host != null) ...[
-                const SizedBox(height: 16),
-                const Text(
-                  'Player 1 · On the same Wi-Fi, open this address on Player 2’s phone:',
-                ),
-                for (final url in host.urls) SelectableText(url),
-                TextButton(
-                  onPressed: _stopTest,
-                  child: const Text('End turn test'),
-                ),
-              ] else if (canHost)
-                TextButton(
-                  onPressed: _starting ? null : _startTest,
-                  child: const Text('Host two-phone turn test'),
-                ),
-              if (_error != null) Text(_error!),
-            ],
+            ),
           ),
         ),
       ),

@@ -27,7 +27,7 @@
 - Type: Arcana
 - Scaling: ARC
 - Base Damage: TBD
-- MP Cost: TBD
+- MP Cost: 0 MP
 - Special Effect: None
 
 **Animation:**
