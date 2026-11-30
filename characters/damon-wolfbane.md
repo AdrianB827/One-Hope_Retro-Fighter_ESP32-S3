@@ -27,11 +27,12 @@
 - Type: Physical
 - Scaling: ATK
 - Base Damage: TBD
-- MP Cost: TBD
+- MP Cost: 0 MP
 - Special Effect: Increased damage when attacked
   before executing the move.
 
 **Mechanics:**
+- Standard Basic Attack
 - Deals standard physical damage under normal
   circumstances.
 - Deals additional damage if Damon receives damage
