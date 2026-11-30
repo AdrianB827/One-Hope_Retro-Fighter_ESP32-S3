@@ -33,7 +33,7 @@ The five fighters share six stats. HP measures health and MP pays for abilities.
 | Lysander Goldwyn | 400 | 100 | Warrior • highest DEF, lowest SPD | Gold |
 | Sophia Fuyuki | 270 | 200 | Sorceress • highest ARC, lowest ATK | Light blue |
 | Zora Dreamer | 250 | 160 | Rogue • highest SPD, lowest ARC | Red |
-| Damon Wolfbane | 230 | 90 | Warlord • highest ATK, lowest DEF | Purple |
+| Damon Wolfbane | 230 | 90 | Lord • highest ATK, lowest DEF | Purple |
 
 ### How the systems work together
 

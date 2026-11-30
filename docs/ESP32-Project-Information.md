@@ -243,13 +243,6 @@ Appearance: Black hair, Black eyes, Black armor w/ black cape, a dark left hand 
 - ARC: 30
 - SPD: 30
 
-**Abilities:**
-
-1. X-Slash
-2. Radiant Light
-3. Crescent Fang
-4. Luminescent Shadow
-
 Jayden is the balanced fighter and serves as the reference point for the remaining characters.
 
 His abilities combine dual-wielding swordsmanship with light/dark magic techniques.
@@ -273,13 +266,6 @@ Appearance: Golden Blonde hair, Gold Eyes, Gold armor w/ red cape, & Two-handed 
 
 Stat Identity: Highest DEF and lowest SPD.
 
-**Abilities:**
-
-1. Undecided
-2. Golden Vow
-3. Undecided
-4. Stormbringer
-
 Lysander is a heavily defensive warrior with low mobility.
 
 ### Character 3 — Sophia Fuyuki
@@ -301,13 +287,6 @@ Appearance: Snow White hair, Icy blue eyes, white & light blue dress, Light blue
 
 Stat Identity: Highest ARC and lowest ATK.
 
-**Abilities:**
-
-1. Frozen Tomb
-2. Undecided
-3. Undecided
-4. Shattered Dreams
-
 Sophia specializes in Arcana-based spell abilities. She has the highest MP pool in the roster.
 
 ### Character 4 — Zora Dreamer
@@ -328,13 +307,6 @@ Appearance: Brown hair, Red eyes, Light-skinned tone, Red sweater, Black baldric
 - SPD: 50
 
 Stat Identity: Highest SPD and lowest ARC.
-
-**Abilities:**
-
-1. Undecided
-2. Undecided
-3. Undecided
-4. Vengeance
 
 Zora specializes in speed-oriented combat, knife fighting, and martial arts.
 
@@ -359,18 +331,9 @@ Appearance: Purple hair, Purple eyes, Large Greatsword on his back, purple coat 
 
 Stat Identity: Highest ATK and lowest DEF.
 
-**Abilities:**
-
-1. Undecided
-2. Undecided — Planned HP-consuming ability
-3. Undecided
-4. Twilight Moon
-
 Damon has the lowest HP and MP values in the roster.
 
 His playstyle involves powerful attacks with significant vulnerabilities.
-
-An MP-restoring ability has also been proposed, but its exact implementation has not yet been finalized.
 
 Note: Version 1 base stats are subject to change further along in development.
 

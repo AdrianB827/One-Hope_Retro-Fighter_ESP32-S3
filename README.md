@@ -17,9 +17,11 @@ A local, two-player pixel-art RPG featuring five fighters from Adrian’s *One H
 3. Both screens show what happened. During cartridge play, the onboard RGB LED can light up in the active fighter’s color.
 4. When one fighter runs out of HP, the two players see the corresponding victory and defeat screens.
 
+**Temporary buffs and debuffs.** Each effect lasts the number of turns specified by its move. Using the same move again while its effect is active on a target leaves both the effect’s strength and its remaining turns unchanged. Once the effect expires, the move can apply it again.
+
 ## Battle screen
 
-[View the main menu concept artwork](Main%20Menu%20Concept.png).
+[View the updated main menu artwork](One%20Hope_%20Retro%20Fighter%20Menu.png).
 
 The planned Android and browser battle screens use the same horizontal layout. Player 1 stands on the left and Player 2 on the right. The fighters face each other across a grassy field, with the moon centered between them in a starry sky. The upper-left and upper-right corners show the corresponding fighter’s full name, HP, and MP.
 
@@ -44,7 +46,7 @@ HP (health), MP (magic points), fighter colors, and signature strengths are esta
 | Lysander Goldwyn | Warrior | 400 | 100 | 30 | **50** | 20 | 10 | Gold |
 | Sophia Fuyuki | Sorceress | 270 | 200 | 10 | 20 | **50** | 30 | Light blue |
 | Zora Dreamer | Rogue | 250 | 160 | 40 | 20 | 10 | **50** | Red |
-| Damon Wolfbane | Warlord | 230 | 90 | **50** | 10 | 40 | 30 | Purple |
+| Damon Wolfbane | Lord | 230 | 90 | **50** | 10 | 40 | 30 | Purple |
 
 Jayden is the balance reference. His four named moves are **X-Slash**, **Radiant Light**, **Crescent Fang**, and **Luminescent Shadow**. Across the roster, the team still needs to settle remaining move names, costs, effects, damage formulas, and final stat tuning.
 
@@ -84,6 +86,7 @@ From the `retro_fighter` folder, run `flutter run -d DEVICE_ID` using the Androi
 | [characters/](characters/) | Fighter profiles, stats, and moves. |
 | [combat/](combat/) | Battle rules, formulas, and example turns. |
 | [assets/](assets/) | Source artwork, sprites, and animation frames. |
+| [audio/](audio/) | Soundtrack for the main menu, character selection, battles, secret boss, and victory screen. |
 | [firmware/](firmware/) | ESP32-S3 cartridge firmware. |
 | [server/](server/) | Node.js match host and protocol tests. |
 | [UI/](UI/) | Screen layouts and interaction notes. |
