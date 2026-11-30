@@ -30,10 +30,6 @@
 - MP Cost: 0 MP
 - Special Effect: None
 
-**Mechanics:**
-- Deals standard ATK-based damage.
-- Standard Basic Attack
-
 **Animation:**
 
 Jayden swings the dark sword held in his left
