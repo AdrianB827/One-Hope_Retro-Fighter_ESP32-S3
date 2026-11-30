@@ -34,8 +34,8 @@
 **Mechanics:**
 - Deals standard ATK-based damage.
 - Inflicts the Darkness status effect upon impact.
-- Darkness causes the opponent to lose 5 HP
-  per turn for three turns.
+- Darkness causes the opponent to lose 5 HP at the start of their turn.
+- The effect lasts for three turns.
 - Darkness damage ignores DEF.
 - Total potential Darkness damage is 15 HP.
 - The Darkness effect cannot stack.
@@ -135,7 +135,7 @@ to his idle stance.
 
 **Mechanics:**
 - Grants Jayden a temporary HP regeneration effect.
-- Restores 5% of his maximum HP per turn.
+- Restores 5% of his maximum HP at the start of his turn.
 - Regeneration lasts for three turns.
 - Total potential recovery is 15% of maximum HP.
 - With Jayden's maximum HP of 350, the effect
