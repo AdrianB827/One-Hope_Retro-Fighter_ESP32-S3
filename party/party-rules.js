@@ -131,7 +131,7 @@ export class PartyRoom {
     if (winnerSlot) this.players.find(p => p.slot === winnerSlot).score++;
     this.event("round_won", { winner: winnerSlot || 0, ...detail });
     const champ = this.players.find(p => p.score >= g.firstTo);
-    if (champ) { this.phase = "result"; this.winner = champ.slot; this.event("match_won", { winner: champ.slot }); }
+    if (champ) { this.phase = "result"; this.winner = champ.slot; this.event("match_won", { ...detail, winner: champ.slot }); } // match_won carries the final round's detail for the result screen
     else { this.phase = "round_end"; this.deadline = this.now() + this.cfg.roundEndMs; }
   }
 

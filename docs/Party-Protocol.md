@@ -64,7 +64,7 @@ The snapshot is personal: `you` and `myPick` depend on the receiver. An opponent
 | Tug of War | `pull` (LED blends blue ↔ red with the rope) | Rope reaches −100 (Player 1) or +100 (Player 2), or the leader when 20 s run out | First to 2 |
 | Rock Paper Scissors | `pick` (LED purple, 10 s) | Rock > scissors > paper > rock. No pick by the deadline loses; both missing or a tie scores nobody | First to 3 |
 
-`lastEvent.kind` values the client animates: `join`, `leave`, `disconnect`, `pick`, `ready`, `start`, `round`, `go`, `picked`, `round_won` (with `winner`, plus `foul`, `ms`, `tooSlow`, `timeUp`, `pos` or `hands`), `match_won`.
+`lastEvent.kind` values the client animates: `join`, `leave`, `disconnect`, `pick`, `ready`, `start`, `round`, `go`, `picked`, `round_won` (with `winner`, plus `foul`, `ms`, `tooSlow`, `timeUp`, `pos` or `hands`), `match_won` (same fields as the final `round_won`, with `winner` = match winner; the final round's `round_won` is replaced by it in the same update).
 
 ## The cartridge (ESP32-S3)
 
