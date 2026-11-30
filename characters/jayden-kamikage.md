@@ -32,6 +32,7 @@
 
 **Mechanics:**
 - Deals standard ATK-based damage.
+- Standard Basic Attack
 
 **Animation:**
 
