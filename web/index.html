@@ -84,7 +84,7 @@ canvas.layer{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;image
 #menu.portrait #menuArtBg{display:block}
 #menu.portrait #menuArt{-webkit-mask-image:linear-gradient(180deg,#000 72%,transparent 100%);mask-image:linear-gradient(180deg,#000 72%,transparent 100%)}
 #menuStack{position:absolute;display:flex;flex-direction:column;justify-content:space-between}
-.mbtn{position:relative;display:flex;align-items:center;justify-content:center;width:100%;flex:1 1 0;margin:0 auto;
+.mbtn{position:relative;display:flex;align-items:center;justify-content:center;width:100%;flex:1 1 0;min-height:46px;margin:0 auto;
   font-family:var(--ui);font-weight:700;letter-spacing:.01em;color:#fff;outline:none;
   text-shadow:0 2px 0 var(--ink),2px 0 0 var(--ink),-2px 0 0 var(--ink),0 -1px 0 var(--ink),0 0 10px rgba(10,18,56,.6)}
 .mbtn:not(.sel){width:88%}
@@ -252,6 +252,7 @@ canvas.layer{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;image
   .dialog{padding:22px 18px 20px}
 }
 @media (max-height:480px) and (orientation:landscape){
+  .footer{display:none}
   .hud{width:calc(50vw - 56px);padding:7px 12px 8px}.mode-tag{display:none}.chips{margin-top:4px}
   .pause-btn{font-size:0;padding:8px 9px}.pause-btn::before{content:"II";font-size:9px}
   .banner{top:30%;padding:8px 30px 9px}.banner .big{font-size:clamp(24px,4vw,36px)}.banner .sub{margin-top:3px}
@@ -930,24 +931,32 @@ $$("[data-back]").forEach(b => b.addEventListener("click", () => { Sound.sfx("ba
    Art is 1448×1086; the painted button stack sat in x 400–1048, y 572–912. */
 function layoutMenu() {
   const art = $("#menuArt"), stack = $("#menuStack"), vw = innerWidth, vh = innerHeight, AW = 1448, AH = 1086;
-  const portrait = vw / vh < 1.1; $("#menu").classList.toggle("portrait", portrait);
-  if (portrait && !$("#menuArtBg").src) $("#menuArtBg").src = art.src;
-  let sc, ox, oy;
+  const MIN_BTN = 46, GAP = 12, need = MIN_BTN * 4 + GAP * 3;          // buttons never get shorter than 46px
+  // Landscape-style cover works as long as the title (art x 250–1200) still fits across the window.
+  let portrait = vw / vh < 0.88, sc, ox, oy;
   if (!portrait) {
     sc = Math.max(vw / AW, vh / AH);
     ox = (vw - AW * sc) / 2;
-    oy = clamp(vh / 2 - 495 * sc, vh - AH * sc, 0); // keep the title (y≈60) and the buttons (y≈930) in view
-  } else { sc = vw * 1.38 / AW; ox = (vw - AW * sc) / 2; oy = 0; }
-  art.style.width = AW * sc + "px"; art.style.height = AH * sc + "px"; art.style.left = ox + "px"; art.style.top = oy + "px";
-  if (!portrait) {
-    Object.assign(stack.style, { left: ox + 400 * sc + "px", top: oy + 572 * sc + "px", width: 648 * sc + "px", height: 340 * sc + "px", gap: 14 * sc + "px" });
-    stack.style.fontSize = Math.max(15, 36 * sc) + "px"; stack.style.setProperty("--g", Math.max(10, 17 * sc) + "px");
+    oy = clamp(vh / 2 - 495 * sc, vh - AH * sc, 0);
+    if (340 * sc < need) {                                           // small window: grow the stack, keep it on screen
+      const h = need, w = clamp(648 * sc, 300, vw - 40), cx = ox + 724 * sc, top = clamp(oy + 742 * sc - h / 2, vh * .42, vh - h - 34);
+      Object.assign(stack.style, { left: cx - w / 2 + "px", top: top + "px", width: w + "px", height: h + "px", gap: GAP + "px" });
+      stack.style.fontSize = "19px"; stack.style.setProperty("--g", "12px");
+    } else {
+      Object.assign(stack.style, { left: ox + 400 * sc + "px", top: oy + 572 * sc + "px", width: 648 * sc + "px", height: 340 * sc + "px", gap: 14 * sc + "px" });
+      stack.style.fontSize = clamp(36 * sc, 17, 40) + "px"; stack.style.setProperty("--g", clamp(17 * sc, 11, 20) + "px");
+    }
   } else {
-    const top = Math.max(AH * sc * .7, vh * .44), h = Math.min(vh - top - 46, 300);
-    Object.assign(stack.style, { left: vw * .08 + "px", top: top + "px", width: vw * .84 + "px", height: h + "px", gap: "12px" });
-    stack.style.fontSize = "21px"; stack.style.setProperty("--g", "12px");
+    const h = Math.min(4 * 56 + 3 * GAP, vh * .5), top = vh - h - 52;
+    sc = Math.min(vw * 1.38 / AW, (top - 8) / 520);                    // shrink the art so its title (y ≤ 480) stays above the buttons
+    ox = (vw - AW * sc) / 2; oy = 0;
+    Object.assign(stack.style, { left: Math.max(16, (vw - Math.min(vw * .84, 460)) / 2) + "px", top: top + "px", width: Math.min(vw * .84, 460) + "px", height: h + "px", gap: GAP + "px" });
+    stack.style.fontSize = "20px"; stack.style.setProperty("--g", "12px");
   }
-  $$(".mbtn").forEach(b => b.style.setProperty("--n", Math.max(7, 12 * Math.min(sc * 1.4, 1)) + "px"));
+  $("#menu").classList.toggle("portrait", portrait);
+  if (portrait && !$("#menuArtBg").src) $("#menuArtBg").src = art.src;
+  art.style.width = AW * sc + "px"; art.style.height = AH * sc + "px"; art.style.left = ox + "px"; art.style.top = oy + "px";
+  $$(".mbtn").forEach(b => b.style.setProperty("--n", clamp(12 * sc * 1.4, 7, 12) + "px"));
 }
 addEventListener("resize", () => { if (Screens.current === "menu") { layoutMenu(); R.setMode("menu"); } });
 
