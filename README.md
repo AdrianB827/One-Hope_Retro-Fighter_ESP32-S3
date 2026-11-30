@@ -43,7 +43,7 @@ HP (health), MP (magic points), fighter colors, and signature strengths are esta
 | Lysander Goldwyn | Warrior | 400 | 100 | 30 | **50** | 20 | 10 | Gold |
 | Sophia Fuyuki | Sorceress | 270 | 200 | 10 | 20 | **50** | 30 | Light blue |
 | Zora Dreamer | Rogue | 250 | 160 | 40 | 20 | 10 | **50** | Red |
-| Damon Wolfbane | Warlord | 230 | 90 | **50** | 10 | 40 | 30 | Purple |
+| Damon Wolfbane | Lord | 230 | 90 | **50** | 10 | 40 | 30 | Purple |
 
 Jayden is the balance reference. His four named moves are **X-Slash**, **Radiant Light**, **Crescent Fang**, and **Luminescent Shadow**. Across the roster, the team still needs to settle remaining move names, costs, effects, damage formulas, and final stat tuning.
 
