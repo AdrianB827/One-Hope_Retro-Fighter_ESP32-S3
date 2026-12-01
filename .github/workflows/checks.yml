@@ -1,0 +1,23 @@
+name: Checks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Party game rules (party/)
+        run: cd party && node --test
+      - name: Server + party hub (server/)
+        run: cd server && npm ci && node --test
+      - name: web/index.html is rebuilt from its sources
+        run: |
+          python3 web/build.py
+          git diff --quiet -- web/index.html || { echo "::error::web/index.html is out of date. Run: python3 web/build.py  and commit the result."; exit 1; }
+          git show HEAD:firmware/one-hope-cartridge/data/index.html.gz | gunzip | cmp - web/index.html || { echo "::error::The cartridge copy (data/index.html.gz) is out of date. Run: python3 web/build.py  and commit it."; exit 1; }

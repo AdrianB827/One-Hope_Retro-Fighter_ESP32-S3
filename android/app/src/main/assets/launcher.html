@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>One Hope</title>
+<style>
+@font-face { font-family: "Press Start 2P"; src: url("fonts/PressStart2P.ttf"); }
+:root { --ink: #0a0626; --pink: #ff4fd8; --cyan: #4ff3ff; --gold: #ffd76b; --led: #b04cff; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: radial-gradient(circle at 50% 30%, #2a1660, var(--ink) 70%); color: #fff;
+  font-family: "Press Start 2P", monospace; overflow: hidden; user-select: none; }
+.wrap { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+  padding: max(24px, env(safe-area-inset-top)) 22px max(24px, env(safe-area-inset-bottom)); text-align: center; }
+.cart { width: 92px; height: 112px; background: #2b2d3a; border: 4px solid #05030f; position: relative; image-rendering: pixelated;
+  box-shadow: 0 0 0 4px #3c3f52, 0 18px 40px rgba(0,0,0,.5); }
+.cart .vent { position: absolute; left: 12px; width: 30px; height: 5px; background: #05030f; }
+.cart .led { position: absolute; right: 12px; top: 12px; width: 26px; height: 26px; background: #05030f; display: grid; place-items: center; }
+.cart .led i { width: 16px; height: 16px; background: var(--led); box-shadow: 0 0 18px var(--led), 0 0 40px var(--led); animation: pulse 1.6s infinite; }
+.searching .cart .led i { animation: blink .5s steps(2) infinite; }
+.error .cart .led i { background: #ff3b4a; box-shadow: 0 0 18px #ff3b4a; animation: none; }
+@keyframes pulse { 50% { opacity: .55; } }
+@keyframes blink { 50% { opacity: .15; } }
+h1 { margin: 6px 0 0; font-size: 26px; letter-spacing: 2px; text-shadow: 0 0 10px var(--pink), 0 0 26px var(--pink), 0 4px 0 #000; }
+.sub { font-size: 9px; color: var(--gold); letter-spacing: 1px; }
+.msg { min-height: 34px; max-width: 340px; font-size: 9px; line-height: 1.8; color: #d9d2ff; }
+.error .msg { color: #ff9aa5; }
+button, input { font-family: inherit; }
+.btn { width: min(320px, 86vw); padding: 18px 12px 16px; font-size: 12px; color: #fff; background: rgba(14, 4, 34, .85);
+  border: 3px solid var(--pink); box-shadow: 0 0 14px var(--pink), inset 0 0 12px rgba(255, 79, 216, .35), 0 5px 0 #05030f; }
+.btn:active { transform: translateY(3px); box-shadow: 0 0 20px var(--pink), inset 0 0 16px rgba(255, 79, 216, .5); }
+.btn.alt { border-color: var(--cyan); box-shadow: 0 0 14px var(--cyan), inset 0 0 12px rgba(79, 243, 255, .3), 0 5px 0 #05030f; font-size: 10px; }
+.btn small { display: block; margin-top: 9px; font-size: 7px; color: #c9b6ff; }
+details { width: min(320px, 86vw); font-size: 8px; color: #a99fd6; }
+summary { padding: 8px; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+.row { display: flex; gap: 8px; margin-top: 8px; }
+.row input { flex: 1; min-width: 0; padding: 12px 10px; font-size: 10px; color: #fff; background: #120b3a; border: 2px solid #4a3d8a; }
+.row button { padding: 0 12px; font-size: 9px; color: var(--ink); background: var(--gold); border: 0; }
+.forget { margin-top: 10px; background: none; border: 0; color: #ff9aa5; font-size: 8px; text-decoration: underline; }
+.ver { font-size: 7px; color: #5d5390; }
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+  <div class="cart"><span class="vent" style="top:14px"></span><span class="vent" style="top:24px"></span><span class="vent" style="top:34px"></span><span class="led"><i></i></span></div>
+  <div><h1>ONE HOPE</h1><div class="sub">PARTY CARTRIDGE</div></div>
+  <div class="msg" id="msg">Power on the cartridge, then join its Wi-Fi.</div>
+  <button class="btn" id="join">JOIN CARTRIDGE<small>CONNECTS TO ONEHOPE WI-FI</small></button>
+  <button class="btn alt" id="online">PLAY ONLINE<small>ANYONE, ANYWHERE · PUBLIC SERVER</small></button>
+  <button class="btn alt" id="local">PLAY ON THIS PHONE<small>SAME-SCREEN, NO CARTRIDGE NEEDED</small></button>
+  <details id="dev">
+    <summary>▸ ONLINE / LAPTOP SERVER</summary>
+    <div class="row"><input id="host" inputmode="url" autocomplete="off" placeholder="one-hope.onrender.com"><button id="go">GO</button></div>
+    <button class="forget" id="forget">FORGET SAVED HOST</button>
+  </details>
+  <div class="ver" id="ver"></div>
+</div>
+<script>
+const app = window.OneHopeApp;
+const $ = id => document.getElementById(id);
+function tap(ms) { try { app && app.vibrate(ms); } catch (e) {} }
+window.onAppStatus = s => {
+  $("wrap").className = "wrap " + (s.status || "");
+  const defaults = { idle: "Power on the cartridge, then join its Wi-Fi.", connected: "Connected!", searching: "Searching…", error: "Something went wrong." };
+  $("msg").textContent = s.message || defaults[s.status] || "";
+  $("join").disabled = s.status === "searching";
+  if (s.host && !$("host").value) $("host").value = s.host.replace(/^https?:\/\//, "").replace(/\/$/, "");
+  $("forget").style.display = s.host ? "" : "none";
+  $("ver").textContent = "APP v" + (s.version || "?") + (s.canAutoJoin ? "" : " · JOIN ONEHOPE WI-FI IN SETTINGS FIRST");
+};
+$("join").onclick = () => { tap(30); app ? app.connectCartridge() : location.href = "http://192.168.4.1/"; };
+const ONLINE = "https://one-hope-43012481156.us-central1.run.app/";
+$("online").onclick = () => { tap(30); app ? app.useHost(ONLINE) : location.href = ONLINE; };
+$("local").onclick = () => { tap(30); app ? app.playOnThisPhone() : location.href = "game/index.html"; };
+$("go").onclick = () => { tap(30); app && app.useHost($("host").value); };
+$("forget").onclick = () => { tap(20); app && app.forgetHost(); };
+if (app) window.onAppStatus(JSON.parse(app.status()));
+</script>
+</body>
+</html>

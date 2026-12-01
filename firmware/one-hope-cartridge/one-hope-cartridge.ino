@@ -1,0 +1,204 @@
+/*
+  One Hope — party cartridge firmware (ESP32-S3 N16R8)
+
+  What the cartridge does (option B, "the cartridge is the hub"):
+    1. Makes its own Wi-Fi network  OneHope-XXXX  (password: letsplay). No router or internet needed.
+    2. Captive portal: any phone that joins gets the game page popped up automatically.
+    3. Serves the whole game (one file, gzip) from flash (LittleFS) to every phone and the big screen.
+    4. Runs the live WebSocket hub at /ws that carries every tap, joystick move and game state between
+       up to 4 phones and the big screen (~33 updates/second in the fast games).
+    5. Drives the RGB light from the game (colour of whoever is winning, red/green in Quick Draw, …).
+
+  The game rules run in the big screen's browser (the "referee"), using the same party/party-rules.js
+  file the Node server and the tests use. Unplug the cartridge and the party stops: no Wi-Fi, no hub.
+
+  Relay protocol (see docs/Cartridge.md):
+    phone  → cartridge : the normal party messages (hello, pick, ready, tap, stick, …) — unchanged
+    cartridge → screen : {"t":"join","id","name"}  {"t":"msg","id","msg":{…}}  {"t":"left","id"}
+    screen → cartridge : "@<id> <json>"  (send <json> to one phone)   "!led #RRGGBB"
+    screen hello       : {"t":"hello","role":"screen"}  →  cartridge replies {"t":"relay",…}
+
+  Libraries (Arduino Library Manager): "ESP Async WebServer" + "Async TCP" (ESP32Async), "Adafruit NeoPixel".
+  Board: ESP32S3 Dev Module, Flash 16MB, Partition "16M Flash (3MB APP/9.9MB FATFS)" or any with LittleFS,
+         PSRAM "OPI PSRAM". Upload the data/ folder with the LittleFS uploader (docs/Cartridge.md).
+*/
+#include <WiFi.h>
+#include <DNSServer.h>
+#include <LittleFS.h>
+#include <AsyncTCP.h>
+#include <ESPAsyncWebServer.h>
+#include <Adafruit_NeoPixel.h>
+
+// ---------- settings Adrian may change ----------
+#define WIFI_PASS        "letsplay"
+#define LED_PIN          48      // ESP32-S3-DevKitC onboard RGB. Change to the external LED's data pin.
+#define LED_COUNT        1
+#define LED_BRIGHTNESS   60      // 0-255
+#define MAX_PHONES       8       // sockets: 4 players + reconnects + spare
+// ------------------------------------------------
+
+static const byte DNS_PORT = 53;
+DNSServer dns;
+AsyncWebServer server(80);
+AsyncWebSocket ws("/ws");
+Adafruit_NeoPixel led(LED_COUNT, LED_PIN, NEO_GRB + NEO_KHZ800);
+
+String ssid;
+uint32_t screenClient = 0;                 // the referee (big screen) websocket id, 0 = none
+struct Phone { uint32_t client; String id; String name; bool joined; };
+Phone phones[MAX_PHONES];
+uint32_t relayed = 0, bootMs = 0;
+
+// ---------------- helpers ----------------
+static bool safeId(const String &s) {          // ids are short [A-Za-z0-9-]; keeps the JSON we build safe
+  if (s.length() == 0 || s.length() > 40) return false;
+  for (char c : s) if (!isalnum((unsigned char)c) && c != '-') return false;
+  return true;
+}
+static String jsonEsc(const String &s) {
+  String o; o.reserve(s.length() + 2);
+  for (char c : s) { if (c == '"' || c == '\\') o += '\\'; if ((unsigned char)c >= 0x20) o += c; }
+  return o;
+}
+// tiny field reader for the few flat fields we need from phone messages ("t", "id", "name", "role")
+static String field(const String &msg, const char *key) {
+  String k = String("\"") + key + "\"";
+  int i = msg.indexOf(k); if (i < 0) return "";
+  i = msg.indexOf(':', i + k.length()); if (i < 0) return "";
+  i++; while (i < (int)msg.length() && msg[i] == ' ') i++;
+  if (i >= (int)msg.length() || msg[i] != '"') return "";
+  int j = i + 1; String out;
+  while (j < (int)msg.length() && msg[j] != '"') { if (msg[j] == '\\' && j + 1 < (int)msg.length()) j++; out += msg[j++]; }
+  return out;
+}
+static Phone *byClient(uint32_t c) { for (auto &p : phones) if (p.client == c) return &p; return nullptr; }
+static Phone *byId(const String &id) { for (auto &p : phones) if (p.client && p.id == id) return &p; return nullptr; }
+static void toScreen(const String &s) { if (screenClient && ws.client(screenClient)) ws.text(screenClient, s); }
+static void setLed(const String &hex) {
+  if (hex.length() != 7 || hex[0] != '#') return;
+  long v = strtol(hex.c_str() + 1, nullptr, 16);
+  for (int i = 0; i < LED_COUNT; i++) led.setPixelColor(i, led.Color((v >> 16) & 255, (v >> 8) & 255, v & 255));
+  led.show();
+}
+static void phoneError(uint32_t c, const char *code) { ws.text(c, String("{\"t\":\"error\",\"code\":\"") + code + "\"}"); }
+
+// ---------------- websocket ----------------
+static void onPhoneText(AsyncWebSocketClient *client, const String &msg) {
+  const String t = field(msg, "t");
+  Phone *p = byClient(client->id());
+
+  if (t == "hello" && field(msg, "role") == "screen") {           // the big screen becomes the referee
+    if (p) { p->client = 0; }
+    screenClient = client->id();
+    String roster = "[";
+    bool first = true;
+    for (auto &q : phones) if (q.client && q.joined) { roster += String(first ? "" : ",") + "{\"id\":\"" + q.id + "\",\"name\":\"" + jsonEsc(q.name) + "\"}"; first = false; }
+    roster += "]";
+    client->text(String("{\"t\":\"relay\",\"ssid\":\"") + ssid + "\",\"pass\":\"" WIFI_PASS "\",\"chip\":\"ESP32-S3\",\"players\":" + roster + "}");
+    return;
+  }
+  if (client->id() == screenClient) return;                       // screen text handled in onScreenText
+
+  if (t == "hello") {
+    const String id = field(msg, "id");
+    if (!safeId(id)) { phoneError(client->id(), "invalid_request"); return; }
+    Phone *old = byId(id); if (old && old->client != client->id()) { ws.close(old->client); old->client = 0; }
+    if (!p) { for (auto &q : phones) if (!q.client) { p = &q; break; } }
+    if (!p) { phoneError(client->id(), "room_full"); client->close(); return; }
+    p->client = client->id(); p->id = id; p->name = field(msg, "name").substring(0, 16); p->joined = true;
+    if (!screenClient) { phoneError(client->id(), "no_screen"); return; }
+    toScreen(String("{\"t\":\"join\",\"id\":\"") + id + "\",\"name\":\"" + jsonEsc(p->name) + "\"}");
+    return;
+  }
+  if (!p || !p->joined) { phoneError(client->id(), "not_joined"); return; }
+  if (t == "ping") { client->text("{\"t\":\"pong\"}"); return; }
+  if (!screenClient) { phoneError(client->id(), "no_screen"); return; }
+  // forward the phone's message to the referee untouched (no re-parsing on the chip)
+  toScreen(String("{\"t\":\"msg\",\"id\":\"") + p->id + "\",\"msg\":" + msg + "}");
+  relayed++;
+}
+
+static void onScreenText(const String &msg) {
+  if (msg.startsWith("@")) {                                      // "@<id> <json>": deliver to one phone
+    int sp = msg.indexOf(' '); if (sp < 2) return;
+    Phone *p = byId(msg.substring(1, sp));
+    if (p && ws.client(p->client) && ws.client(p->client)->canSend()) { ws.text(p->client, msg.substring(sp + 1)); relayed++; }
+    return;
+  }
+  if (msg.startsWith("!led ")) { setLed(msg.substring(5)); return; }
+}
+
+static void onEvent(AsyncWebSocket *, AsyncWebSocketClient *client, AwsEventType type, void *arg, uint8_t *data, size_t len) {
+  if (type == WS_EVT_DISCONNECT) {
+    if (client->id() == screenClient) { screenClient = 0; setLed("#1A2B6B"); return; }
+    Phone *p = byClient(client->id());
+    if (p) { toScreen(String("{\"t\":\"left\",\"id\":\"") + p->id + "\"}"); p->client = 0; p->joined = false; }
+    return;
+  }
+  if (type != WS_EVT_DATA) return;
+  AwsFrameInfo *info = (AwsFrameInfo *)arg;
+  if (info->opcode != WS_TEXT && info->opcode != WS_CONTINUATION) return;
+  // big snapshots can arrive in pieces: collect them per client until the frame is complete
+  static uint32_t bufClient[MAX_PHONES + 2]; static String buf[MAX_PHONES + 2];
+  int slot = -1;
+  for (int i = 0; i < MAX_PHONES + 2; i++) if (bufClient[i] == client->id()) { slot = i; break; }
+  if (slot < 0) for (int i = 0; i < MAX_PHONES + 2; i++) if (!bufClient[i] || !ws.client(bufClient[i])) { slot = i; bufClient[i] = client->id(); buf[i] = ""; break; }
+  if (slot < 0) return;
+  if (info->index == 0) buf[slot] = "";
+  if (buf[slot].length() + len > 16384) { buf[slot] = ""; return; }      // drop anything absurdly large
+  for (size_t i = 0; i < len; i++) buf[slot] += (char)data[i];
+  if (!(info->final && info->index + len == info->len)) return;
+  String msg = buf[slot]; buf[slot] = "";
+  if (msg.length() == 0) return;
+  if (client->id() == screenClient && msg[0] != '{') onScreenText(msg);
+  else onPhoneText(client, msg);
+}
+
+// ---------------- setup / loop ----------------
+void setup() {
+  Serial.begin(115200);
+  bootMs = millis();
+  led.begin(); led.setBrightness(LED_BRIGHTNESS); setLed("#B04CFF");           // purple while booting
+
+  uint8_t mac[6]; WiFi.macAddress(mac);
+  char name[20]; snprintf(name, sizeof(name), "OneHope-%02X%02X", mac[4], mac[5]);
+  ssid = name;
+  WiFi.mode(WIFI_AP);
+  WiFi.softAPConfig(IPAddress(192, 168, 4, 1), IPAddress(192, 168, 4, 1), IPAddress(255, 255, 255, 0));
+  WiFi.softAP(ssid.c_str(), WIFI_PASS, 6, 0, 8);
+  WiFi.setTxPower(WIFI_POWER_19_5dBm);
+  dns.start(DNS_PORT, "*", IPAddress(192, 168, 4, 1));                       // every hostname → the cartridge
+
+  if (!LittleFS.begin(true)) Serial.println("LittleFS failed: upload the data/ folder (docs/Cartridge.md)");
+
+  ws.onEvent(onEvent);
+  server.addHandler(&ws);
+  // what the page asks to show the cartridge badge and the Wi-Fi QR code
+  server.on("/cartridge.json", HTTP_GET, [](AsyncWebServerRequest *r) {
+    int n = 0; for (auto &p : phones) if (p.client && p.joined) n++;
+    String j = String("{\"chip\":\"ESP32-S3\",\"ssid\":\"") + ssid + "\",\"pass\":\"" WIFI_PASS "\",\"phones\":" + n +
+               ",\"screen\":" + (screenClient ? "true" : "false") + ",\"stations\":" + WiFi.softAPgetStationNum() +
+               ",\"uptime\":" + (millis() - bootMs) / 1000 + ",\"heap\":" + ESP.getFreeHeap() + ",\"relayed\":" + relayed + "}";
+    AsyncWebServerResponse *res = r->beginResponse(200, "application/json", j);
+    res->addHeader("Cache-Control", "no-store"); r->send(res);
+  });
+  // the game page (gzip in flash; the browser unzips it)
+  server.on("/", HTTP_GET, [](AsyncWebServerRequest *r) {
+    AsyncWebServerResponse *res = r->beginResponse(LittleFS, "/index.html.gz", "text/html");
+    res->addHeader("Content-Encoding", "gzip"); res->addHeader("Cache-Control", "no-cache"); r->send(res);
+  });
+  // captive-portal checks from Android / iOS / Windows → open the game
+  for (const char *path : {"/generate_204", "/gen_204", "/hotspot-detect.html", "/library/test/success.html", "/ncsi.txt", "/connecttest.txt", "/fwlink", "/redirect"})
+    server.on(path, HTTP_ANY, [](AsyncWebServerRequest *r) { r->redirect("http://192.168.4.1/"); });
+  server.onNotFound([](AsyncWebServerRequest *r) { r->redirect("http://192.168.4.1/"); });
+  server.begin();
+
+  setLed("#1A2B6B");
+  Serial.printf("One Hope cartridge ready: Wi-Fi %s / %s  ->  http://192.168.4.1/\n", ssid.c_str(), WIFI_PASS);
+}
+
+void loop() {
+  dns.processNextRequest();
+  static uint32_t last = 0;
+  if (millis() - last > 1000) { last = millis(); ws.cleanupClients(MAX_PHONES + 2); }
+}
