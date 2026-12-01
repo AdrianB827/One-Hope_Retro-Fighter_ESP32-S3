@@ -92,6 +92,7 @@ export function attachPartyHub(server, {
             room.pick(id, message.game); break;
           case 'ready': room.ready(id); break;
           case 'tap': case 'throw': case 'mash':
+          case 'drop': case 'move': case 'stick': case 'turn': case 'fire':   // party pack v2 games (rules validate the values)
             if (message.t === 'mash' && !Number.isFinite(message.n)) throw new PartyError('invalid_request');
             room.input(id, message); break;
           case 'leave':

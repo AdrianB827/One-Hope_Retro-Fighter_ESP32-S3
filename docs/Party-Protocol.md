@@ -76,3 +76,21 @@ The snapshot is personal: `you` and `myPick` depend on the receiver. An opponent
 | Join QR code | On the cartridge sticker: `WIFI:T:WPA;S:OneHope-XXXX;P:letsplay;;` |
 | LED | External RGB in the cartridge (Adrian's wiring). Party games use `room.led()`. Retro Fighter keeps Adrian's fighter colors |
 | Retro Fighter | Unchanged: Adrian's existing ESP32 plan runs alongside on the same web server |
+
+## v2 (Dec 2026): 2–4 players and five more games
+
+- Rooms hold **2–4 players** (slots 1–4). The lowest slot is the host and picks the game; the game starts when every player is Ready. Joining mid-game returns `game_running`; a 5th player gets `room_full`.
+- Teams (Tug of War, Air Hockey): **odd slots vs even slots**. Team games score every member, so `winners` can hold several slots.
+- New snapshot fields: `host`, `kind` (`rounds` | `turns` | `realtime`), `winners`, `players[].team`, `out` (Quick Draw), `board` / `turnSlot` / `lastDrop` (Connect Four), `sim` (realtime games: positions, shots, ring).
+- New client → hub messages (the hub forwards them to `room.input`):
+
+| Message | Game | Meaning |
+| --- | --- | --- |
+| `{"t":"drop","col":3}` | connect4 | drop a disc on your turn |
+| `{"t":"move","x":0.5,"y":0.3}` | hockey | paddle target in your half (0..1, y=0 at your goal line) |
+| `{"t":"stick","x":-1..1,"y":-1..1}` | tanks, sumo | joystick direction |
+| `{"t":"fire"}` | tanks | shoot (cooldown + max 3 shots) |
+| `{"t":"turn","dir":-1/0/1}` | curve | steer left / straight / right |
+
+- Realtime games advance in `room.tick()` (the hub's 30 ms timer) and change `rev` every tick while playing, so the hub publishes ~33 snapshots/s. Snapshots stay under ~1.5 KB with 4 players.
+- Rules and tests: `party/party-rules.js`, `party/test/party-v2.test.js` (16 tests). The ESP32 port needs these games too.

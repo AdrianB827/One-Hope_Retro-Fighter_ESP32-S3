@@ -337,6 +337,9 @@ body.qd-go #scene{filter:brightness(1.8) saturate(.4)}
 .hub-card:not(.featured) .art{-webkit-mask:linear-gradient(180deg,#000,rgba(0,0,0,.25));mask:linear-gradient(180deg,#000,rgba(0,0,0,.25))}
 .hub-card[data-game=fighter] .art{background-image:var(--art-fighter)}.hub-card[data-game=quickdraw] .art{background-image:var(--art-quickdraw)}
 .hub-card[data-game=tug] .art{background-image:var(--art-tug)}.hub-card[data-game=rps] .art{background-image:var(--art-rps)}
+.hub-card[data-game=connect4] .art{background-image:var(--art-connect4)}.hub-card[data-game=hockey] .art{background-image:var(--art-hockey)}.hub-card[data-game=tanks] .art{background-image:var(--art-tanks)}
+.hub-card[data-game=curve] .art{background-image:var(--art-curve)}.hub-card[data-game=sumo] .art{background-image:var(--art-sumo)}
+.hub-card.off{opacity:.55}.hub-card .new{position:absolute;top:-10px;left:14px;font:7px var(--pixel);padding:4px 6px 3px;color:var(--ink);background:#7dffea;box-shadow:0 0 0 2px var(--ink)}
 .hub-card.sel .art,.hub-card:hover .art{opacity:.62}
 
 /* Tug of War — Croc River */
@@ -441,6 +444,20 @@ body.qd-go #scene{filter:brightness(1.8) saturate(.4)}
 @keyframes mcIn{from{transform:skewY(-4deg) translateX(-100%)}}@keyframes mcInR{from{transform:skewY(-4deg) translateX(100%)}}
 .movecall small{font-size:9px;letter-spacing:3px;color:#fff;transform:skewY(4deg)}.movecall b{font:400 clamp(22px,4.6vw,52px)/1 var(--title);transform:skewY(4deg)}
 .movecall.out{animation:fadeOut .16s both}@keyframes fadeOut{to{opacity:0}}
+
+/* 3–4 player HUD and the arena games */
+.pt-col{display:flex;flex-direction:column;gap:8px;min-width:0}.pt-col.r{align-items:flex-end}.pt-col .pt-p{width:100%}
+.pt-p.mini{padding:7px 12px;gap:5px;font-size:clamp(8px,.85vw,10px)}.pt-p.mini .pips i{width:9px;height:9px}
+#party.crowd .pt-p{padding:8px 12px;gap:6px}
+#arena{position:fixed;z-index:3;image-rendering:auto;touch-action:none;border-radius:4px;box-shadow:0 0 0 3px #120428,0 0 30px rgba(79,243,255,.35)}
+#party.arena-game .pt-center{top:auto;bottom:calc(min(24vh,200px) + 24px);pointer-events:none}
+#party.arena-game .pt-big{font-size:clamp(22px,4.4vw,48px)}
+.ar-ctl{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:center;justify-items:center}
+.ar-ctl.two{grid-template-columns:1fr 1fr}.ar-ctl.two .pt-pad{width:100%}
+.ar-stick{width:clamp(120px,30vw,170px);aspect-ratio:1;border-radius:50%;border:3px solid var(--c);background:radial-gradient(circle,rgba(255,255,255,.08),rgba(10,4,30,.85));box-shadow:0 0 18px var(--c);display:grid;place-items:center;touch-action:none}
+.ar-stick i{width:42%;aspect-ratio:1;border-radius:50%;background:var(--c);box-shadow:0 0 16px var(--c);transition:transform .05s;pointer-events:none}
+.ar-fire{width:100%;min-height:clamp(110px,22vh,170px)}
+.ar-tip{font-size:9px;color:#cfe8ff;text-align:center}.ar-tip.big{font-size:11px;padding:18px 0;text-shadow:0 0 10px currentColor}
 
 /* Character select */
 .sel-wrap{position:absolute;inset:0;display:grid;place-items:center;background:rgba(6,12,40,.62);backdrop-filter:blur(4px);overflow:auto;padding:16px}
@@ -622,9 +639,9 @@ body.qd-go #scene{filter:brightness(1.8) saturate(.4)}
 <!-- PARTY GAME -->
 <section id="party" class="screen" aria-label="Party game">
   <div class="pt-top">
-    <div class="pt-p p1 orn" id="ptP1"></div>
+    <div class="pt-col l"><div class="pt-p p1 orn" id="ptP1"></div><div class="pt-p p1 orn mini hidden" id="ptP3"></div></div>
     <div class="pt-led" id="ptLed" title="Cartridge light"><i></i><small>CARTRIDGE</small></div>
-    <div class="pt-p p2 orn" id="ptP2"></div>
+    <div class="pt-col r"><div class="pt-p p2 orn" id="ptP2"></div><div class="pt-p p2 orn mini hidden" id="ptP4"></div></div>
   </div>
   <button class="pause-btn orn pt-quit" id="ptQuit" aria-label="Quit to games">II GAMES</button>
   <div class="pt-center"><div class="pt-big chrome" id="ptBig"></div><div class="pt-sub" id="ptSub"></div></div>
@@ -633,6 +650,7 @@ body.qd-go #scene{filter:brightness(1.8) saturate(.4)}
   <div id="rpsCards" class="hidden"></div>
   <div id="rpsRing" class="hidden"><b></b></div>
   <div id="secretCurtain"></div>
+  <canvas id="arena" class="hidden"></canvas>
   <div class="pt-controls" id="ptControls"></div>
 </section>
 
@@ -681,10 +699,11 @@ body.qd-go #scene{filter:brightness(1.8) saturate(.4)}
     <h2 class="chrome">Credits</h2><div class="divider"></div>
     <dl>
       <dt>LEAD</dt><dd>Adrian Bart-Plange — story, game design, roster, firmware, menu art</dd>
-      <dt>UI + ART</dt><dd>Mina — interface, menus, battle screen, pixel art</dd>
+      <dt>UI + ART</dt><dd>Mina — interface, menus, battle screen, pixel art, party games</dd>
       <dt>NETWORK</dt><dd>Nicholas — multiplayer host, match protocol, ESP32 networking</dd>
       <dt>COURSE</dt><dd>DS 3870 · Tennessee Tech University</dd>
       <dt>MUSIC</dt><dd>Alex Morgan, OpenMindAudio, Joth, Psychronic</dd>
+      <dt>PARTY GAMES</dt><dd>Rules rewritten for phones, after MIT-licensed games: Connect Four (caleb531), Air Hockey (armin-panahi), Tank Battle (niccolofanton, Jingzhe0915), Curve Clash (eigilnikolajsen, tulsd — "Achtung, die Kurve!"), Bumper Sumo (carlok)</dd>
     </dl>
     <div class="row"><button class="btn orn sel" data-back>Back</button></div>
   </div></div>
@@ -984,6 +1003,9 @@ const R = (() => {
     const gy = ground(), gap = gapFrac ? W * gapFrac : W > H ? W * 0.27 : W * 0.3;
     if (fighters[0]) { fighters[0].x = Math.round(W / 2 - gap); fighters[0].y = gy; }
     if (fighters[1]) { fighters[1].x = Math.round(W / 2 + gap); fighters[1].y = gy; }
+    // players 3 and 4 stand behind their teammates (odd players left, even players right)
+    if (fighters[2]) { fighters[2].x = Math.round(W / 2 - gap * 1.42); fighters[2].y = gy - 3; }
+    if (fighters[3]) { fighters[3].x = Math.round(W / 2 + gap * 1.42); fighters[3].y = gy - 3; }
   }
   addEventListener("resize", resize);
 
@@ -1261,7 +1283,7 @@ const R = (() => {
     portrait(id, pose = "idle", sc = 4, crop = "full") { const c = document.createElement("canvas"); c.width = c.height = 96; drawBody(c.getContext("2d"), LOOKS[id] || LOOKS.jayden, pose, .25);
       const [cx, cy, cw, ch] = crop === "bust" ? [28, 40, 40, 30] : [20, 34, 56, 52]; const o = document.createElement("canvas"); o.width = cw * sc; o.height = ch * sc;
       const g = o.getContext("2d"); g.imageSmoothingEnabled = false; g.drawImage(c, cx, cy, cw, ch, 0, 0, cw * sc, ch * sc); return o.toDataURL(); },
-    setFighters(ids) { ids.forEach((id, i) => fighters[i] = { id, side: i, walkTo: null, dance: false, hop: 0, danceT: 0, facing: i === 0 ? 1 : -1, pose: "idle", lunge: 0, flash: 0, alpha: 1, status: null, x: 0, y: 0 }); layoutFighters(); },
+    setFighters(ids) { fighters.length = ids.length; ids.forEach((id, i) => fighters[i] = { id, side: i, walkTo: null, dance: false, hop: 0, danceT: 0, facing: i % 2 === 0 ? 1 : -1, pose: "idle", lunge: 0, flash: 0, alpha: 1, status: null, x: 0, y: 0 }); layoutFighters(); },
     fighter: i => fighters[i],
     shake: v => { shake = Math.max(shake, v); },
     hitstop: ms => { freezeUntil = performance.now() + ms; },
@@ -1425,20 +1447,27 @@ $("#selBack").addEventListener("click", () => Select.back());
 
 /* --- Pixel icons for the hub and Rock Paper Scissors (12×12, drawn as SVG rects) --- */
 const PIX = {
-  pal: { "#": "#0a1238", a: "#8e9ab9", b: "#5d6a8f", w: "#f4f7ff", l: "#8fb2ff", s: "#dfe6f5", x: "#ffd76b", r: "#ff5d6c", g: "#4ee08a", d: "#1c8f4f", R: "#ff2020", k: "#2b2b3b", o: "#e0a028", O: "#5a3f0c" },
+  pal: { "#": "#0a1238", B: "#5d8dff", G: "#4ee08a", y: "#ffd76b", a: "#8e9ab9", b: "#5d6a8f", w: "#f4f7ff", l: "#8fb2ff", s: "#dfe6f5", x: "#ffd76b", r: "#ff5d6c", g: "#4ee08a", d: "#1c8f4f", R: "#ff2020", k: "#2b2b3b", o: "#e0a028", O: "#5a3f0c" },
   rock: ["....####....", "..##aaaa##..", ".#aaaaaaaa#.", ".#aabaaaaa#.", "#aaaaaaabaa#", "#aaaaaaaaaa#", "#abaaaaaaaa#", "#aaaaabaaaa#", ".#aaaaaaaa#.", ".#aaaaaaba#.", "..##aaaa##..", "....####...."],
   paper: ["..########..", "..#wwwwww#..", "..#wllllw#..", "..#wwwwww#..", "..#wllllw#..", "..#wwwwww#..", "..#wlllww#..", "..#wwwwww#..", "..#wllllw#..", "..#wwwwww#..", "..#wwwwww#..", "..########.."],
   scissors: ["s.........s.", ".s.......s..", "..s.....s...", "...s...s....", "....s.s.....", ".....x......", "....s.s.....", "..rrr.rrr...", ".r..r.r..r..", ".r..r.r..r..", "..rr...rr...", "............"],
   quickdraw: ["...######...", "..#kkkkkk#..", "..#kRRRRk#..", "..#kRRRRk#..", "..#kkkkkk#..", "..#kggggk#..", "..#kgddgk#..", "..#kggggk#..", "..#kkkkkk#..", "....#kk#....", "....#kk#....", "...######..."],
   tug: ["............", "............", "...........", "O..........O", "oooooooooooo", "OoOoOrrOoOoO", "oooooRRooooo", "OoOoOrrOoOoO", "oooooooooooo", "O..........O", "............", "............"],
+  connect4: ["############", "#bbbbbbbbbb#", "#b..b..b..b#", "#bbbbbbbbbb#", "#b..brrbyyb#", "#bbbbbbbbbb#", "#brrbyybrrb#", "#bbbbbbbbbb#", "#byybrrbyyb#", "#bbbbbbbbbb#", "############", "............"],
+  hockey: ["..wwwwwwww..", ".w........w.", ".w..RRRR..w.", ".w...RR...w.", ".w........w.", ".wwwwwwwwww.", ".w....x...w.", ".w........w.", ".w...BB...w.", ".w..BBBB..w.", ".w........w.", "..wwwwwwww.."],
+  tanks: ["............", "....gg......", "....gg......", "....gggggggg", "..gggggg....", ".gddddddg...", ".gdggggdg...", ".gddddddg...", "..kkkkkk....", ".k.k.k.k.k..", "..kkkkkk....", "............"],
+  curve: ["............", ".rrrr.......", ".....r......", "......r..b..", "......r..b..", ".....r..b...", "....r...b...", "...r.....bb.", "...r.......b", "....rr.....b", "......r....b", "............"],
+  sumo: ["...yyyyyy...", "..y......y..", ".y........y.", "y...RR.....y", "y...RR..BB.y", "y.......BB.y", "y..........y", "y...GG.....y", ".y..GG....y.", "..y......y..", "...yyyyyy...", "............"],
   svg(name) { const rows = this[name]; let out = ""; rows.forEach((row, y) => [...row].forEach((ch, x) => { const c = this.pal[ch]; if (c) out += `<rect x="${x}" y="${y}" width="1" height="1" fill="${c}"/>`; }));
     return `<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">${out}</svg>`; },
 };
 
 /* --- Game hub: Retro Fighter featured, three party games around it --- */
-const HUB_GAMES = ["fighter", "quickdraw", "tug", "rps"];
+const HUB_GAMES = ["fighter", "quickdraw", "tug", "rps", "connect4", "hockey", "tanks", "curve", "sumo"];
+const ONE_SCREEN = ["quickdraw", "tug", "rps", "connect4", "hockey"];   // the rest need a phone per player
+const FIGHTER_IDS = ["jayden", "lysander", "sophia", "zora"];
 (() => { const r = document.documentElement.style, sc = BattleArt.scenes; r.setProperty("--art-fighter", `url(${$("#battleArt").src})`);
-  for (const [g, k] of [["quickdraw", "western"], ["tug", "jungle"], ["rps", "neon"]]) r.setProperty("--art-" + g, `url(${sc[k].src})`); })();
+  for (const [g, k] of [["quickdraw", "western"], ["tug", "jungle"], ["rps", "neon"], ["connect4", "neon"], ["hockey", "neon"], ["tanks", "default"], ["curve", "neon"], ["sumo", "jungle"]]) r.setProperty("--art-" + g, `url(${sc[k].src || $("#battleArt").src})`); })();
 const Hub = {
   mode: "local", idx: 0,
   open(mode) {
@@ -1452,8 +1481,8 @@ const Hub = {
       <span class="ic"><img src="${Select.img("jayden", "attack", 3)}" alt=""><img src="${Select.img("lysander", "attack", 3)}" alt="" style="transform:scaleX(-1)"></span>
       <span style="display:flex;flex-direction:column;gap:8px"><span class="nm chrome">Retro Fighter</span><span class="rl">Pick a fighter and battle turn by turn. 5 fighters, 20 moves, a signature move each.</span><span class="tg">1V1 · TURN-BASED · ${this.mode === "party" ? "TWO PHONES" : "SAME SCREEN"}</span></span></button>`;
     const g = PARTY_CONFIG.games[id];
-    return `<button class="hub-card orn ${on ? "sel" : ""}" data-game="${id}"><span class="art"></span>${picked ? `<span class="picked">PICKED</span>` : ""}<span class="ic">${PIX.svg(id === "rps" ? "scissors" : id)}</span>
-      <span class="nm">${esc(g.name)}</span><span class="rl">${esc(g.rule)}</span><span class="tg">1V1 · FIRST TO ${g.firstTo}</span></button>`;
+    return `<button class="hub-card orn ${on ? "sel" : ""} ${this.mode === "local" && !ONE_SCREEN.includes(id) ? "off" : ""}" data-game="${id}"><span class="art"></span>${picked ? `<span class="picked">PICKED</span>` : ["connect4", "hockey", "tanks", "curve", "sumo"].includes(id) ? `<span class="new">NEW</span>` : ""}<span class="ic">${PIX.svg(id === "rps" ? "scissors" : id)}</span>
+      <span class="nm">${esc(g.name)}</span><span class="rl">${esc(g.rule)}</span><span class="tg">2–4 PLAYERS · FIRST TO ${g.firstTo}${ONE_SCREEN.includes(id) ? "" : " · PHONES"}</span></button>`;
   },
   render() {
     if (Screens.current !== "hub") return;
@@ -1470,12 +1499,13 @@ const Hub = {
     else if (Party.status === "offline") msg = window.OneHopeApp
       ? `<span class="hp-msg err">Not connected to a cartridge. <button class="btn orn sel" id="hubAppJoin" style="margin-top:10px">Join Cartridge</button></span>`
       : `<span class="hp-msg err">No cartridge hub found here. Join the OneHope Wi-Fi, or play Retro Fighter below.</span>`;
-    else if (!s?.game) msg = `<span class="hp-msg">${s?.you === 1 ? "Pick a party game below." : "Waiting for Player 1 to pick a game…"}</span>`;
-    else msg = `<span class="hp-msg">${esc(PARTY_CONFIG.games[s.game].name)}: ${s.players.length < 2 ? "waiting for Player 2 to join…" : "both players press Ready."}</span>`;
-    $("#hubPartyIn").innerHTML = `${chip(1)}<span class="hp-led" style="--led:${s?.led || "#1a2b6b"}"><i></i>CARTRIDGE</span>${chip(2)}${msg}`;
+    else if (!s?.game) msg = `<span class="hp-msg">${s?.you === s?.host ? "Pick a party game below. Up to 4 players can join." : `Waiting for Player ${s?.host || 1} to pick a game…`}</span>`;
+    else msg = `<span class="hp-msg">${esc(PARTY_CONFIG.games[s.game].name)}: ${s.players.length < 2 ? "waiting for a second player…" : `${s.players.length} players · everyone presses Ready.`}</span>`;
+    const n = Math.max(2, Math.min(4, (s?.players.length || 0) + 1));
+    $("#hubPartyIn").innerHTML = `${[1, 2, 3, 4].slice(0, n).map(chip).join("")}<span class="hp-led" style="--led:${s?.led || "#1a2b6b"}"><i></i>CARTRIDGE</span>${msg}`;
     $("#hubAppJoin")?.addEventListener("click", () => { Sound.sfx("select"); window.OneHopeApp.connectCartridge(); });
     const me = s?.players.find(p => p.slot === s.you);
-    if (Party.status === "online" && s?.game && s.players.length === 2 && me) { ready.classList.remove("hidden"); ready.textContent = me.ready ? "Waiting…" : "Ready"; ready.disabled = me.ready; }
+    if (Party.status === "online" && s?.game && s.players.length >= 2 && me) { ready.classList.remove("hidden"); ready.textContent = me.ready ? "Waiting…" : "Ready"; ready.disabled = me.ready; }
   },
   choose(id) {
     Sound.sfx("select");
@@ -1483,9 +1513,9 @@ const Hub = {
       if (this.mode === "party") return Select.open("online", picks => { Connect.wanted = picks[1]; Connect.open(); });
       return Select.open("local", picks => Battle.startLocal(picks));
     }
-    if (this.mode === "local") return Party.startLocal(id);
+    if (this.mode === "local") { if (!ONE_SCREEN.includes(id)) return toast(`${PARTY_CONFIG.games[id].name} needs a phone per player. Use Join Party.`); return Party.startLocal(id); }
     if (Party.status !== "online") return toast("Party games need the cartridge. Join its Wi-Fi first.");
-    if (Party.s?.you !== 1) return toast("Player 1 picks the game.");
+    if (Party.s?.you !== Party.s?.host) return toast(`Player ${Party.s?.host || 1} picks the game.`);
     Party.send({ t: "pick", game: id });
   },
   move(d) { this.idx = (this.idx + d + HUB_GAMES.length) % HUB_GAMES.length; Sound.sfx("move"); this.render(); },
@@ -1546,15 +1576,18 @@ const Party = {
     if (Screens.current === "party") this.render(prev);
   },
   enter() {
-    Screens.show("party"); $("#party").dataset.game = this.s?.game || ""; BattleArt.setScene({ quickdraw: "western", tug: "jungle", rps: "neon" }[this.s?.game] || "default");
+    Screens.show("party"); $("#party").dataset.game = this.s?.game || ""; BattleArt.setScene({ quickdraw: "western", tug: "jungle", rps: "neon", connect4: "neon", hockey: "neon", curve: "neon", tanks: "default", sumo: "jungle" }[this.s?.game] || "default");
+    $("#party").classList.toggle("arena-game", Arena.is(this.s?.game)); $("#party").classList.toggle("crowd", (this.s?.players.length || 2) > 2);
     R.setGap(this.s?.game === "tug" && innerWidth < innerHeight ? .4 : null);
-    R.setMode("battle"); R.setFighters(["jayden", "lysander"]); Sound.music("battle"); this.stage = null;
+    R.setMode("battle"); R.setFighters(this.fighterIds()); Sound.music("battle"); this.stage = null; Arena.reset();
     this.seenSeq = this.s?.lastEvent?.seq || 0; this.lastCount = null; this.built = null; this.sinking = false; this.tapLog = {}; $("#rpsCards").innerHTML = ""; $$(".victory").forEach(n => n.remove());
     if (this.mode === "party") { clearInterval(this.flushT); this.flushT = setInterval(() => this.flush(), 100); }
     clearInterval(this.uiT); this.uiT = setInterval(() => { if (Screens.current !== "party") return clearInterval(this.uiT); if (this.s && !document.querySelector(".victory")) this.render(this.s); }, 200);
     this.buildControls();
   },
   me() { return this.mode === "local" ? null : this.s?.you; },
+  fighterIds() { return Arena.is(this.s?.game) ? [] : FIGHTER_IDS.slice(0, Math.max(2, this.s?.players.length || 2)); },
+  slots() { const sl = (this.s?.players || []).map(p => p.slot); return sl.length ? sl : [1, 2]; },
   buildControls() {
     const s = this.s, game = s?.game, me = this.me(), box = $("#ptControls"), C = PARTY_CONFIG.colors; this.built = game;
     const gun = `<svg class="gun" viewBox="0 0 16 9" shape-rendering="crispEdges" aria-hidden="true"><path fill="#1e0e06" d="M0 1h13v1h3v3h-9v4h-3v-1h-2v-3h-2z"/><path fill="#b9c2cf" d="M1 2h12v1h2v1h-8v-1h-6z"/><path fill="#7a4a22" d="M3 5h3v2h-2v-1h-1z"/></svg>`;
@@ -1562,9 +1595,11 @@ const Party = {
     $("#rpsCards").classList.toggle("hidden", game !== "rps"); $("#rpsRing").classList.toggle("hidden", game !== "rps");
     const hands = (n, keys) => `<div class="pt-side"><div class="lbl" style="color:${C[n]}">${this.mode === "local" ? `PLAYER ${n} · KEYS ${keys.join(" ")}` : "YOUR PICK"}</div><div class="pt-hands">${PARTY_CONFIG.games.rps.hands.map((h, i) => `<button class="pt-hand orn" data-hand="${h}" data-side="${n}">${PIX.svg(h)}<span>${h.toUpperCase()}</span></button>`).join("")}</div></div>`;
     const word = game === "tug" ? "HEAVE!" : "FIRE!";
-    if (game === "rps") box.innerHTML = me ? hands(me, []) : `<div id="secretHands"></div>`;
+    if (Arena.is(game)) box.innerHTML = Arena.controls(game, me);
+    else if (game === "rps") box.innerHTML = me ? hands(me, []) : `<div id="secretHands"></div>`;
     else box.innerHTML = me ? pad(me, word, "") : pad(1, word, "A") + pad(2, word, "L");
-    box.classList.toggle("two", !me && game !== "rps");
+    box.classList.toggle("two", !me && game !== "rps" && !Arena.is(game));
+    $("#arena").classList.toggle("hidden", !Arena.is(game)); if (Arena.is(game)) Arena.bind(game);
     $("#ptMeter").classList.toggle("hidden", game !== "tug"); R.setRope(game === "tug" ? 0 : null);
     requestAnimationFrame(() => { const top = box.getBoundingClientRect().top; if (top > 0) { R.setGroundCapPx(top - 30); BattleArt.layout(); }
       this.stage = null; if (this.s && Screens.current === "party") this.render(this.s); }); // re-stage after the ground moved
@@ -1574,10 +1609,11 @@ const Party = {
     if (this.built !== s.game) this.buildControls();
     const g = PARTY_CONFIG.games[s.game], C = PARTY_CONFIG.colors, me = this.me(), ev = s.lastEvent;
     const name = n => { const p = s.players.find(x => x.slot === n); return p ? p.name : `Player ${n}`; };
-    for (const n of [1, 2]) {
+    for (const n of [1, 2, 3, 4]) {
       const el = $("#ptP" + n), p = s.players.find(x => x.slot === n);
+      el.classList.toggle("hidden", n > 2 && !p); if (n > 2 && !p) continue;
       el.style.setProperty("--c", C[n]); el.classList.toggle("me", me === n);
-      const st = s.game === "rps" && s.phase === "pick" ? (s.picked?.[n] ? "LOCKED IN" : "CHOOSING…") : p && !p.connected ? "RECONNECTING…" : "";
+      const st = s.game === "rps" && s.phase === "pick" ? (s.picked?.[n] ? "LOCKED IN" : "CHOOSING…") : p && !p.connected ? "RECONNECTING…" : s.out?.[n] ? "OUT THIS ROUND" : s.turnSlot === n ? "YOUR MOVE" : s.sim?.p?.[n]?.alive === false ? "KNOCKED OUT" : "";
       el.innerHTML = `<span class="nm"><b>P${n}</b> ${esc(name(n))}${me === n ? " · YOU" : ""}</span><span class="pips">${Array.from({ length: g.firstTo }, (_, i) => `<i class="${(p?.score || 0) > i ? "on" : ""}"></i>`).join("")}</span>${s.game === "quickdraw" ? `<span class="wanted">WANTED</span>` : ""}<span class="st ${s.picked?.[n] ? "lock" : ""}">${st}</span>`;
     }
     $("#ptLed").style.setProperty("--led", s.led);
@@ -1590,17 +1626,20 @@ const Party = {
     else if (s.phase === "go") { B = "DRAW!"; S = qd ? "FIRE!" : "TAP NOW!"; go = true; }
     else if (s.phase === "pull") { B = secs >= 19 ? "HEAVE!" : ""; S = `${secs}s · drag them into Croc River`; }
     else if (s.phase === "pick") { B = ""; S = ""; }
+    else if (s.phase === "turn" || s.phase === "play") { const t = Arena.phaseText(s, me, name, secs); B = t[0]; S = t[1]; }
     else if ((s.phase === "round_end" || s.phase === "result") && (ev?.kind === "round_won" || ev?.kind === "match_won")) {
       const rw = ev, w = rw.winner;
       B = s.phase === "result" ? `${name(w)} wins!` : w ? `${name(w)} scores!` : "No point";
       if (qd) { B = rw?.foul ? "MISFIRE!" : rw?.tooSlow ? "NOBODY DREW" : "BANG!"; }
-      const lose = w ? name(3 - w) : "";
+      const wins = rw.winners?.length ? rw.winners : w ? [w] : [], lose = s.players.filter(p => !wins.includes(p.slot)).map(p => p.name).join(" & ");
+      if (wins.length > 1) B = s.phase === "result" ? `${wins.map(name).join(" & ")} win!` : `${wins.map(name).join(" & ")} score!`;
+      if (Arena.is(s.game)) { const t = Arena.roundText(s.game, rw, name, wins); B = t[0]; S = t[1]; }
       if (s.game === "tug") { B = !w ? "DEAD EVEN" : rw?.timeUp ? "TIME!" : "SPLASH!"; S = !w ? "Nobody moved the rope. No point." : rw?.timeUp ? `${name(w)} was ahead. ${lose} takes a swim!` : `${lose} got dragged into Croc River!`; }
-      if (s.game === "rps" && rw?.hands) { const h = rw.hands, wh = w && h[w], lh = w && h[3 - w], verb = { rock: "SMASHES", paper: "COVERS", scissors: "CUTS" }[wh];
+      if (s.game === "rps" && rw?.hands) { const h = rw.hands, wh = w && h[w], lh = w && Object.values(h).find(x => x && x !== wh), verb = { rock: "SMASHES", paper: "COVERS", scissors: "CUTS" }[wh];
         B = !w ? "TIE!" : { rock: "SMASH!", paper: "WRAP!", scissors: "SNIP!" }[wh] || "WIN!";
-        S = !w ? (h[1] ? `Both threw ${h[1].toUpperCase()}` : "Nobody picked in time") : lh ? `${wh.toUpperCase()} ${verb} ${lh.toUpperCase()}` : `${lose} didn't pick in time`; }
-      if (qd && rw?.foul) S = `${name(rw.foul)} drew too early. Point to ${name(w)}.`; else if (qd && rw?.ms != null) S = `${name(w)} drew first · ${rw.ms} ms`; else if (qd && rw?.tooSlow) S = "Both of you froze. Round void.";
-      else if (s.game === "tug" || s.game === "rps") {}
+        S = !w ? (Object.values(h).filter(Boolean).length > 2 && new Set(Object.values(h).filter(Boolean)).size === 3 ? "All three hands thrown. Tie!" : h[1] ? `Everyone threw ${h[1].toUpperCase()}` : "Nobody picked in time") : lh ? `${wh.toUpperCase()} ${verb} ${lh.toUpperCase()}` : `${lose} didn't pick in time`; }
+      if (qd && rw?.foul) S = `${name(rw.foul)} drew too early. ${w ? `Point to ${name(w)}.` : "Everyone misfired!"}`; else if (qd && rw?.ms != null) S = `${name(w)} drew first · ${rw.ms} ms`; else if (qd && rw?.tooSlow) S = "Both of you froze. Round void.";
+      else if (s.game === "tug" || s.game === "rps" || Arena.is(s.game)) {}
       else if (rw?.foul) S = `${name(rw.foul)} tapped too early!`; else if (rw?.ms != null) S = `Reaction: ${rw.ms} ms`; else if (rw?.tooSlow) S = "Too slow! Nobody tapped."; else if (rw?.timeUp) S = "Time's up!"; else if (rw?.hands) S = rw.winner ? `${(rw.hands[rw.winner] || "").toUpperCase()} beats ${(rw.hands[3 - rw.winner] || "nothing").toUpperCase()}` : "Tie!";
     }
     if (s.phase === "result") { B = ""; S = ""; }
@@ -1612,15 +1651,17 @@ const Party = {
       const f0 = R.fighter(0), f1 = R.fighter(1), cx = R.centerX(), river = this.riverHalf();
       if (f0 && f1) { const reach = f => Math.max(0, Math.abs(f.x - cx) - river - 3); const t = pos / g.length;
         f0.lunge = t > 0 ? t * reach(f0) : t * 8 - 3; f1.lunge = t < 0 ? -t * reach(f1) : -t * 8 - 3;
+        if (R.fighter(2)) R.fighter(2).lunge = f0.lunge; if (R.fighter(3)) R.fighter(3).lunge = f1.lunge;
         if (s.phase === "pull" && Math.abs(t) > .7) { const L = t > 0 ? f0 : f1; L.flash = Math.max(L.flash, .25); L.tint = "#7fd6ff"; } } }
     if (s.game === "tug") { const now = performance.now(); for (const n of [1, 2]) { const log = (this.tapLog[n] ||= []).filter(t => now - t < 1000); this.tapLog[n] = log; const b = $(`#ptControls [data-pad="${n}"] .pow > i`); if (b) b.style.width = Math.min(100, log.length * 9) + "%"; } }
     $("#rpsCards").classList.toggle("hidden", s.game !== "rps" || s.phase === "result");
     if (s.game === "rps") { this.rpsCards(s, ev, me); if (!me) this.secretPick(s); }
     // controls
     const live = ["wait", "go", "pull", "pick"].includes(s.phase);
+    if (Arena.is(s.game)) Arena.update(s, me);
     $$("#ptControls [data-pad]").forEach(b => b.disabled = !live);
     $$("#ptControls [data-hand]").forEach(b => { const n = +b.dataset.side; b.disabled = s.phase !== "pick" || !!s.picked?.[n]; b.classList.toggle("mine", (me ? s.myPick : null) === b.dataset.hand); });
-    if (s.game === "quickdraw") this.westernStage(s);
+    if (s.game === "quickdraw" && s.players.length === 2) this.westernStage(s);
     // events → animation, sound, haptics
     if (ev && ev.seq !== this.seenSeq) { this.seenSeq = ev.seq;
       if (s.game === "rps" && ev.hands) { this.shoot(ev).then(() => this.event(ev, s)); } else this.event(ev, s); }
@@ -1660,8 +1701,9 @@ const Party = {
   },
   rpsCards(s, ev, me) {
     const box = $("#rpsCards"), C = PARTY_CONFIG.colors, g = PARTY_CONFIG.games.rps, reveal = (s.phase === "round_end" || s.phase === "result") && ev?.hands && !this.shooting;
-    if (!box.children.length) box.innerHTML = [1, 2].map(n => `<div class="rcard" data-n="${n}" style="--c:${C[n]}"><div class="in"><div class="bk"><b>?</b><small>P${n}</small></div><div class="fc"></div></div><em></em></div>`).join("");
-    for (const n of [1, 2]) {
+    const SL = this.slots();
+    if (box.children.length !== SL.length) box.innerHTML = SL.map(n => `<div class="rcard" data-n="${n}" style="--c:${C[n]}"><div class="in"><div class="bk"><b>?</b><small>P${n}</small></div><div class="fc"></div></div><em></em></div>`).join("");
+    for (const n of SL) {
       const el = box.querySelector(`[data-n="${n}"]`), f = R.fighter(n - 1); if (!el || !f) continue;
       const [x, y] = R.toScreen(f.x, f.y - 52); el.style.left = x + "px"; el.style.top = y + "px";
       const hand = reveal ? ev.hands[n] : me === n ? s.myPick : null, key = `${reveal ? "R" : ""}${hand || ""}`;
@@ -1689,12 +1731,14 @@ const Party = {
   },
   event(ev, s) {
     const A = R.fighter(0), B = R.fighter(1); if (!A || !B) return;
+    if (ev.kind === "foul" && s.game === "quickdraw") { const F = R.fighter(ev.slot - 1); if (F) { F.pose = "hurt"; F.flash = 1; F.tint = "#ffd76b"; R.FX.puff(F.x + 10 * F.facing, F.y - 16); } Sound.sfx("back"); haptic(this.me() === ev.slot ? 200 : 30); }
     if (ev.kind === "go") { Sound.sfx("turn"); haptic(150); R.FX.star(R.centerX(), A.y - 50, "#4ee08a"); }
-    if (ev.kind === "round") { this.sinking = false; if (s.game !== "quickdraw") { R.setFighters(["jayden", "lysander"]); } const a = R.fighter(0), b = R.fighter(1); a.pose = b.pose = s.game === "tug" ? "attack" : "idle"; }
+    if (ev.kind === "round") { this.sinking = false; Arena.reset(); if (Arena.is(s.game)) return; if (s.game !== "quickdraw" || s.players.length > 2) { R.setFighters(this.fighterIds()); } for (let i = 0; i < 4; i++) { const f = R.fighter(i); if (f) f.pose = s.game === "tug" ? "attack" : "idle"; } }
+    if (Arena.is(s.game)) return Arena.event(ev, s, this.me());
     if (ev.kind === "picked") { Sound.sfx("move"); const el = $(`#rpsCards [data-n="${ev.slot}"]`); if (el) { el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); } }
     if (ev.kind === "round_won" || ev.kind === "match_won") {
-      const w = ev.winner, W = w === 1 ? A : w === 2 ? B : null, L = w === 1 ? B : w === 2 ? A : null;
-      if (ev.foul && s.game !== "quickdraw") { const F = ev.foul === 1 ? A : B; F.pose = "hurt"; F.flash = 1; F.tint = "#ff3040"; R.shake(3); Sound.sfx("back"); }
+      const w = ev.winner, W = w ? R.fighter(w - 1) : null, ls = this.slots().find(x => x !== w && !(ev.winners || []).includes(x)), L = W && ls ? R.fighter(ls - 1) : null;
+      if (ev.foul && s.game !== "quickdraw") { const F = R.fighter(ev.foul - 1) || A; F.pose = "hurt"; F.flash = 1; F.tint = "#ff3040"; R.shake(3); Sound.sfx("back"); }
       if (s.game === "tug" && W && L) {
         this.sinking = true; const cx = R.centerX(), dir = L === A ? 1 : -1, target = Math.abs(cx - L.x) - 2;
         W.pose = "victory"; L.pose = "hurt"; Sound.sfx("heavy"); R.shake(4);
@@ -1706,7 +1750,7 @@ const Party = {
       if (s.game === "rps" && W && L) { W.pose = "cast"; L.pose = "hurt"; L.flash = 1; L.tint = "#ff4fd8"; R.FX.neon(L.x, L.y - 20); R.FX.neon(W.x, W.y - 54); R.shake(5); R.hitstop(80); Sound.sfx("magic"); haptic(w && this.me() && w !== this.me() ? 220 : 60); return; }
       if (s.game === "quickdraw" && (W || ev.foul)) {
         clearInterval(this.paceT);
-        if (ev.foul) { const F = ev.foul === 1 ? A : B; F.walkTo = null; F.facing = F === A ? 1 : -1; F.pose = "hurt"; F.flash = 1; F.tint = "#ffd76b"; R.FX.puff(F.x + 10 * F.facing, F.y - 16); Sound.sfx("back"); }
+        if (ev.foul) { const F = R.fighter(ev.foul - 1) || A; F.walkTo = null; F.facing = F === A ? 1 : -1; F.pose = "hurt"; F.flash = 1; F.tint = "#ffd76b"; R.FX.puff(F.x + 10 * F.facing, F.y - 16); Sound.sfx("back"); }
         else { const hy = W.y - 16, x0 = W.x + 11 * W.facing; W.pose = "attack"; R.FX.shot(x0, L.x, hy); R.FX.sparks(L.x, L.y - 16, "#ffd76b", 10);
           L.pose = "defeated"; L.flash = 1; L.tint = "#ffffff"; R.shake(7); R.hitstop(120); Sound.sfx("crit"); setTimeout(() => R.FX.puff(x0, hy), 60); }
         haptic(w && this.me() && w !== this.me() ? 220 : 80); return;
@@ -1719,22 +1763,22 @@ const Party = {
     }
   },
   result() {
-    const s = this.s, w = s.winner, g = PARTY_CONFIG.games[s.game], me = this.me(), lost = me && w !== me;
+    const s = this.s, w = s.winner, g = PARTY_CONFIG.games[s.game], me = this.me(), wins = s.winners?.length ? s.winners : [w], lost = me && !wins.includes(me);
     const name = n => s.players.find(x => x.slot === n)?.name || `Player ${n}`, sc = n => s.players.find(x => x.slot === n)?.score || 0;
     R.setRope(null); $("#ptMeter").classList.add("hidden");
-    const W = R.fighter(w - 1), L = R.fighter(2 - w); if (W) { W.pose = "idle"; W.lunge = 0; W.walkTo = R.centerX(); W.walkSpeed = Math.max(20, Math.abs(R.centerX() - W.x) / 1.5); } if (L && s.game !== "tug") { L.pose = "defeated"; L.lunge = 0; L.alpha = .85; }
+    const W = R.fighter(w - 1), L = R.fighter((this.slots().find(x => !wins.includes(x)) || 2) - 1); if (W) { W.pose = "idle"; W.lunge = 0; W.walkTo = R.centerX(); W.walkSpeed = Math.max(20, Math.abs(R.centerX() - W.x) / 1.5); } if (L && s.game !== "tug") { L.pose = "defeated"; L.lunge = 0; L.alpha = .85; }
     Sound.sfx(lost ? "defeat" : "victory"); haptic(lost ? 300 : 120);
     const word = lost ? "DEFEAT" : "VICTORY", ov = document.createElement("div"); ov.className = `victory ${lost ? "defeat" : ""} ${{ quickdraw: "qd", tug: "tug", rps: "rps" }[s.game] || ""}`; ov.style.setProperty("--fc", PARTY_CONFIG.colors[w]);
     ov.innerHTML = `<div class="rays"></div><div class="inner"><h2 aria-label="${word}">${[...word].map((c, i) => `<span class="chrome" style="animation-delay:${i * 70}ms">${c}</span>`).join("")}</h2>
-      <div class="plate orn"><span class="gem l"></span><span class="gem r"></span><span class="gem b"></span><div class="who"><b>${esc(name(w))}</b> ${{ quickdraw: "is the fastest gun in the West", tug: "rules Croc River", rps: "wins the Neon Showdown" }[s.game] || `wins ${esc(g.name)}`}</div>
-      <div class="seriesline">${esc(name(1))} <b>${sc(1)} – ${sc(2)}</b> ${esc(name(2))}</div></div>
+      <div class="plate orn"><span class="gem l"></span><span class="gem r"></span><span class="gem b"></span><div class="who"><b>${wins.map(n => esc(name(n))).join(" & ")}</b> ${{ quickdraw: "is the fastest gun in the West", tug: "rules Croc River", rps: "wins the Neon Showdown" }[s.game] || `${wins.length > 1 ? "win" : "wins"} ${esc(g.name)}`}</div>
+      <div class="seriesline">${s.players.length === 2 ? `${esc(name(1))} <b>${sc(1)} – ${sc(2)}</b> ${esc(name(2))}` : s.players.map(p => `${esc(p.name)} <b>${p.score}</b>`).join(" · ")}</div></div>
       <div class="row"><button class="btn orn sel" data-x="again">Rematch</button><button class="btn orn" data-x="games">Games</button><button class="btn orn" data-x="menu">Main Menu</button></div></div>`;
     document.body.appendChild(ov);
     ov.querySelector("[data-x=again]").onclick = () => { Sound.sfx("select"); if (this.mode === "local") { ov.remove(); this.startLocal(s.game); } else { this.send({ t: "ready" }); ov.querySelector("[data-x=again]").textContent = "Waiting…"; } };
-    ov.querySelector("[data-x=games]").onclick = () => { Sound.sfx("select"); ov.remove(); if (this.mode === "local") { this.disconnect(); Hub.open("local"); } else { if (s.you === 1) this.send({ t: "pick", game: s.game }); Hub.open("party"); } };
+    ov.querySelector("[data-x=games]").onclick = () => { Sound.sfx("select"); ov.remove(); if (this.mode === "local") { this.disconnect(); Hub.open("local"); } else { if (s.you === s.host) this.send({ t: "pick", game: s.game }); Hub.open("party"); } };
     ov.querySelector("[data-x=menu]").onclick = () => { ov.remove(); this.disconnect(); Menu.open(); };
   },
-  quit() { clearInterval(this.paceT); this.sinking = false; $("#rpsCards").innerHTML = ""; $("#secretCurtain").classList.remove("on"); this.shooting = false; $$(".victory").forEach(n => n.remove()); R.setRope(null); R.setGroundCapPx(null); if (this.mode === "local") { this.disconnect(); Hub.open("local"); } else { this.send({ t: "leave" }); this.disconnect(); Hub.open("party"); } },
+  quit() { Arena.stop(); clearInterval(this.paceT); this.sinking = false; $("#rpsCards").innerHTML = ""; $("#secretCurtain").classList.remove("on"); this.shooting = false; $$(".victory").forEach(n => n.remove()); R.setRope(null); R.setGroundCapPx(null); if (this.mode === "local") { this.disconnect(); Hub.open("local"); } else { this.send({ t: "leave" }); this.disconnect(); Hub.open("party"); } },
   /* ---- input ---- */
   tap(n) {
     const s = this.s; if (!s) return;
@@ -1752,6 +1796,186 @@ $("#ptControls").addEventListener("pointerdown", e => {
   const h = e.target.closest("[data-hand]"); if (h && !h.disabled) { e.preventDefault(); Party.pick(+h.dataset.side, h.dataset.hand); }
 });
 $("#ptQuit").addEventListener("click", () => { Sound.sfx("back"); Party.quit(); });
+
+/* --- Arena: Connect Four, Air Hockey, Tank Battle, Curve Clash, Bumper Sumo (rules in party-rules.js) --- */
+const Arena = {
+  GAMES: ["connect4", "hockey", "tanks", "curve", "sumo"],
+  is(g) { return this.GAMES.includes(g); },
+  cv: null, ctx: null, view: null, trails: null, heads: {}, raf: 0, sendT: 0, pending: null, game: null, me: null, s: null,
+  reset() { this.trails = null; this.heads = {}; this.flashes = []; },
+  stop() { cancelAnimationFrame(this.raf); this.raf = 0; $("#arena").classList.add("hidden"); window.removeEventListener("keydown", this.keyH); window.removeEventListener("keyup", this.keyH); },
+  controls(game, me) {
+    const C = PARTY_CONFIG.colors, c = me ? C[me] : "#cfe8ff";
+    if (game === "tanks" || game === "sumo") return `<div class="ar-ctl" style="--c:${c}"><div class="ar-stick" id="arStick"><i></i></div>${game === "tanks" ? `<button class="pt-pad orn ar-fire" id="arFire" style="--c:${c}"><b>FIRE</b><small>TAP</small></button>` : `<div class="ar-tip">PUSH THEM OFF THE RING</div>`}</div>`;
+    if (game === "curve") return `<div class="ar-ctl two" style="--c:${c}"><button class="pt-pad orn ar-turn" data-dir="-1" style="--c:${c}"><b>◀ LEFT</b><small>HOLD</small></button><button class="pt-pad orn ar-turn" data-dir="1" style="--c:${c}"><b>RIGHT ▶</b><small>HOLD</small></button></div>`;
+    if (game === "hockey") return `<div class="ar-tip big">${me ? "DRAG YOUR PADDLE" : "PLAYER 1: BOTTOM HALF · PLAYER 2: TOP HALF"}</div>`;
+    return `<div class="ar-tip big" id="arTip">TAP A COLUMN TO DROP</div>`;
+  },
+  dims(game, s) {
+    const G = PARTY_CONFIG.games;
+    if (game === "hockey") return [G.hockey.w, G.hockey.h];
+    if (game === "connect4") return s?.board ? [s.board.cols, s.board.rows + 1] : [7, 7];
+    return [100, 100];
+  },
+  layout() {
+    const cv = this.cv, top = Math.max(...["#ptP1", "#ptP2", "#ptP3", "#ptP4", "#ptLed"].map(q => { const e = $(q); return e && !e.classList.contains("hidden") ? e.getBoundingClientRect().bottom : 0; })) + 10;
+    const bot = $("#ptControls").getBoundingClientRect().top - 44, [w, h] = this.dims(this.game, this.s);
+    const availW = innerWidth - 24, availH = Math.max(120, bot - top), k = Math.min(availW / w, availH / h);
+    const cw = Math.floor(w * k), ch = Math.floor(h * k), dpr = Math.min(2, devicePixelRatio || 1);
+    Object.assign(cv.style, { left: Math.round((innerWidth - cw) / 2) + "px", top: Math.round(top + (availH - ch) / 2) + "px", width: cw + "px", height: ch + "px" });
+    if (cv.width !== cw * dpr || cv.height !== ch * dpr) { cv.width = cw * dpr; cv.height = ch * dpr; this.trailCv = null; }
+    this.k = k * dpr; this.cw = cw; this.ch = ch;
+  },
+  bind(game) {
+    this.game = game; this.cv = $("#arena"); this.ctx = this.cv.getContext("2d"); this.s = Party.s; this.reset();
+    requestAnimationFrame(() => this.layout());
+    const send = (msg, slot) => Party.send(msg, slot);
+    const throttle = (msg, slot) => { this.pending = [msg, slot]; const now = performance.now(); if (now - this.sendT > 40) { this.sendT = now; send(...this.pending); this.pending = null; } else clearTimeout(this.pt), this.pt = setTimeout(() => { if (this.pending) { this.sendT = performance.now(); send(...this.pending); this.pending = null; } }, 45); };
+    // stick (tanks / sumo)
+    const st = $("#arStick");
+    if (st) {
+      const knob = st.querySelector("i"); let id = null;
+      const setFrom = e => { const r = st.getBoundingClientRect(), R0 = r.width / 2; let x = (e.clientX - r.left - R0) / R0, y = (e.clientY - r.top - R0) / R0; const m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m; }
+        knob.style.transform = `translate(${x * R0 * .6}px,${y * R0 * .6}px)`; const v = this.toWorldDir(x, y); throttle({ t: "stick", x: +v[0].toFixed(2), y: +v[1].toFixed(2) }); };
+      st.onpointerdown = e => { id = e.pointerId; st.setPointerCapture(id); setFrom(e); haptic(10); };
+      st.onpointermove = e => { if (e.pointerId === id) setFrom(e); };
+      st.onpointerup = st.onpointercancel = e => { if (e.pointerId !== id) return; id = null; knob.style.transform = ""; this.pending = null; send({ t: "stick", x: 0, y: 0 }); };
+    }
+    const fire = $("#arFire"); if (fire) fire.onpointerdown = e => { e.preventDefault(); send({ t: "fire" }); haptic(25); Sound.sfx("hit"); fire.classList.add("hit"); setTimeout(() => fire.classList.remove("hit"), 80); };
+    $$(".ar-turn").forEach(b => { const d = +b.dataset.dir;
+      b.onpointerdown = e => { e.preventDefault(); b.setPointerCapture(e.pointerId); b.classList.add("hit"); send({ t: "turn", dir: d }); haptic(10); };
+      b.onpointerup = b.onpointercancel = () => { b.classList.remove("hit"); send({ t: "turn", dir: 0 }); }; });
+    // keyboard (desktop testing / one keyboard)
+    const keys = {}; this.keyH = e => { if (Screens.current !== "party") return; const down = e.type === "keydown"; if (keys[e.key] === down) return; keys[e.key] = down;
+      if (this.game === "curve") { const d = (keys.ArrowRight || keys.d ? 1 : 0) - (keys.ArrowLeft || keys.a ? 1 : 0); send({ t: "turn", dir: d }); }
+      if (this.game === "tanks" || this.game === "sumo") { const x = (keys.ArrowRight || keys.d ? 1 : 0) - (keys.ArrowLeft || keys.a ? 1 : 0), y = (keys.ArrowDown || keys.s ? 1 : 0) - (keys.ArrowUp || keys.w ? 1 : 0); const v = this.toWorldDir(x, y); send({ t: "stick", x: v[0], y: v[1] }); if (down && e.key === " " && this.game === "tanks") send({ t: "fire" }); } };
+    window.addEventListener("keydown", this.keyH); window.addEventListener("keyup", this.keyH);
+    // arena pointer: hockey paddles, connect-four columns
+    const cv = this.cv, touches = new Map();
+    cv.onpointerdown = cv.onpointermove = e => {
+      if (e.type === "pointermove" && !e.buttons && e.pointerType === "mouse") return;
+      const r = cv.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height, s = Party.s; if (!s) return;
+      if (this.game === "connect4" && e.type === "pointerdown" && s.board) {
+        const col = Math.floor(fx * s.board.cols), slot = Party.me() || s.turnSlot;
+        if (s.phase === "turn" && s.turnSlot === slot) { send({ t: "drop", col }, slot); haptic(20); Sound.sfx("select"); } else if (s.phase === "turn") toast(`Player ${s.turnSlot}'s turn`);
+        return;
+      }
+      if (this.game === "hockey") {
+        e.preventDefault(); let slot = Party.me(), flip = this.flipped();
+        if (!slot) { slot = fy > .5 ? 1 : 2; flip = false; }
+        let wy = flip ? 1 - fy : fy, wx = flip ? 1 - fx : fx;   // world fractions (0 top … 1 bottom)
+        const team = slot % 2 ? 1 : 2, ty = team === 1 ? (1 - wy) * 2 : wy * 2;   // 0 = own goal line … 1 = centre line
+        throttle({ t: "move", x: +wx.toFixed(3), y: +Math.max(0, Math.min(1, ty)).toFixed(3) }, slot);
+      }
+    };
+    cv.onpointerdown = ((h) => e => { cv.setPointerCapture?.(e.pointerId); h(e); })(cv.onpointerdown);
+    if (!this.raf) { const loop = () => { this.raf = requestAnimationFrame(loop); if (Screens.current === "party" && Arena.is(Party.s?.game)) this.draw(); }; loop(); }
+  },
+  flipped() { const me = Party.me(); return this.game === "hockey" && me && me % 2 === 0; },   // even players see their goal at the bottom
+  toWorldDir(x, y) { return [x, y]; },
+  update(s, me) {
+    this.s = s; this.me = me;
+    if (this.game === "curve" && s.sim) {
+      for (const [k, h] of Object.entries(s.sim.p)) {
+        const prev = this.heads[k]; this.heads[k] = h;
+        if (prev && h.d && prev.d && prev.g === h.g && h.alive !== false) (this.segs ||= []).push([+k, prev.x, prev.y, h.x, h.y]);
+      }
+    }
+    const tip = $("#arTip"); if (tip && s.phase === "turn") { const mine = !me || s.turnSlot === me; tip.textContent = mine ? `${me ? "YOUR" : `PLAYER ${s.turnSlot}'S`} TURN · TAP A COLUMN` : `PLAYER ${s.turnSlot} IS THINKING…`; tip.style.color = PARTY_CONFIG.colors[s.turnSlot]; }
+  },
+  event(ev, s, me) {
+    const C = PARTY_CONFIG.colors;
+    if (ev.kind === "ko") { Sound.sfx("crit"); R.shake(5); haptic(me === ev.slot ? 260 : 40); const q = s.sim?.p?.[ev.slot]; if (q) this.boom(q.x, q.y, C[ev.slot]); }
+    if (ev.kind === "drop") { Sound.sfx("hit"); haptic(15); }
+    if (ev.kind === "round_won" || ev.kind === "match_won") {
+      const mine = me && (ev.winners || [ev.winner]).includes(me); Sound.sfx(ev.winner ? "victory" : "dot"); haptic(mine ? 120 : 220); Battle.flash(); R.shake(ev.goal ? 8 : 4);
+    }
+    if (ev.kind === "round") { this.segs = []; this.heads = {}; this.trailCv = null; }
+  },
+  boom(x, y, c) { (this.flashes ||= []).push({ x, y, c, t: performance.now() }); },
+  phaseText(s, me, name, secs) {
+    const g = s.game;
+    if (g === "connect4") return ["", s.turnSlot ? `${secs}s · ${name(s.turnSlot)}${me === s.turnSlot ? " (you)" : ""} to move` : ""];
+    const alive = s.sim ? Object.values(s.sim.p).filter(q => q.alive !== false).length : 0;
+    if (g === "hockey") return ["", `First to ${s.firstTo} goals · ${s.players.length > 2 ? "odd players vs even players" : "defend your goal"}`];
+    if (g === "tanks") return ["", `${alive} tanks left`];
+    if (g === "curve") return ["", `${alive} still riding`];
+    if (g === "sumo") return ["", `${alive} on the ring`];
+    return ["", ""];
+  },
+  roundText(g, rw, name, wins) {
+    const who = wins.map(name).join(" & ");
+    if (g === "connect4") return rw.full ? ["DRAW", "The board filled up."] : ["FOUR IN A ROW!", `${who} connects four`];
+    if (g === "hockey") return ["GOAL!", `${who} score${wins.length > 1 ? "" : "s"}`];
+    if (g === "tanks") return wins.length ? ["LAST TANK!", `${who} survives`] : ["BOOM", "Nobody survived"];
+    if (g === "curve") return wins.length ? ["CRASH!", `${who} is the last one riding`] : ["PILE-UP", "Everyone crashed"];
+    if (g === "sumo") return wins.length ? ["RING OUT!", `${who} holds the ring`] : ["SPLASH", "Everyone fell off"];
+    return ["", ""];
+  },
+  draw() {
+    const s = this.s, c = this.ctx, k = this.k; if (!s || !c || !k) return;
+    if (!this.cw) this.layout();
+    const C = PARTY_CONFIG.colors, W = this.cv.width, H = this.cv.height, now = performance.now();
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H);
+    c.fillStyle = "rgba(10,4,30,.82)"; c.fillRect(0, 0, W, H);
+    const glow = (col, b) => { c.shadowColor = col; c.shadowBlur = b * k / 6; };
+    const g = this.game;
+    if (g === "connect4") {
+      const b = s.board; if (!b) return; const cell = W / b.cols, top = cell;
+      c.fillStyle = "#1b2a8a"; c.fillRect(0, top, W, cell * b.rows);
+      for (let y = 0; y < b.rows; y++) for (let x = 0; x < b.cols; x++) {
+        const v = +b.cells[y * b.cols + x], cx = (x + .5) * cell, cy = top + (y + .5) * cell;
+        c.beginPath(); c.arc(cx, cy, cell * .38, 0, 6.29); glow(v ? C[v] : "#000", v ? 18 : 0); c.fillStyle = v ? C[v] : "#0a0626"; c.fill(); c.shadowBlur = 0;
+      }
+      const ld = s.lastDrop; if (ld) { c.strokeStyle = "#fff"; c.lineWidth = 2 * k / 6; c.beginPath(); c.arc((ld.col + .5) * cell, top + (ld.row + .5) * cell, cell * .42, 0, 6.29); c.stroke(); }
+      const line = s.lastEvent?.line; if (line && s.phase !== "turn") { c.strokeStyle = "#fff"; glow("#fff", 20); c.lineWidth = 5 * k / 6; c.beginPath(); line.forEach(([x, y], i) => c[i ? "lineTo" : "moveTo"]((x + .5) * cell, top + (y + .5) * cell)); c.stroke(); c.shadowBlur = 0; }
+      if (s.phase === "turn") { const t = s.turnSlot; c.fillStyle = C[t]; glow(C[t], 14); c.font = `${cell * .35}px "Press Start 2P"`; c.textAlign = "center"; c.fillText("▼", W / 2, cell * .7); c.shadowBlur = 0; }
+      return;
+    }
+    const sim = s.sim; if (!sim) return;
+    const flip = this.flipped(), X = x => (flip ? 100 - x : x) * k, Yh = y => (flip ? PARTY_CONFIG.games.hockey.h - y : y) * k;
+    if (g === "hockey") {
+      const G = PARTY_CONFIG.games.hockey, gl = (G.w - G.goal) / 2 * k;
+      c.strokeStyle = "#4ff3ff"; glow("#4ff3ff", 12); c.lineWidth = 2 * k / 6; c.strokeRect(1, 1, W - 2, H - 2);
+      c.beginPath(); c.moveTo(0, H / 2); c.lineTo(W, H / 2); c.stroke(); c.beginPath(); c.arc(W / 2, H / 2, 14 * k, 0, 6.29); c.stroke();
+      for (const [y, t] of [[0, 2], [H, 1]]) { const top = flip ? (y ? 2 : 1) : t; c.strokeStyle = C[top === 1 ? 1 : 2]; glow(c.strokeStyle, 20); c.lineWidth = 6 * k / 6; c.beginPath(); c.moveTo(gl, y); c.lineTo(W - gl, y); c.stroke(); }
+      c.shadowBlur = 0;
+      for (const [sl, q] of Object.entries(sim.p)) { c.beginPath(); c.arc(X(q.x), Yh(q.y), G.paddleR * k, 0, 6.29); glow(C[sl], 16); c.fillStyle = C[sl]; c.fill(); c.shadowBlur = 0; c.fillStyle = "#fff"; c.beginPath(); c.arc(X(q.x), Yh(q.y), G.paddleR * k * .4, 0, 6.29); c.fill(); }
+      if (sim.puck) { c.beginPath(); c.arc(X(sim.puck.x), Yh(sim.puck.y), G.puckR * k, 0, 6.29); glow("#fff36b", 22); c.fillStyle = "#fff36b"; c.fill(); c.shadowBlur = 0; }
+      return;
+    }
+    if (g === "tanks") {
+      const G = PARTY_CONFIG.games.tanks;
+      c.strokeStyle = "#8fb2ff"; c.lineWidth = 2 * k / 6; glow("#8fb2ff", 10); c.strokeRect(1, 1, W - 2, H - 2);
+      c.fillStyle = "#2b3a7a"; for (const [x, y, w, h] of G.walls) { c.fillRect(x * k, y * k, w * k, h * k); c.strokeRect(x * k, y * k, w * k, h * k); } c.shadowBlur = 0;
+      for (const [sl, q] of Object.entries(sim.p)) { if (q.alive === false) continue;
+        c.save(); c.translate(q.x * k, q.y * k); c.rotate(q.a || 0); glow(C[sl], 14); c.fillStyle = C[sl]; c.fillRect(-G.tankR * k, -G.tankR * .8 * k, G.tankR * 2 * k, G.tankR * 1.6 * k);
+        c.fillStyle = "#fff"; c.fillRect(0, -.6 * k, G.tankR * 1.6 * k, 1.2 * k); c.restore(); c.shadowBlur = 0;
+        if (+sl === this.me) { c.strokeStyle = "#fff"; c.lineWidth = 1 * k / 6; c.beginPath(); c.arc(q.x * k, q.y * k, G.tankR * 1.9 * k, 0, 6.29); c.stroke(); } }
+      for (const [, x, y, o] of sim.shots || []) { c.beginPath(); c.arc(x * k, y * k, 1.1 * k, 0, 6.29); glow(C[o], 12); c.fillStyle = "#fff"; c.fill(); c.shadowBlur = 0; }
+    }
+    if (g === "curve") {
+      if (!this.trailCv) { this.trailCv = document.createElement("canvas"); this.trailCv.width = W; this.trailCv.height = H; this.drawnSegs = 0; }
+      const t = this.trailCv.getContext("2d"), segs = this.segs || [];
+      t.lineCap = "round"; t.lineWidth = Math.max(2, .9 * k);
+      for (let i = this.drawnSegs; i < segs.length; i++) { const [sl, x1, y1, x2, y2] = segs[i]; t.strokeStyle = C[sl]; t.shadowColor = C[sl]; t.shadowBlur = 6; t.beginPath(); t.moveTo(x1 * k, y1 * k); t.lineTo(x2 * k, y2 * k); t.stroke(); }
+      this.drawnSegs = segs.length;
+      c.strokeStyle = "#ff4fd8"; glow("#ff4fd8", 12); c.lineWidth = 2 * k / 6; c.strokeRect(1, 1, W - 2, H - 2); c.shadowBlur = 0;
+      c.drawImage(this.trailCv, 0, 0);
+      for (const [sl, q] of Object.entries(sim.p)) { c.beginPath(); c.arc(q.x * k, q.y * k, 1.3 * k, 0, 6.29); c.fillStyle = q.alive === false ? "#555" : "#fff"; glow(C[sl], 14); c.fill(); c.shadowBlur = 0;
+        if (+sl === this.me && q.alive !== false) { c.strokeStyle = C[sl]; c.lineWidth = 1 * k / 6; c.beginPath(); c.arc(q.x * k, q.y * k, 3 * k, 0, 6.29); c.stroke(); } }
+    }
+    if (g === "sumo") {
+      const G = PARTY_CONFIG.games.sumo, cx = W / 2, cy = H / 2, ring = (sim.ring || G.ringR) * k;
+      c.beginPath(); c.arc(cx, cy, G.ringR * k, 0, 6.29); c.fillStyle = "#0b1a3a"; c.fill();
+      c.beginPath(); c.arc(cx, cy, ring, 0, 6.29); c.fillStyle = "#2a1d5a"; c.fill(); c.strokeStyle = "#ffd76b"; glow("#ffd76b", 18); c.lineWidth = 3 * k / 6; c.stroke(); c.shadowBlur = 0;
+      for (const [sl, q] of Object.entries(sim.p)) { if (q.alive === false) continue; c.beginPath(); c.arc(cx + q.x * k, cy + q.y * k, G.r * k, 0, 6.29); glow(C[sl], 18); c.fillStyle = C[sl]; c.fill(); c.shadowBlur = 0;
+        c.fillStyle = "#fff"; c.font = `${G.r * k * .7}px "Press Start 2P"`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(sl, cx + q.x * k, cy + q.y * k + 1); }
+    }
+    for (const f of this.flashes || []) { const a = (now - f.t) / 600; if (a > 1) continue; const off = g === "sumo" ? [W / 2, H / 2] : [0, 0]; c.globalAlpha = 1 - a; c.strokeStyle = f.c; c.lineWidth = 3 * k / 6; c.beginPath(); c.arc(off[0] + f.x * k, off[1] + f.y * k, (2 + a * 14) * k, 0, 6.29); c.stroke(); c.globalAlpha = 1; }
+  },
+};
+addEventListener("resize", () => { if (Arena.cv && Screens.current === "party") Arena.layout(); });
 
 /* --- Options --- */
 const Options = {

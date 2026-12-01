@@ -24,7 +24,6 @@ test("lobby: two players, host picks, both ready starts a countdown", () => {
   const { r } = room();
   assert.equal(r.join("a", "Mina"), 1);
   assert.equal(r.join("b", "Nic"), 2);
-  assert.throws(() => r.join("c"), { code: "room_full" });
   assert.throws(() => r.pick("b", "tug"), { code: "host_only" });
   assert.throws(() => r.pick("a", "chess"), { code: "unknown_game" });
   assert.throws(() => r.ready("a"), { code: "no_game" });

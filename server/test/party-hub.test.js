@@ -64,7 +64,7 @@ async function setup(t, options = {}) {
   return { ...host, base, clock, leds, connect, players };
 }
 
-test('two real clients get slots, host-only selection, countdown, room_full and pong', async t => {
+test('two real clients get slots, host-only selection, countdown, no mid-game join and pong', async t => {
   const h = await setup(t);
   const [a, b] = await h.players();
   assert.equal((await a.wait(s => s.t === 'state')).you, 1);
@@ -75,7 +75,7 @@ test('two real clients get slots, host-only selection, countdown, room_full and 
   a.send({ t: 'ready' }); b.send({ t: 'ready' });
   assert.equal((await b.wait(s => s.phase === 'countdown')).remainingMs, 3000);
   const c = await h.connect('c');
-  assert.equal((await c.wait(s => s.t === 'error')).code, 'room_full');
+  assert.equal((await c.wait(s => s.t === 'error')).code, 'game_running');   // no joining mid-game
   a.send({ t: 'ping' }); await a.wait(s => s.t === 'pong');
 });
 
@@ -162,8 +162,9 @@ test('disconnect reserves the slot; reconnect cancels expiry; active duplicate r
   const later = await replacement.wait(s => s.t === 'state', before);
   assert.equal(later.players.length, 2);
   assert.ok(later.players.every(p => p.connected));
-  const third = await h.connect('c');
-  assert.equal((await third.wait(s => s.t === 'error')).code, 'room_full');
+  await h.connect('c'); await h.connect('d');                                  // up to 4 players
+  const fifth = await h.connect('e');
+  assert.equal((await fifth.wait(s => s.t === 'error')).code, 'room_full');
 });
 
 test('disconnect expiry frees a slot and explicit leave closes immediately', async t => {
