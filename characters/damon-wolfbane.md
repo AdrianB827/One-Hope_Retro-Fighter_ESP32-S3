@@ -13,7 +13,7 @@
 
 | Stat | Value |
 |------|-------|
-| HP   | 230   |
+| HP   | 250   |
 | MP   | 90    |
 | ATK  | 50    |
 | DEF  | 10    |
@@ -202,190 +202,6 @@ to his back and resumes his idle stance.
 - Magical impact effect on the opponent.
 - Brief screen shake upon impact.
 
-## Hidden Passive: Solar Eclipse
-
-- Classification: Conditional Awakening
-- Awakened Form: Solar Eclipse Damon
-- Activation Requirement: 4 successful uses of Siphon
-- Activation Trigger: HP reaches zero
-- Activation Limit: Once per match
-- Duration: Until the battle ends
-
-### Activation Mechanics
-
-- A counter tracks the number of successfully
-  executed Siphon attacks during the match.
-- The counter begins at zero at the start of
-  every match.
-- Selecting Siphon without successfully executing
-  it does not contribute toward the requirement.
-- Once Damon successfully executes Siphon four
-  times, Solar Eclipse becomes available.
-- Solar Eclipse does not activate immediately
-  upon meeting the requirement.
-- When Damon's HP reaches zero after satisfying
-  the requirement, the normal defeat sequence
-  is interrupted.
-- Damon automatically enters his awakened form.
-- The victory screen does not appear.
-- The transformation does not grant an additional
-  free attack.
-- Solar Eclipse cannot activate a second time.
-- If Damon is defeated before satisfying the
-  requirement, the battle ends normally.
-
-### Awakened Statistics
-
-| Stat | Base Form | Solar Eclipse |
-|------|-----------|---------------|
-| HP   | 230       | 50 on revival |
-| MP   | 90        | Remaining MP  |
-| ATK  | 50        | 50            |
-| DEF  | 10        | 50            |
-| ARC  | 40        | 50            |
-| SPD  | 30        | 50            |
-
-**Stat Modification Rules:**
-- Damon revives with exactly 50 HP.
-- Maximum HP remains 230.
-- Maximum MP remains 90.
-- Damon retains the MP he possessed immediately
-  before his defeat.
-- All four combat attributes are set to 50.
-- Damon cannot recover additional HP while
-  Solar Eclipse is active.
-- All awakened stat changes remain active until
-  the battle ends.
-
-### Transformation Animation
-
-When Damon's HP reaches zero, he collapses to
-the ground as though he has been defeated.
-
-After a brief moment of silence, Damon begins
-rising from the ground as dark purple energy
-surrounds his body.
-
-The full moon in the background transforms
-into a solar eclipse, darkening the surrounding
-battlefield.
-
-As Damon returns to his idle stance, the front
-of his body and face become obscured by shadow.
-
-His hair and outer silhouette remain visible,
-giving him an ominous and foreboding appearance.
-
-Damon's HP is restored to exactly 50, his
-combat attributes rise to their maximum values,
-and his moveset is updated.
-
-The battle then resumes.
-
-**Visual Effects:**
-- Dark purple awakening energy.
-- Solar eclipse background overlay.
-- Battlefield darkening effect.
-- Persistent shadow across Damon's front.
-- Illuminated hair and outer silhouette.
-- HP recovery indicator.
-- Attribute increase indicators.
-
-### Awakened Appearance
-
-- Reuse Damon's original idle and combat sprites.
-- Apply a persistent shadow effect across the
-  front of his body and face.
-- Preserve the visibility of his hair and
-  outer silhouette.
-- Maintain the original greatsword placement
-  on his back during the idle stance.
-- Optionally add a subtle dark purple aura.
-- The solar eclipse remains visible throughout
-  the remainder of the battle.
-
-## Awakened Moveset
-
-| Ability         | Type     | Resource Cost |
-|-----------------|----------|---------------|
-| Revenge Counter | Physical | MP            |
-| Transfusion     | Recovery | None          |
-| Fenrir          | Physical | 45 MP (TBD)   |
-| Twilight Moon   | Arcana   | 45 MP (TBD)   |
-
-### 01. Revenge Counter
-
-- Retains its original mechanics.
-- Retains its original MP cost.
-- Uses Damon's awakened ATK of 50.
-- Retains its conditional bonus damage.
-- Damon's increased SPD may reduce opportunities
-  to activate the counter damage bonus.
-
-### 02. Transfusion
-
-- Type: Resource Recovery
-- Base Damage: TBD
-- Resource Cost: None
-- Special Effect: Restores MP equal to the
-  actual damage inflicted.
-- Availability: Solar Eclipse only
-
-**Mechanics:**
-- Permanently replaces Siphon upon awakening.
-- Deals a relatively small amount of damage.
-- Restores MP equal to the actual HP damage
-  inflicted on the opponent.
-- Does not absorb or restore HP.
-- Does not remove MP from the opponent.
-- Cannot restore Damon beyond his maximum MP.
-- Can be performed even when Damon has zero MP.
-- Does not contribute toward another awakening.
-
-**Animation:**
-
-Transfusion reuses the horizontal prosthetic
-claw attack animation from Siphon.
-
-Damon raises his left prosthetic hand across
-the right side of his body before delivering
-a horizontal clawing motion.
-
-Dark purple claw marks appear across the opponent
-as energy returns to Damon's prosthetic hand,
-restoring his MP.
-
-**Visual Effects:**
-- Dark purple energy surrounding the prosthetic.
-- Horizontal dark purple claw marks.
-- MP absorption particles.
-- Blue MP recovery indicator.
-- No HP recovery effects.
-
-### 03. Fenrir
-
-- Retains its original damage type and scaling.
-- Retains its original DEF reduction mechanic.
-- No longer consumes HP.
-- Consumes a substantial amount of MP instead.
-- Proposed MP cost: 45.
-- Reuses the original animation with the
-  persistent awakened shadow effect.
-
-### 04. Twilight Moon
-
-- Retains its original damage type and scaling.
-- Benefits from Damon's increased ARC of 50.
-- No longer consumes HP.
-- Consumes a substantial amount of MP instead.
-- Proposed MP cost: 45.
-- Reuses the original animation with the
-  persistent awakened shadow effect.
-
-## Character Design
-
-TBD
-
 **Character Design Guidelines:**
 - Damon possesses a left prosthetic hand.
 - His greatsword is carried on his back when
@@ -428,12 +244,6 @@ TBD
 - [ ] Left-hand blade-clawing pose
 - [ ] Upward greatsword slash
 
-### Solar Eclipse
-
-- [ ] Collapsed pose
-- [ ] Rising from the ground
-- [ ] Partially upright awakening pose
-
 ### Transfusion
 
 - Reuses Siphon's existing sprites.
@@ -457,15 +267,6 @@ TBD
 - [ ] Crescent-shaped claw wave
 - [ ] Magical impact effect
 
-### Solar Eclipse
-
-- [ ] Solar eclipse moon overlay
-- [ ] Battlefield darkening effect
-- [ ] Persistent character shadow effect
-- [ ] Awakened purple aura
-- [ ] Dark purple claw effect
-- [ ] Awakening energy particles
-
 ## Animation Guidelines
 
 - Damon remains primarily within his battle zone
@@ -478,44 +279,11 @@ TBD
   compared to his heavier offensive abilities.
 - Fenrir's backward recoil should be handled
   through programmatic sprite movement.
-- Siphon and Transfusion should reuse the same
-  character animation.
-- Transfusion should not display HP recovery
-  particles or indicators.
-- Solar Eclipse should reuse Damon's existing
-  combat sprites whenever possible.
-- Apply the awakened shadow effect consistently
-  across all character animations.
-- The transformation should temporarily suspend
-  player input until its animation concludes.
-- The solar eclipse should remain visible
-  throughout Damon's awakened phase.
 - Screen shake, energy trails, glowing effects,
   and recoil should be handled programmatically
   where possible.
 
-## Multiplayer Synchronization
-
-- The authoritative battle state must track
-  successful uses of Siphon.
-- Both players must receive the same Solar
-  Eclipse activation result.
-- Solar Eclipse must be evaluated before the
-  battle is declared complete upon Damon's defeat.
-- If the activation requirement is satisfied,
-  the victory screen must not appear.
-- Both players must receive the updated HP,
-  MP, attributes, and awakened moveset.
-- Both devices must display the solar eclipse
-  and awakened character effects.
-- Solar Eclipse cannot be activated more than
-  once for the same fighter during a match.
-- The awakening state and Siphon counter must
-  reset when a new match begins.
-
 ## Balancing Notes
-
-### Base Form
 
 - Damon possesses the highest ATK and the
   second-highest ARC in the character roster.
@@ -525,8 +293,6 @@ TBD
   MP-consuming physical attack.
 - Its counter mechanic rewards Damon for
   surviving an opponent's attack.
-- Siphon provides limited sustainability while
-  contributing toward Solar Eclipse.
 - Siphon's HP absorption should not eliminate
   Damon's intended vulnerability.
 - Siphon's MP absorption should not excessively
@@ -539,48 +305,4 @@ TBD
 - Damon's playstyle should reward calculated
   aggression and resource management.
 
-### Solar Eclipse
-
-- Solar Eclipse should feel like a conditional
-  boss phase rather than an automatic advantage.
-- The four-use Siphon requirement should require
-  a meaningful investment of turns.
-- The transformation should remain balanced
-  even when both players know how to activate it.
-- The fixed revival amount of 50 HP should
-  preserve Damon's vulnerability.
-- Maximum DEF and SPD should compensate for
-  his limited remaining health without making
-  him excessively difficult to defeat.
-- Damon cannot recover HP after awakening.
-- Fenrir and Twilight Moon consume substantial
-  amounts of MP rather than HP.
-- Their proposed cost of 45 MP represents half
-  of Damon's maximum MP.
-- Transfusion provides sustainable MP recovery
-  without restoring HP.
-- Transfusion's damage should remain relatively
-  low to prevent excessive MP generation.
-- If Solar Eclipse is too easy to activate,
-  consider increasing the Siphon requirement
-  from four uses to five.
-- Prioritize adjusting activation requirements,
-  absorption amounts, and resource costs before
-  reducing the awakened combat attributes.
-- Solar Eclipse should remain a hidden mechanic
-  within the initial character selection interface.
-- All numerical damage values, resource costs,
-  and balancing adjustments remain subject to
-  beta testing.
-
-## Development Priority
-
-- Complete Damon's four base abilities first.
-- Implement Solar Eclipse after the standard
-  battle mechanics are functional.
-- Reuse existing character sprites and visual
-  effect assets wherever possible.
-- Treat the full transformation sequence as
-  a stretch feature until the core multiplayer
-  experience is stable.
 
