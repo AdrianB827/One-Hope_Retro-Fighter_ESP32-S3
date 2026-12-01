@@ -30,7 +30,7 @@ async def main():
         await p2.click("#cxJoin")
         await p1.wait_for_selector("#battle.on", timeout=8000)
         await p2.wait_for_selector("#battle.on", timeout=8000)
-        await p1.wait_for_selector("#panel .move:not([disabled])", timeout=10000)
+        await p1.wait_for_selector("#readyCover, #panel .move:not([disabled])", timeout=10000)
         await p1.wait_for_timeout(200)
         await p1.screenshot(path=f"{OUT}/on_p1_turn.png")
         await p2.screenshot(path=f"{OUT}/on_p2_wait.png")
@@ -40,6 +40,7 @@ async def main():
             if await p1.locator(".victory").count() and await p2.locator(".victory").count():
                 break
             for pg in (p1, p2):
+                if await pg.locator("#readyCover").count(): await pg.click("#readyCover")
                 btn = pg.locator("#panel [data-move]:not([disabled]), #online-rest:not([disabled])")
                 if await btn.count():
                     await btn.nth(moves % await btn.count()).click()

@@ -420,6 +420,35 @@ body.qd-go #scene{filter:brightness(1.8) saturate(.4)}
 .victory.rps .rays{background:repeating-conic-gradient(from 0deg at 50% 45%,rgba(255,79,216,.16) 0 8deg,transparent 8deg 18deg),radial-gradient(circle at 50% 45%,rgba(79,243,255,.25),rgba(10,0,25,.85) 70%)}
 .victory.rps h2 .chrome{background:none;-webkit-text-fill-color:#fff;color:#fff;filter:none;text-shadow:0 0 8px #fff,0 0 20px #ff4fd8,0 0 44px #ff4fd8,0 0 70px #4ff3ff}
 
+/* RPS secret pick curtain */
+#secretCurtain{position:fixed;inset:0;z-index:8;display:none;place-items:center;background:
+  repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 3px,transparent 3px 22px),radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--c,#ff4fd8) 45%,#120428),#06020f 75%)}
+#secretCurtain.on{display:grid;animation:curtainDrop .45s cubic-bezier(.3,1.3,.5,1) both}@keyframes curtainDrop{from{transform:translateY(-100%)}}
+#secretCurtain .sc-in{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:24px}
+#secretCurtain small{font-size:9px;letter-spacing:3px;color:#e8dcff}
+#secretCurtain b{font:400 clamp(34px,8vw,84px)/1 var(--title);text-shadow:0 0 18px var(--c),0 0 46px var(--c)}
+#secretCurtain span{font-size:clamp(12px,2vw,20px);color:#fff;text-shadow:0 0 10px var(--c)}
+#secretCurtain em{font-style:normal;font-size:10px;color:#ffd76b;animation:flick 1.2s infinite}
+#secretCurtain .btn{margin-top:14px;min-width:240px}#secretCurtain .sc-keys{font-style:normal;font-size:7px;color:#a99fd6}
+.pt-side.secret .pt-hand{min-height:clamp(110px,22vh,180px)}
+.sc-locked{text-align:center;padding:30px 0;font-size:12px;color:#7dffea;text-shadow:0 0 10px #4ff3ff}
+#rpsCards.tense .rcard .in{animation:cardShake .1s steps(2) infinite}@keyframes cardShake{50%{transform:translateY(-4px) rotate(-3deg)}}
+#rpsCards.slam .rcard[data-n="1"]{animation:slamL .38s cubic-bezier(.2,1.4,.4,1)}#rpsCards.slam .rcard[data-n="2"]{animation:slamR .38s cubic-bezier(.2,1.4,.4,1)}
+@keyframes slamL{40%{transform:translate(-20%,-100%) scale(1.3)}}@keyframes slamR{40%{transform:translate(-80%,-100%) scale(1.3)}}
+/* Retro Fighter: READY cover over the move menu, and the move-name call */
+.ready-cover{width:100%;min-height:clamp(120px,22vh,190px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;--px:3px;
+  background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--fc,#5d8dff) 22%,transparent) 0 12px,transparent 12px 24px)}
+.ready-cover small{font-size:9px;letter-spacing:3px;color:var(--fc,#cfe8ff)}.ready-cover b{font:400 clamp(20px,3.4vw,36px) var(--title);text-shadow:0 0 14px var(--fc),0 3px 0 #000}
+.ready-cover span{font-size:10px;animation:flick 1.4s infinite}
+.movecall{position:fixed;inset:0;z-index:7;pointer-events:none}
+.movecall .mc-band{position:absolute;left:-5%;right:-5%;top:30%;padding:14px 8%;transform:skewY(-4deg);display:flex;flex-direction:column;gap:6px;
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--fc) 70%,#000) 18%,color-mix(in srgb,var(--fc) 70%,#000) 82%,transparent);border-top:3px solid #fff;border-bottom:3px solid #fff;
+  box-shadow:0 0 30px var(--fc);animation:mcIn .22s cubic-bezier(.2,1.2,.4,1) both}
+.movecall.l .mc-band{align-items:flex-start}.movecall.r .mc-band{align-items:flex-end;animation-name:mcInR}
+@keyframes mcIn{from{transform:skewY(-4deg) translateX(-100%)}}@keyframes mcInR{from{transform:skewY(-4deg) translateX(100%)}}
+.movecall small{font-size:9px;letter-spacing:3px;color:#fff;transform:skewY(4deg)}.movecall b{font:400 clamp(22px,4.6vw,52px)/1 var(--title);transform:skewY(4deg)}
+.movecall.out{animation:fadeOut .16s both}@keyframes fadeOut{to{opacity:0}}
+
 /* Character select */
 .sel-wrap{position:absolute;inset:0;display:grid;place-items:center;background:rgba(6,12,40,.62);backdrop-filter:blur(4px);overflow:auto;padding:16px}
 .sel-box{width:min(96vw,1080px);display:flex;flex-direction:column;gap:16px;margin:auto}
@@ -610,6 +639,7 @@ body.qd-go #scene{filter:brightness(1.8) saturate(.4)}
   <div class="pt-reveal hidden" id="ptReveal"></div>
   <div id="rpsCards" class="hidden"></div>
   <div id="rpsRing" class="hidden"><b></b></div>
+  <div id="secretCurtain"></div>
   <div class="pt-controls" id="ptControls"></div>
 </section>
 
@@ -1897,7 +1927,9 @@ const Party = {
   id() { try { let v = localStorage.getItem("ohrf.pid"); if (!v) { v = Math.random().toString(36).slice(2, 10); localStorage.setItem("ohrf.pid", v); } return v; } catch { return this._pid ||= Math.random().toString(36).slice(2, 10); } },
   /* ---- transports ---- */
   startLocal(game) {
-    this.disconnect(); this.mode = "local"; this.room = new PartyRoom();
+    this.disconnect(); this.mode = "local";
+    const cfg = JSON.parse(JSON.stringify(PARTY_CONFIG)); cfg.games.rps.pickMs = 30000; cfg.roundEndMs = 3400;
+    this.room = new PartyRoom({ config: cfg }); this.secret = { turn: 1, open: false };
     this.room.join("p1", "Player 1"); this.room.join("p2", "Player 2"); this.room.pick("p1", game); this.room.ready("p1"); this.room.ready("p2");
     this.loop = setInterval(() => { this.flush(); if (this.room.tick()) this.apply(this.room.snapshot()); }, 30);
     this.s = this.room.snapshot(); this.enter(); this.render(null);
@@ -1956,9 +1988,9 @@ const Party = {
     $("#rpsCards").classList.toggle("hidden", game !== "rps"); $("#rpsRing").classList.toggle("hidden", game !== "rps");
     const hands = (n, keys) => `<div class="pt-side"><div class="lbl" style="color:${C[n]}">${this.mode === "local" ? `PLAYER ${n} · KEYS ${keys.join(" ")}` : "YOUR PICK"}</div><div class="pt-hands">${PARTY_CONFIG.games.rps.hands.map((h, i) => `<button class="pt-hand orn" data-hand="${h}" data-side="${n}">${PIX.svg(h)}<span>${h.toUpperCase()}</span></button>`).join("")}</div></div>`;
     const word = game === "tug" ? "HEAVE!" : "FIRE!";
-    if (game === "rps") box.innerHTML = me ? hands(me, []) : hands(1, ["1", "2", "3"]) + hands(2, ["8", "9", "0"]);
+    if (game === "rps") box.innerHTML = me ? hands(me, []) : `<div id="secretHands"></div>`;
     else box.innerHTML = me ? pad(me, word, "") : pad(1, word, "A") + pad(2, word, "L");
-    box.classList.toggle("two", !me);
+    box.classList.toggle("two", !me && game !== "rps");
     $("#ptMeter").classList.toggle("hidden", game !== "tug"); R.setRope(game === "tug" ? 0 : null);
     requestAnimationFrame(() => { const top = box.getBoundingClientRect().top; if (top > 0) { R.setGroundCapPx(top - 30); BattleArt.layout(); }
       this.stage = null; if (this.s && Screens.current === "party") this.render(this.s); }); // re-stage after the ground moved
@@ -1998,6 +2030,7 @@ const Party = {
       else if (rw?.foul) S = `${name(rw.foul)} tapped too early!`; else if (rw?.ms != null) S = `Reaction: ${rw.ms} ms`; else if (rw?.tooSlow) S = "Too slow! Nobody tapped."; else if (rw?.timeUp) S = "Time's up!"; else if (rw?.hands) S = rw.winner ? `${(rw.hands[rw.winner] || "").toUpperCase()} beats ${(rw.hands[3 - rw.winner] || "nothing").toUpperCase()}` : "Tie!";
     }
     if (s.phase === "result") { B = ""; S = ""; }
+    if (this.shooting) { B = big.textContent; S = sub.textContent; }
     if (big.textContent !== B) { big.textContent = B; big.classList.remove("pop"); void big.offsetWidth; big.classList.add("pop"); }
     big.classList.toggle("go", go); big.classList.toggle("long", B.length > 6); sub.textContent = S;
     // tug meter + rope
@@ -2008,18 +2041,51 @@ const Party = {
         if (s.phase === "pull" && Math.abs(t) > .7) { const L = t > 0 ? f0 : f1; L.flash = Math.max(L.flash, .25); L.tint = "#7fd6ff"; } } }
     if (s.game === "tug") { const now = performance.now(); for (const n of [1, 2]) { const log = (this.tapLog[n] ||= []).filter(t => now - t < 1000); this.tapLog[n] = log; const b = $(`#ptControls [data-pad="${n}"] .pow > i`); if (b) b.style.width = Math.min(100, log.length * 9) + "%"; } }
     $("#rpsCards").classList.toggle("hidden", s.game !== "rps" || s.phase === "result");
-    if (s.game === "rps") this.rpsCards(s, ev, me);
+    if (s.game === "rps") { this.rpsCards(s, ev, me); if (!me) this.secretPick(s); }
     // controls
     const live = ["wait", "go", "pull", "pick"].includes(s.phase);
     $$("#ptControls [data-pad]").forEach(b => b.disabled = !live);
     $$("#ptControls [data-hand]").forEach(b => { const n = +b.dataset.side; b.disabled = s.phase !== "pick" || !!s.picked?.[n]; b.classList.toggle("mine", (me ? s.myPick : null) === b.dataset.hand); });
     if (s.game === "quickdraw") this.westernStage(s);
     // events → animation, sound, haptics
-    if (ev && ev.seq !== this.seenSeq) { this.seenSeq = ev.seq; this.event(ev, s); }
-    if (s.phase === "result" && !document.querySelector(".victory")) this.result();
+    if (ev && ev.seq !== this.seenSeq) { this.seenSeq = ev.seq;
+      if (s.game === "rps" && ev.hands) { this.shoot(ev).then(() => this.event(ev, s)); } else this.event(ev, s); }
+    if (s.phase === "result" && !document.querySelector(".victory") && !this.shooting) this.result();
+  },
+  /* One screen: P1 picks behind a curtain, then P2. Nobody sees the other's hand until SHOOT. */
+  secretPick(s) {
+    const cur = $("#secretCurtain"), box = $("#secretHands"); if (!box) return;
+    if (s.phase !== "pick") { cur.classList.remove("on"); box.innerHTML = ""; this.secret.key = null; return; }
+    const n = !s.picked?.[1] ? 1 : !s.picked?.[2] ? 2 : 0; if (!n) { cur.classList.remove("on"); box.innerHTML = ""; return; }
+    const key = `${s.round}:${n}`, C = PARTY_CONFIG.colors;
+    if (this.secret.key !== key) {
+      this.secret.key = key; this.secret.open = false;
+      cur.style.setProperty("--c", C[n]);
+      cur.innerHTML = `<div class="sc-in"><small>ROUND ${s.round}</small><b class="chrome">PLAYER ${n}</b><span>SECRET PICK</span><em>Player ${3 - n}, look away!</em>
+        <button class="btn orn sel" id="secretGo">I'M READY</button><i class="sc-keys">${n === 1 ? "KEYS 1 · 2 · 3" : "KEYS 8 · 9 · 0"} AFTER READY</i></div>`;
+      cur.classList.add("on"); box.innerHTML = ""; Sound.sfx("turn"); haptic(60);
+      $("#secretGo").onclick = () => this.openSecret(n);
+    }
+  },
+  openSecret(n) {
+    const cur = $("#secretCurtain"), box = $("#secretHands"), C = PARTY_CONFIG.colors; if (!box || this.secret.open) return;
+    this.secret.open = true; this.secret.side = n; cur.classList.remove("on"); Sound.sfx("select");
+    box.innerHTML = `<div class="pt-side secret"><div class="lbl" style="color:${C[n]}">PLAYER ${n} · PICK IN SECRET</div><div class="pt-hands">${PARTY_CONFIG.games.rps.hands.map(h =>
+      `<button class="pt-hand orn" data-hand="${h}" data-side="${n}">${PIX.svg(h)}<span>${h.toUpperCase()}</span></button>`).join("")}</div></div>`;
+  },
+  async shoot(ev) {
+    // 3-2-1-SHOOT before the cards flip; the round_end phase is long enough on one screen, ~2.2s on the hub
+    const big = $("#ptBig"), sub = $("#ptSub"), steps = this.mode === "local" ? [["3", 330], ["2", 330], ["1", 330]] : [["3", 210], ["2", 210], ["1", 210]];
+    this.shooting = true; $("#rpsCards").classList.add("tense");
+    for (const [t, ms] of steps) { big.textContent = t; big.classList.remove("pop"); void big.offsetWidth; big.classList.add("pop"); sub.textContent = "ROCK · PAPER · SCISSORS"; Sound.sfx("move"); haptic(25); R.shake(1.5); await sleep(ms); }
+    big.textContent = "SHOOT!"; big.classList.remove("pop"); void big.offsetWidth; big.classList.add("pop"); sub.textContent = "";
+    Battle.flash(); R.shake(7); haptic(140); Sound.sfx("crit");
+    $("#rpsCards").classList.remove("tense"); $("#rpsCards").classList.add("slam");
+    await sleep(380); this.shooting = false; $("#rpsCards").classList.remove("slam");
+    this.render(this.s);
   },
   rpsCards(s, ev, me) {
-    const box = $("#rpsCards"), C = PARTY_CONFIG.colors, g = PARTY_CONFIG.games.rps, reveal = (s.phase === "round_end" || s.phase === "result") && ev?.hands;
+    const box = $("#rpsCards"), C = PARTY_CONFIG.colors, g = PARTY_CONFIG.games.rps, reveal = (s.phase === "round_end" || s.phase === "result") && ev?.hands && !this.shooting;
     if (!box.children.length) box.innerHTML = [1, 2].map(n => `<div class="rcard" data-n="${n}" style="--c:${C[n]}"><div class="in"><div class="bk"><b>?</b><small>P${n}</small></div><div class="fc"></div></div><em></em></div>`).join("");
     for (const n of [1, 2]) {
       const el = box.querySelector(`[data-n="${n}"]`), f = R.fighter(n - 1); if (!el || !f) continue;
@@ -2094,7 +2160,7 @@ const Party = {
     ov.querySelector("[data-x=games]").onclick = () => { Sound.sfx("select"); ov.remove(); if (this.mode === "local") { this.disconnect(); Hub.open("local"); } else { if (s.you === 1) this.send({ t: "pick", game: s.game }); Hub.open("party"); } };
     ov.querySelector("[data-x=menu]").onclick = () => { ov.remove(); this.disconnect(); Menu.open(); };
   },
-  quit() { clearInterval(this.paceT); this.sinking = false; $("#rpsCards").innerHTML = ""; $$(".victory").forEach(n => n.remove()); R.setRope(null); R.setGroundCapPx(null); if (this.mode === "local") { this.disconnect(); Hub.open("local"); } else { this.send({ t: "leave" }); this.disconnect(); Hub.open("party"); } },
+  quit() { clearInterval(this.paceT); this.sinking = false; $("#rpsCards").innerHTML = ""; $("#secretCurtain").classList.remove("on"); this.shooting = false; $$(".victory").forEach(n => n.remove()); R.setRope(null); R.setGroundCapPx(null); if (this.mode === "local") { this.disconnect(); Hub.open("local"); } else { this.send({ t: "leave" }); this.disconnect(); Hub.open("party"); } },
   /* ---- input ---- */
   tap(n) {
     const s = this.s; if (!s) return;
@@ -2102,7 +2168,10 @@ const Party = {
     if (s.game === "quickdraw") { this.send({ t: "tap" }, n); haptic(20); }
     if (s.game === "tug") { this.mash[n]++; (this.tapLog[n] ||= []).push(performance.now()); haptic(8); const f = R.fighter(n - 1); if (f) f.pose = f.pose === "attack" ? "cast" : "attack"; }
   },
-  pick(n, hand) { this.send({ t: "throw", hand }, n); haptic(30); Sound.sfx("select"); },
+  pick(n, hand) {
+    if (this.mode === "local" && this.s?.game === "rps") { if (!this.secret.open || this.secret.side !== n) return; this.secret.open = false; $("#secretHands").innerHTML = `<div class="sc-locked">PLAYER ${n} LOCKED IN</div>`; }
+    this.send({ t: "throw", hand }, n); haptic(30); Sound.sfx("select");
+  },
 };
 $("#ptControls").addEventListener("pointerdown", e => {
   const pad = e.target.closest("[data-pad]"); if (pad && !pad.disabled) { e.preventDefault(); return Party.tap(+pad.dataset.pad); }
@@ -2331,6 +2400,12 @@ const Battle = {
     if (this.over || !active) { panel.innerHTML = `<div class="waiting"><span>${this.over ? "The fight is over" : "Get ready<span class='dots'></span>"}</span></div>`; this.syncPanelH(); return; }
     const f = F(active.fighterId); panel.style.setProperty("--fc", f.color);
     const mine = this.mode === "local" || active.id === this.me;
+    const turnKey = `${v.matchId || ""}:${v.revision}:${active.id}`;
+    if (mine && !this.busy && this.readyFor !== turnKey) {
+      panel.innerHTML = `<button class="orn ready-cover" id="readyCover"><small>${this.mode === "local" ? `PLAYER ${active.id}` : "YOUR TURN"}</small><b>${esc(f.short || f.name)}</b><span>TAP WHEN READY</span></button>`;
+      $("#readyCover").onclick = () => { this.readyFor = turnKey; Sound.sfx("select"); haptic(30); this.renderPanel(); };
+      this.syncPanelH(); return;
+    }
     if (!mine) { panel.innerHTML = `<div class="waiting"><span>Player ${active.id}'s Turn<span class="dots"></span></span></div>`; this.syncPanelH(); return; }
     const ids = this.movesFor(active);
     const sug = this.suggest(active, ids);
@@ -2395,6 +2470,13 @@ const Battle = {
     $("#floaters").appendChild(el); setTimeout(() => el.remove(), 1700);
   },
   flash(kind) { const f = $("#flash"); f.classList.remove("go", "gold"); if (kind) f.classList.add(kind); void f.offsetWidth; f.classList.add("go"); },
+  async moveCall(fid, m, side) {
+    // every move gets its name slammed across the screen in the fighter's colour (signatures get the full cut-in)
+    const f = F(fid), el = document.createElement("div"); el.className = `movecall ${side ? "r" : "l"}`; el.style.setProperty("--fc", f.color);
+    el.innerHTML = `<div class="mc-band"><small>${esc(f.short || f.name)}</small><b class="chrome">${esc(m.name)}</b></div>`;
+    document.body.appendChild(el); Sound.sfx("select"); R.shake(2); haptic(35);
+    await sleep(settings.fast ? 380 : 640); el.classList.add("out"); await sleep(160); el.remove();
+  },
   async cutIn(fid, moveName) {
     const f = F(fid), el = document.createElement("div"); el.className = "cutin"; el.style.setProperty("--fc", f.color);
     el.innerHTML = `<div class="band"><img src="${R.portrait(fid, "attack", 9, "bust")}" alt=""><div class="txt"><small>${esc(f.name)} · signature</small><b class="chrome">${esc(moveName)}</b></div></div>`;
@@ -2533,7 +2615,7 @@ const Battle = {
 
     const dash = async (to, steps = 4, col = null, ms = 30) => { const from = A.lunge; for (let i = 1; i <= steps; i++) { A.lunge = lerp(from, to, i / steps); if (col) R.FX.afterimage(A, col); await sleep(ms); } };
     const gap = Math.max(0, Math.abs(D.x - A.x) - 26);
-    if (m.signature) await this.cutIn(this.view.players[aSide].fighterId, m.name);
+    if (m.signature) await this.cutIn(this.view.players[aSide].fighterId, m.name); else await this.moveCall(this.view.players[aSide].fighterId, m, aSide);
 
     switch (m.fx) {
       case "crescent": {
@@ -2802,7 +2884,8 @@ addEventListener("keydown", e => {
     if (e.repeat) return;
     const s = Party.s; if (!s) return;
     if (Party.mode === "local") {
-      if (s.game === "rps") { const m = { "1": [1, "rock"], "2": [1, "paper"], "3": [1, "scissors"], "8": [2, "rock"], "9": [2, "paper"], "0": [2, "scissors"] }[k]; if (m) { const b = $(`#ptControls [data-side="${m[0]}"][data-hand="${m[1]}"]`); if (b && !b.disabled) Party.pick(m[0], m[1]); } }
+      if (s.game === "rps") { if ((k === "Enter" || k === " ") && $("#secretGo")?.offsetParent) { $("#secretGo").click(); e.preventDefault(); return; }
+        const m = { "1": [1, "rock"], "2": [1, "paper"], "3": [1, "scissors"], "8": [2, "rock"], "9": [2, "paper"], "0": [2, "scissors"] }[k]; if (m) { const b = $(`#ptControls [data-side="${m[0]}"][data-hand="${m[1]}"]`); if (b && !b.disabled) Party.pick(m[0], m[1]); } }
       else { if (k === "a" || k === "A") Party.tap(1); if (k === "l" || k === "L") Party.tap(2); }
     } else if (s.game !== "rps" && (k === " " || k === "Enter")) { Party.tap(s.you); e.preventDefault(); }
     return;
@@ -2827,6 +2910,7 @@ addEventListener("keydown", e => {
     return;
   }
   if (Screens.current === "battle" && !Battle.busy && !Battle.over) {
+    if ($("#readyCover")) { if (k === "Enter" || k === " ") { $("#readyCover").click(); e.preventDefault(); } return; }
     const ult = $$("#panel [data-ult]");
     if (ult.length) {
       if (k === "1" || k === "2") { const b = ult[+k - 1]; if (!b.disabled) b.click(); return; }
