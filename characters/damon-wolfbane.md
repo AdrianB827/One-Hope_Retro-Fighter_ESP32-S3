@@ -293,8 +293,6 @@ to his back and resumes his idle stance.
   MP-consuming physical attack.
 - Its counter mechanic rewards Damon for
   surviving an opponent's attack.
-- Siphon provides limited sustainability while
-  contributing toward Solar Eclipse.
 - Siphon's HP absorption should not eliminate
   Damon's intended vulnerability.
 - Siphon's MP absorption should not excessively
