@@ -223,7 +223,7 @@ test('game routes serve Mina’s unchanged client and assets while HTTP matches 
     assert.equal(response.headers.get('cache-control'), 'no-store');
     assert.equal(await response.text(), html);
   }
-  for (const [path, mime] of [['/assets/battle-background.png', 'image/png'], ['/assets/quickdraw/western.webp', 'image/webp'], ['/assets/quickdraw/frame-wood.png', 'image/png'], ['/audio/' + encodeURIComponent('Main Menu Theme - Fantasy Adventure Quest by Alex Morgan.mp3'), 'audio/mpeg']]) {
+  for (const [path, mime] of [['/assets/battle-background.png', 'image/png'], ['/assets/party-art/western.webp', 'image/webp'], ['/assets/party-art/frame-wood.png', 'image/png'], ['/audio/' + encodeURIComponent('Main Menu Theme - Fantasy Adventure Quest by Alex Morgan.mp3'), 'audio/mpeg']]) {
     const response = await fetch(h.base + path);
     assert.equal(response.status, 200); assert.equal(response.headers.get('content-type'), mime);
     await response.arrayBuffer();

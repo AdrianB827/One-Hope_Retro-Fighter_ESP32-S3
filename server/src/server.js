@@ -15,9 +15,9 @@ const publicFiles = new Map([
 for (const name of readdirSync(new URL('../../audio/', import.meta.url))) {
   if (name.endsWith('.mp3')) publicFiles.set(`/audio/${name}`, [`audio/${name}`, 'audio/mpeg']);
 }
-for (const name of readdirSync(new URL('../../assets/quickdraw/', import.meta.url))) {
+for (const name of readdirSync(new URL('../../assets/party-art/', import.meta.url))) {
   const mime = name.endsWith('.png') ? 'image/png' : name.endsWith('.webp') ? 'image/webp' : null;
-  if (mime) publicFiles.set(`/assets/quickdraw/${name}`, [`assets/quickdraw/${name}`, mime]);
+  if (mime) publicFiles.set(`/assets/party-art/${name}`, [`assets/party-art/${name}`, mime]);
 }
 async function readBody(req) {
   if (!/^application\/json(?:;|$)/i.test(req.headers['content-type'] ?? '')) {
