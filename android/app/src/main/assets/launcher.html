@@ -47,6 +47,7 @@ summary::-webkit-details-marker { display: none; }
   <div><h1>ONE HOPE</h1><div class="sub">PARTY CARTRIDGE</div></div>
   <div class="msg" id="msg">Power on the cartridge, then join its Wi-Fi.</div>
   <button class="btn" id="join">JOIN CARTRIDGE<small>CONNECTS TO ONEHOPE WI-FI</small></button>
+  <button class="btn alt" id="online">PLAY ONLINE<small>ANYONE, ANYWHERE · PUBLIC SERVER</small></button>
   <button class="btn alt" id="local">PLAY ON THIS PHONE<small>SAME-SCREEN, NO CARTRIDGE NEEDED</small></button>
   <details id="dev">
     <summary>▸ ONLINE / LAPTOP SERVER</summary>
@@ -69,6 +70,8 @@ window.onAppStatus = s => {
   $("ver").textContent = "APP v" + (s.version || "?") + (s.canAutoJoin ? "" : " · JOIN ONEHOPE WI-FI IN SETTINGS FIRST");
 };
 $("join").onclick = () => { tap(30); app ? app.connectCartridge() : location.href = "http://192.168.4.1/"; };
+const ONLINE = "https://one-hope-43012481156.us-central1.run.app/";
+$("online").onclick = () => { tap(30); app ? app.useHost(ONLINE) : location.href = ONLINE; };
 $("local").onclick = () => { tap(30); app ? app.playOnThisPhone() : location.href = "game/index.html"; };
 $("go").onclick = () => { tap(30); app && app.useHost($("host").value); };
 $("forget").onclick = () => { tap(20); app && app.forgetHost(); };

@@ -1855,7 +1855,7 @@ const Hub = {
     if (Screens.current !== "hub") return;
     const party = this.mode === "party", s = Party.s;
     $("#hubTitle").textContent = party ? "Party Hub" : "Choose a Game";
-    $("#hubSub").textContent = party ? "Everyone joins the cartridge's Wi-Fi. Player 1 picks the game." : "Two players, one screen.";
+    $("#hubSub").textContent = !party ? "Two players, one screen." : /^(192\.168\.4\.1|localhost|\d+\.\d+\.\d+\.\d+)/.test(location.host) ? "Everyone joins the cartridge's Wi-Fi. Player 1 picks the game." : "Online: send this link to a friend. Player 1 picks the game.";
     $("#hubGrid").innerHTML = HUB_GAMES.map((id, i) => this.card(id, i)).join("");
     const bar = $("#hubParty"), ready = $("#hubReady"); bar.classList.toggle("hidden", !party); ready.classList.add("hidden");
     if (!party) return;
