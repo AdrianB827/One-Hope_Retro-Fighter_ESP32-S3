@@ -226,9 +226,14 @@ class MainActivity : ComponentActivity() {
     private fun normalizeHost(raw: String): String {
         var url = raw.trim()
         if (url.isEmpty()) return url
-        if (!url.startsWith("http://") && !url.startsWith("https://")) url = "http://$url"
+        val bareHost = url.substringBefore("/").substringBefore(":")
+        val isLocalIp = Regex("""^\d{1,3}(\.\d{1,3}){3}$""").matches(bareHost) || bareHost == "localhost"
+        if (!url.startsWith("http://") && !url.startsWith("https://")) {
+            // A laptop on the same Wi-Fi speaks plain HTTP on port 8080; a public server (e.g. Render) uses HTTPS.
+            url = if (isLocalIp) "http://$url" else "https://$url"
+        }
         val afterScheme = url.substringAfter("://")
-        if (!afterScheme.contains(":") && !afterScheme.contains("/")) url += ":8080"
+        if (isLocalIp && !afterScheme.substringBefore("/").contains(":")) url = url.replaceFirst(afterScheme.substringBefore("/"), afterScheme.substringBefore("/") + ":8080")
         if (!url.endsWith("/")) url += "/"
         return url
     }

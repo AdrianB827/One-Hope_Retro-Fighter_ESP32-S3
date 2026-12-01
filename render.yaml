@@ -1,0 +1,18 @@
+# Public One Hope server on Render (free plan): the game page, online Retro Fighter and the party hub (/ws).
+# Deploy: https://render.com/deploy?repo=https://github.com/AdrianB827/One-Hope_Retro-Fighter_ESP32-S3
+services:
+  - type: web
+    name: one-hope
+    runtime: node
+    plan: free
+    branch: feature/party-pack
+    rootDir: server
+    buildCommand: npm ci
+    startCommand: node src/server.js
+    healthCheckPath: /diagnostics
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: HOST
+        value: 0.0.0.0
