@@ -26,7 +26,7 @@
 - Type: Physical
 - Scaling: ATK
 - Base Damage: TBD
-- MP Cost: TBD
+- MP Cost: 0 MP
 - Special Effect: None
 
 **Mechanics:**

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Retro Fighter — test client</title>
+<style>body{font:18px system-ui;max-width:760px;margin:2rem auto;padding:0 1rem;background:#101c34;color:#edf4ff}button{font:inherit;padding:.6rem;margin:.3rem}pre{white-space:pre-wrap;overflow-wrap:anywhere}#error{color:#ffb2b2}</style>
+<h1>Retro Fighter — test client</h1>
+<p>Development fixture: Jayden vs Jayden. X-Slash costs 10 MP and deals 50 damage. Player 1 opens. These rules are provisional.</p>
+<p id="identity">Join from two tabs or devices.</p>
+<button id="join">Join match</button><button id="select" disabled>Select Jayden</button>
+<button id="move" disabled>X-Slash</button><button id="leave" disabled>Leave</button>
+<button id="reset" disabled>Reset completed/interrupted match</button>
+<p id="error" role="alert"></p><pre id="state" aria-live="polite"></pre>
+<script>
+const el = id => document.getElementById(id);
+let token = null, playerId = null, state = null, busy = false, sequence = 0;
+function render() {
+  el('join').disabled = !!token || busy;
+  el('select').disabled = busy || !token || state?.phase !== 'lobby' || !!state?.players.find(p => p.id === playerId)?.fighterId;
+  el('move').disabled = busy || !token || state?.phase !== 'battle' || state.activePlayer !== playerId;
+  el('leave').disabled = busy || !token;
+  el('reset').disabled = busy || !token || !['finished','disconnected'].includes(state?.phase);
+  el('identity').textContent = token ? `You are Player ${playerId}` : 'Join from two tabs or devices.';
+  el('state').textContent = state ? JSON.stringify(state, null, 2) : '';
+}
+async function request(path, body) {
+  const response = await fetch(path, { method: body === undefined ? 'GET' : 'POST',
+    headers: { ...(token ? {Authorization: `Bearer ${token}`} : {}), ...(body === undefined ? {} : {'Content-Type':'application/json'}) },
+    ...(body === undefined ? {} : {body: JSON.stringify(body)}) });
+  const result = await response.json();
+  if (!response.ok) {
+    if (response.status === 401) { token = null; state = null; }
+    throw Error(result.error.code);
+  }
+  return result;
+}
+async function act(fn) {
+  busy = true; render(); el('error').textContent = '';
+  try { await fn(); } catch (error) { el('error').textContent = error.message; }
+  finally { busy = false; render(); }
+}
+el('join').onclick = () => act(async () => { const result = await request('/join', {}); ({token, playerId, state} = result); });
+function command(fields) {
+  return act(async () => { state = await request('/command', { ...fields, matchId: state.matchId,
+    expectedRevision: state.revision, requestId: `${playerId}-${++sequence}` }); });
+}
+el('select').onclick = () => command({type:'select_fighter',fighterId:'jayden'});
+el('move').onclick = () => command({type:'move',moveId:'x-slash'});
+el('leave').onclick = () => act(async () => { state = await request('/leave', {}); });
+el('reset').onclick = () => act(async () => { await request('/reset', { matchId: state.matchId, expectedRevision: state.revision }); token = null; state = null; });
+async function poll() {
+  if (token && !busy) {
+    busy = true; render();
+    try { state = await request('/state'); el('error').textContent = ''; }
+    catch (error) { el('error').textContent = error.message; }
+    finally { busy = false; render(); }
+  }
+  setTimeout(poll, 700);
+}
+poll();
+</script></html>

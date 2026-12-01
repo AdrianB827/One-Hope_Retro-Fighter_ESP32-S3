@@ -27,23 +27,8 @@
 - Type: Physical
 - Scaling: ATK
 - Base Damage: TBD
-- MP Cost: TBD
-- Special Effect: Inflicts Darkness.
-- Effect Duration: 3 turns
-
-**Mechanics:**
-- Deals standard ATK-based damage.
-- Inflicts the Darkness status effect upon impact.
-- Darkness causes the opponent to lose 5 HP at the start of their turn.
-- The effect lasts for three turns.
-- Darkness damage ignores DEF.
-- Total potential Darkness damage is 15 HP.
-- The Darkness effect cannot stack.
-- Repeated applications do not refresh its duration.
-- Using Crescent Fang while Darkness is active
-  still deals its standard physical damage.
-- Darkness can be reapplied after the previous
-  effect expires.
+- MP Cost: 0 MP
+- Special Effect: None
 
 **Animation:**
 
@@ -183,7 +168,8 @@ into light particles.
 - Scaling: ATK + ARC
 - Base Damage: TBD
 - MP Cost: TBD
-- Special Effect: None
+- Special Effect: Inflicts Darkness.
+- Effect Duration: 3 turns
 
 **Mechanics:**
 - Deals substantial hybrid damage.
@@ -196,6 +182,17 @@ into light particles.
 - Does not apply additional status effects.
 - The exact hybrid damage formula remains
   subject to balancing.
+- Inflicts the Darkness status effect upon impact.
+- Darkness causes the opponent to lose 5 HP at the start of their turn.
+- The effect lasts for three turns.
+- Darkness damage ignores DEF.
+- Total potential Darkness damage is 15 HP.
+- The Darkness effect cannot stack.
+- Repeated applications do not refresh its duration.
+- Using Luminescent Shadow while Darkness is active
+  still deals its standard physical damage.
+- Darkness can be reapplied after the previous
+  effect expires.
 
 **Animation:**
 
@@ -233,7 +230,7 @@ position and resumes his idle stance.
 
 ### Darkness
 
-- Inflicted by Crescent Fang.
+- Inflicted by Luminescent Shadow.
 - Deals 5 HP of damage per turn.
 - Lasts for three turns.
 - Ignores DEF.
