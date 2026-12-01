@@ -4515,22 +4515,76 @@ function qrSvg(text, px = 200) {
 }
 function joinUrl() { return location.origin + location.pathname.replace(/\/play\/?$/, "/") + "?join"; }
 function qrBlock(big) {
-  const onCartridge = location.hostname === "192.168.4.1", wifi = window.ONEHOPE_WIFI;   // firmware may set {ssid, pass} so phones can scan straight onto the cartridge Wi-Fi
+  const onCartridge = !!Cartridge.info, wifi = Cartridge.info && { ssid: Cartridge.info.ssid, pass: Cartridge.info.pass };   // the cartridge tells us its Wi-Fi so phones can scan straight onto it
   const size = big ? Math.min(260, Math.round(innerHeight * .32)) : 170;
   const join = `<figure>${qrSvg(joinUrl(), size)}<figcaption>${onCartridge ? "2 · " : ""}SCAN TO JOIN<br><b>${esc(location.host)}</b></figcaption></figure>`;
   const net = onCartridge && wifi ? `<figure>${qrSvg(`WIFI:T:WPA;S:${wifi.ssid};P:${wifi.pass};;`, size)}<figcaption>1 · SCAN FOR WI-FI<br><b>${esc(wifi.ssid)}</b></figcaption></figure>` : "";
   return `<div class="qrs ${big ? "big" : ""}">${net}${join}</div>`;
 }
 
+/* The cartridge (ESP32-S3) tells the page about itself at /cartridge.json: Wi-Fi name, phones, messages relayed */
+const Cartridge = {
+  info: null, rate: 0, lastRelayed: null, lastT: 0,
+  async poll() {
+    try { const r = await fetch("/cartridge.json", { cache: "no-store" }); if (!r.ok) throw 0; const j = await r.json(), t = performance.now();
+      if (this.lastRelayed != null) this.rate = Math.max(0, Math.round((j.relayed - this.lastRelayed) / ((t - this.lastT) / 1000)));
+      this.lastRelayed = j.relayed; this.lastT = t; this.info = j; } catch { this.info = null; }
+    if (["hub", "party"].includes(Screens.current)) renderNet();
+  },
+  line() { const i = this.info; return i ? `<br>HOSTED BY THE ONE HOPE CARTRIDGE · ${esc(i.chip)} · Wi-Fi ${esc(i.ssid)} · ${i.phones} phone${i.phones === 1 ? "" : "s"} · ${this.rate} msgs/s` : ""; },
+};
+Cartridge.poll(); setInterval(() => { if (["hub", "party"].includes(Screens.current) && (Cartridge.info || Party.role === "screen")) Cartridge.poll(); }, 2000);
+
+/* Referee: on the cartridge, the big screen runs the party rules and the ESP32 relays every message.
+   Same PartyRoom as the Node hub; the cartridge never parses game state, it just moves it. */
+const Referee = {
+  ws: null, room: null, timer: 0, rev: 0, led: "", ids: new Set(), gone: new Map(),
+  begin(ws, hello) {
+    this.stop(); this.ws = ws; this.room = new PartyRoom(); this.rev = 0;
+    for (const p of hello.players || []) this.on({ t: "join", id: p.id, name: p.name });
+    this.timer = setInterval(() => { this.room.tick(); this.publish(); }, 30);
+    this.slow = setInterval(() => this.publish(true), 500);
+    this.publish(true);
+  },
+  stop() { clearInterval(this.timer); clearInterval(this.slow); for (const t of this.gone.values()) clearTimeout(t); this.gone.clear(); this.ws = null; this.room = null; this.ids.clear(); },
+  to(id, obj) { if (this.ws?.readyState === 1) this.ws.send(`@${id} ${JSON.stringify(obj)}`); },
+  on(m) {
+    const r = this.room; if (!r) return;
+    try {
+      if (m.t === "join") { clearTimeout(this.gone.get(m.id)); this.gone.delete(m.id); r.join(m.id, m.name); this.ids.add(m.id); }
+      else if (m.t === "left") {
+        if (["lobby", "result"].includes(r.phase)) { r.leave(m.id); this.ids.delete(m.id); }
+        else { r.disconnect(m.id); this.gone.set(m.id, setTimeout(() => { r.leave(m.id); this.ids.delete(m.id); this.publish(true); }, 15000)); }
+      }
+      else if (m.t === "msg") {
+        const msg = m.msg || {};
+        if (msg.t === "pick") r.pick(m.id, msg.game);
+        else if (msg.t === "ready") r.ready(m.id);
+        else if (msg.t === "leave") { r.leave(m.id); this.ids.delete(m.id); }
+        else if (msg.t === "hello") {}
+        else r.input(m.id, msg);
+      }
+    } catch (e) { this.to(m.id, { t: "error", code: e.code || "invalid_request" }); }
+    this.publish();
+  },
+  publish(force) {
+    const r = this.room; if (!r || (!force && r.rev === this.rev)) return; this.rev = r.rev;
+    for (const id of this.ids) if (r.player(id)) this.to(id, { ...r.snapshot(id), screens: 1 });
+    Party.apply({ ...r.snapshot(null), screens: 1, role: "screen" });
+    const led = r.led(); if (led !== this.led && this.ws?.readyState === 1) { this.led = led; this.ws.send(`!led ${led}`); }
+  },
+};
+
 /* One clear line that always says how this device is playing */
 function netStatus() {
   const s = Party.s, C = PARTY_CONFIG.colors, n = s?.players.length || 0;
   if (Hub.mode === "local" && Party.mode !== "party") return { cls: "local", html: `<b>PLAYING HERE</b><span>everyone on this one device · no internet needed</span>` };
-  if (Party.role === "screen") return Party.status === "online" ? { cls: "bigscreen", html: `<b>BIG SCREEN</b><span>${n} player${n === 1 ? "" : "s"} connected · phones are the controllers</span>` } : { cls: "off", html: `<b>CONNECTING THE BIG SCREEN…</b>` };
+  if (Party.role === "screen") return Party.status === "online" ? { cls: "bigscreen", html: `<b>BIG SCREEN${Referee.ws ? " · RUNNING THE GAME" : ""}</b><span>${n} player${n === 1 ? "" : "s"} connected · phones are the controllers${Cartridge.line()}</span>` } : { cls: "off", html: `<b>CONNECTING THE BIG SCREEN…</b>` };
   if (Party.status === "idle" && !Party.ws) return { cls: "idle", html: `<b>NOT JOINED YET</b><span>type your name and tap Join</span>` };
   if (Party.status === "connecting") return { cls: "off", html: `<b>CONNECTING…</b><span>joining the party</span>` };
+  if (Party.noScreen && !s) return { cls: "off", html: `<b>CONNECTED TO THE CARTRIDGE</b><span>waiting for the big screen: open the game on a laptop/TV and tap "Use this device as the big screen"</span>` };
   if (Party.status !== "online" || !s?.you) return { cls: "off", html: `<b>NOT CONNECTED</b><span>${location.protocol.startsWith("http") ? "tap Retry, or check your internet / cartridge Wi-Fi" : "open the game link to play online"}</span>` };
-  return { cls: "on", color: C[s.you], html: `<b>IN THE PARTY · YOU ARE PLAYER ${s.you}</b><span>${n} of 4 here${s.screens ? " · big screen on" : ""}${s.you === s.host ? " · you pick the game" : ""}</span>` };
+  return { cls: "on", color: C[s.you], html: `<b>IN THE PARTY · YOU ARE PLAYER ${s.you}</b><span>${n} of 4 here${s.screens ? " · big screen on" : ""}${s.you === s.host ? " · you pick the game" : ""}${Cartridge.info ? ` · via ${esc(Cartridge.info.ssid)}` : ""}</span>` };
 }
 function renderNet() {
   const st = netStatus();
@@ -4633,12 +4687,16 @@ const Party = {
     ws.onopen = () => ws.send(JSON.stringify(this.role === "screen" ? { t: "hello", role: "screen", id: "screen-" + this.id() } : { t: "hello", id: this.id(), name: (settings.name || "").trim() || "" }));
     ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch { return; }
       if (m.t === "state") { clearTimeout(failT); this.status = "online"; this.retry = 0; this.apply(m); }
-      else if (m.t === "error") toast({ room_full: "The cartridge already has 2 players.", host_only: "Player 1 picks the game.", game_running: "A game is already running." }[m.code] || `Cartridge said: ${m.code}`); };
+      else if (m.t === "relay") { clearTimeout(failT); this.status = "online"; this.retry = 0; Referee.begin(ws, m); }   // on the cartridge: this big screen runs the rules
+      else if (Referee.ws === ws && (m.t === "join" || m.t === "msg" || m.t === "left")) Referee.on(m);
+      else if (m.t === "error") { if (m.code === "no_screen") { this.status = "online"; this.noScreen = true; Hub.render(); return; }
+        toast({ room_full: "This party is full (4 players).", host_only: "Player 1 picks the game.", game_running: "A game is already running. Wait for the next one.", screen_only: "The big screen only watches." }[m.code] || `Cartridge said: ${m.code}`); } };
     ws.onclose = () => { clearTimeout(failT); if (this.ws !== ws) return; this.ws = null;
       if (this.mode === "party" && this.status === "online" && this.retry < 5) { this.status = "connecting"; this.retry++; Hub.render(); setTimeout(() => this.mode === "party" && this.connect(), 1200); }
       else { this.status = "offline"; Hub.render(); } };
   },
   disconnect() {
+    Referee.stop(); this.noScreen = false;
     clearInterval(this.loop); this.loop = null; this.room = null; clearInterval(this.flushT); this.flushT = null;
     if (this.ws) { const w = this.ws; this.ws = null; try { if (w.readyState === 1) w.send(JSON.stringify({ t: "leave" })); w.close(); } catch {} }
     this.status = "idle"; this.s = null; this.seenSeq = 0; this.mode = null;
@@ -4651,7 +4709,7 @@ const Party = {
   flush() { for (const n of [1, 2]) if (this.mash[n]) { const k = this.mash[n]; this.mash[n] = 0; this.send({ t: "mash", n: k }, n); } },
   /* ---- state → screen ---- */
   apply(s) {
-    const prev = this.s; this.s = s; s._at = performance.now();
+    const prev = this.s; this.s = s; s._at = performance.now(); this.noScreen = false;
     if (this.mode === "party") {
       const playing = !["lobby"].includes(s.phase);
       if (playing && Screens.current !== "party") this.enter();

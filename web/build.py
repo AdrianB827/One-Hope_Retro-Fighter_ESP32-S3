@@ -38,3 +38,9 @@ assert not left, f"unfilled placeholders: {left}"
 out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "web", "index.html")
 open(out, "w").write(s)
 print(f"built {os.path.relpath(out, ROOT)} ({len(s) // 1024} KB)")
+if len(sys.argv) == 1:   # also refresh the cartridge's copy: gzip, stored in the ESP32's flash (LittleFS)
+    import gzip
+    data_dir = os.path.join(ROOT, "firmware", "one-hope-cartridge", "data"); os.makedirs(data_dir, exist_ok=True)
+    gz = gzip.compress(s.encode(), compresslevel=9, mtime=0)
+    open(os.path.join(data_dir, "index.html.gz"), "wb").write(gz)
+    print(f"built firmware/one-hope-cartridge/data/index.html.gz ({len(gz) // 1024} KB)")
