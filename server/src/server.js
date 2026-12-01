@@ -4,12 +4,14 @@ import { pathToFileURL } from 'node:url';
 import { networkInterfaces } from 'node:os';
 import { Match, MatchError } from './match.js';
 import { attachPartyHub } from './party-hub.js';
+import { rules } from './rules.js';
 
 const publicFiles = new Map([
   ['/', ['web/index.html', 'text/html; charset=utf-8']],
   ['/play', ['web/index.html', 'text/html; charset=utf-8']],
   ['/play/', ['web/index.html', 'text/html; charset=utf-8']],
   ['/diagnostics', ['server/public/index.html', 'text/html; charset=utf-8']],
+  ['/shared/combat.cjs', ['shared/combat.cjs', 'text/javascript; charset=utf-8']],
   ['/assets/battle-background.png', ['assets/battle-background.png', 'image/png']],
 ]);
 for (const name of readdirSync(new URL('../../audio/', import.meta.url))) {
@@ -83,7 +85,8 @@ export function createHost({ party, ...matchOptions } = {}) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const port = Number(process.env.PORT ?? 8080);
   const host = process.env.HOST ?? '0.0.0.0';
-  const { server, partyHub } = createHost();
+  // RULESET=xslash keeps the original one-move X-Slash fixture for regression checks.
+  const { server, partyHub } = createHost(process.env.RULESET === 'xslash' ? { rules } : undefined);
   for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => {
     partyHub.close(); server.close(); server.closeAllConnections();
   });

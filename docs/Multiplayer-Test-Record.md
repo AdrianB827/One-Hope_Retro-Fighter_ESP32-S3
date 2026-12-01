@@ -43,3 +43,11 @@ Real `ws` clients verified slots 1/2, host-only picks, countdown, third-player r
 Browser check: two in-app browser tabs at `localhost:8765` and `127.0.0.1:8765` supplied separate localStorage identities. Both joined the same Node room. P1 selected RPS, both readied, and the match finished 3–0 with VICTORY for P1 and DEFEAT for P2. Before reveal, P2 saw only that P1 was locked in. Rematch returned to the lobby; P2's Ready restarted the countdown. Quit returned both to the game hub. Neither tab recorded console errors during the match. This was desktop browser validation, not a two-phone or mobile-layout test.
 
 The server printed its localhost URL, diagnostic route and LAN URL at startup. The temporary verification server used port 8765; the normal default remains 8080. Physical-phone LAN play, ESP32 LED forwarding, Android shell and Task 2 firmware remain pending.
+
+## Integrated roster checks — November 30, 2026
+
+Branch: `codex/nicholas-match-host`, working tree after main merge. `npm test`: **19 passed, 0 failed**. Existing ten legacy checks remain intact. New coverage exercises all 20 moves, all 25 ordered fighter pairings to victory, speed order, forbidden/foreign moves, HP/MP validation, low-resource Wait, host-only Backstab randomness, effect duration/non-refresh, regeneration, shield, and bounded resource absorption. Real HTTP requests verify game/shared-script/music delivery and matching states for both players.
+
+The browser's actual OnlineSession class was executed against the HTTP host through a complete match and reset. Its full script parses successfully. This checks protocol integration, not DOM rendering. Visual browser QA was attempted but blocked by `GetCursorPos: Access is denied`; rendered desktop/mobile inspection remains pending. No physical-phone, Flutter-to-Node, or ESP32 validation was performed.
+
+Adrian still needs to approve provisional values and reconcile omitted hidden passives/transformations. The firmware and portable-match milestone remain pending hardware integration.
