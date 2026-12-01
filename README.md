@@ -43,7 +43,7 @@ HP (health), MP (magic points), fighter colors, and signature strengths are esta
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | Jayden Kamikage | Hero | 350 | 150 | 30 | 30 | 30 | 30 | White |
 | Lysander Goldwyn | Warrior | 400 | 100 | 30 | **50** | 20 | 10 | Gold |
-| Sophia Fuyuki | Sorceress | 290 | 200 | 10 | 20 | **50** | 30 | Light blue |
+| Sophia Fuyuki | Sorceress | 280 | 200 | 10 | 20 | **50** | 30 | Light blue |
 | Zora Dreamer | Rogue | 270 | 160 | 40 | 20 | 10 | **50** | Red |
 | Damon Wolfbane | Lord | 250 | 90 | **50** | 10 | 40 | 30 | Purple |
 
