@@ -24,11 +24,15 @@ python3 web/build.py        # from the repo root, only needs Python 3
 cd server && npm ci && npm start      # then open http://localhost:8080 (two browser windows = two players)
 ```
 
-## 3. Ship it
+## 3. Ship it (pull request)
 
 ```bash
-git add -A && git commit -m "Fix: <what was wrong>" && git push
+git switch -c fix/<short-name> origin/feature/party-pack
+# …make the fix, run the tests, python3 web/build.py…
+git add -A && git commit -m "Fix: <what was wrong>" && git push -u origin fix/<short-name>
 ```
+
+Open a pull request into **`feature/party-pack`** (GitHub shows a checklist to fill in). The checks run on the pull request; Mina reviews and merges when they're green.
 
 - **GitHub checks** run on every push (Actions tab): the rule tests, the server tests, and a check that `web/index.html` was rebuilt. A red ✗ means something broke: open it to see which test.
 - **Android app:** rebuilds automatically; the new APK appears at Releases → *Android (latest build)*.
