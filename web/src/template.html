@@ -479,6 +479,12 @@ body.qd-go #scene{filter:brightness(1.8) saturate(.4)}
 .ctl-note b{font-weight:400;font-size:14px;color:var(--c)}.ctl-note span{font-size:8px;color:var(--text-2)}
 #party.controller .ctl-note{top:56%}
 
+.qrs{width:100%;display:flex;justify-content:center;gap:28px;flex-wrap:wrap;margin:4px 0 10px}
+.qrs figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:10px}
+.qrs .qr{display:block;border:4px solid #fff;box-shadow:0 0 0 3px var(--ink),0 0 26px rgba(79,243,255,.55);image-rendering:pixelated}
+.qrs figcaption{font-size:9px;line-height:1.8;text-align:center;color:var(--text-2)}.qrs figcaption b{font-weight:400;color:#fff}
+.qrs.big figcaption{font-size:11px}.hub-party .invite{margin:6px auto 0;display:block}
+
 /* Character select */
 .sel-wrap{position:absolute;inset:0;display:grid;place-items:center;background:rgba(6,12,40,.62);backdrop-filter:blur(4px);overflow:auto;padding:16px}
 .sel-box{width:min(96vw,1080px);display:flex;flex-direction:column;gap:16px;margin:auto}
@@ -761,6 +767,7 @@ body.qd-go #scene{filter:brightness(1.8) saturate(.4)}
 <div class="toast orn" id="toast" role="alert"></div>
 
 <script>/*__COMBAT__*/</script>
+<script>/*__QRCODE__*/</script>
 <script>
 "use strict";
 /* ======================================================================================
@@ -1495,6 +1502,22 @@ const ONE_SCREEN = ["connect4"];   // turn-based only: games where players act a
 const FIGHTER_IDS = ["jayden", "lysander", "sophia", "zora"];
 (() => { const r = document.documentElement.style, sc = BattleArt.scenes; r.setProperty("--art-fighter", `url(${$("#battleArt").src})`);
   for (const [g, k] of [["quickdraw", "western"], ["tug", "jungle"], ["rps", "neon"], ["connect4", "neon"], ["hockey", "neon"], ["tanks", "default"], ["curve", "neon"], ["sumo", "jungle"]]) r.setProperty("--art-" + g, `url(${sc[k].src || $("#battleArt").src})`); })();
+/* QR codes (qrcode-generator by Kazuhiko Arase, MIT): scan to join from the big screen or a friend's phone */
+function qrSvg(text, px = 200) {
+  try { const q = qrcode(0, "M"); q.addData(text); q.make(); const n = q.getModuleCount(), m = 4, size = n + m * 2; let d = "";
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x + m} ${y + m}h1v1h-1z`;
+    return `<svg class="qr" viewBox="0 0 ${size} ${size}" width="${px}" height="${px}" shape-rendering="crispEdges" role="img" aria-label="QR code"><rect width="${size}" height="${size}" fill="#fff"/><path d="${d}" fill="#0a0626"/></svg>`; }
+  catch { return ""; }
+}
+function joinUrl() { return location.origin + location.pathname.replace(/\/play\/?$/, "/") + "?join"; }
+function qrBlock(big) {
+  const onCartridge = location.hostname === "192.168.4.1", wifi = window.ONEHOPE_WIFI;   // firmware may set {ssid, pass} so phones can scan straight onto the cartridge Wi-Fi
+  const size = big ? Math.min(260, Math.round(innerHeight * .32)) : 170;
+  const join = `<figure>${qrSvg(joinUrl(), size)}<figcaption>${onCartridge ? "2 · " : ""}SCAN TO JOIN<br><b>${esc(location.host)}</b></figcaption></figure>`;
+  const net = onCartridge && wifi ? `<figure>${qrSvg(`WIFI:T:WPA;S:${wifi.ssid};P:${wifi.pass};;`, size)}<figcaption>1 · SCAN FOR WI-FI<br><b>${esc(wifi.ssid)}</b></figcaption></figure>` : "";
+  return `<div class="qrs ${big ? "big" : ""}">${net}${join}</div>`;
+}
+
 /* One clear line that always says how this device is playing */
 function netStatus() {
   const s = Party.s, C = PARTY_CONFIG.colors, n = s?.players.length || 0;
@@ -1542,7 +1565,7 @@ const Hub = {
     renderNet();
     const party = this.mode === "party", s = Party.s;
     $("#hubTitle").textContent = party ? (Party.role === "screen" ? "Big Screen" : "Party Hub") : "Choose a Game";
-    $("#hubSub").textContent = !party ? "Two players, one screen." : /^(192\.168\.4\.1|localhost|\d+\.\d+\.\d+\.\d+)/.test(location.host) ? "Everyone joins the cartridge's Wi-Fi. Player 1 picks the game." : "Online: send this link to a friend. Player 1 picks the game.";
+    $("#hubSub").textContent = !party ? "Two players, one screen." : Party.role === "screen" ? "This device is the big screen. Phones are the controllers." : /^(192\.168\.4\.1|localhost|\d+\.\d+\.\d+\.\d+)/.test(location.host) ? "Everyone joins the cartridge's Wi-Fi. Player 1 picks the game." : "Online: send this link to a friend. Player 1 picks the game.";
     $("#hubGrid").innerHTML = HUB_GAMES.map((id, i) => this.card(id, i)).join("");
     const bar = $("#hubParty"), ready = $("#hubReady"); bar.classList.toggle("hidden", !party); ready.classList.add("hidden");
     if (!party) return;
@@ -1553,11 +1576,13 @@ const Hub = {
     else if (Party.status === "offline") msg = window.OneHopeApp
       ? `<span class="hp-msg err">Not connected to a cartridge. <button class="btn orn sel" id="hubAppJoin" style="margin-top:10px">Join Cartridge</button></span>`
       : `<span class="hp-msg err">No cartridge hub found here. Join the OneHope Wi-Fi, or play Retro Fighter below.</span>`;
-    else if (Party.role === "screen") msg = `<span class="hp-msg big">Players: open <b>${esc(location.host)}</b> on your phones and tap <b>Party · Phones</b>.<br>${s?.game ? `${esc(PARTY_CONFIG.games[s.game].name)}: everyone presses Ready.` : `Player ${s?.host || 1} picks the game on their phone.`}</span>`;
+    else if (Party.role === "screen") msg = `${qrBlock(true)}<span class="hp-msg big">Scan with your phone camera to join. Up to 4 players.<br>${s?.game ? `${esc(PARTY_CONFIG.games[s.game].name)}: everyone presses Ready.` : `Player ${s?.host || 1} picks the game on their phone.`}</span>`;
     else if (!s?.game) msg = `<span class="hp-msg">${s?.you === s?.host ? "<b>You pick the game.</b> Tap one below. Up to 4 players can join." : `Waiting for <b>${esc(s?.players.find(p => p.slot === s.host)?.name || "Player 1")}</b> to pick a game…`}</span>`;
     else msg = `<span class="hp-msg">${esc(PARTY_CONFIG.games[s.game].name)}: ${s.players.length < 2 ? "waiting for a second player…" : `${s.players.length} players · everyone presses Ready.`}</span>`;
     const n = Math.max(2, Math.min(4, (s?.players.length || 0) + 1));
     $("#hubPartyIn").innerHTML = `${[1, 2, 3, 4].slice(0, n).map(chip).join("")}<span class="hp-led" style="--led:${s?.led || "#1a2b6b"}"><i></i>CARTRIDGE</span>${msg}`;
+    if (Party.status === "online" && Party.role !== "screen") { $("#hubPartyIn").insertAdjacentHTML("beforeend", `<button class="btn orn invite" id="hubInvite">${this.showQr ? "Hide QR" : "Invite: show QR"}</button>${this.showQr ? qrBlock(false) : ""}`);
+      $("#hubInvite").onclick = () => { this.showQr = !this.showQr; Sound.sfx("select"); this.render(); }; }
     $("#hubAppJoin")?.addEventListener("click", () => { Sound.sfx("select"); window.OneHopeApp.connectCartridge(); });
     const me = s?.players.find(p => p.slot === s.you);
     $("#hubGrid").classList.toggle("hidden", party && Party.role === "screen");
@@ -2795,6 +2820,7 @@ addEventListener("pagehide", () => { const t = (Battle.session || Connect.sessio
 
 /* --- boot --- */
 R.init(); BattleArt.init();
+if (/[?&]join\b/.test(location.search)) { history.replaceState(null, "", location.pathname); setTimeout(() => { Sound.unlock(); Hub.open("party"); }, 0); }
 if (window.SPRITES) R.loadSprites(window.SPRITES); // drop-in hook for Adrian's sprite sheets
 Menu.open();
 addEventListener("pointerdown", () => { Sound.unlock(); if (Screens.current === "menu") Sound.music("menu"); }, { once: true });

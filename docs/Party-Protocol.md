@@ -94,3 +94,8 @@ The snapshot is personal: `you` and `myPick` depend on the receiver. An opponent
 
 - Realtime games advance in `room.tick()` (the hub's 30 ms timer) and change `rev` every tick while playing, so the hub publishes ~33 snapshots/s. Snapshots stay under ~1.5 KB with 4 players.
 - Rules and tests: `party/party-rules.js`, `party/test/party-v2.test.js` (16 tests). The ESP32 port needs these games too.
+
+### QR join (Dec 2026)
+The big screen shows a QR code for `<host>/?join` (opens straight into Party · Phones). On the cartridge, firmware can also set
+`window.ONEHOPE_WIFI = {ssid:"OneHope-XXXX", pass:"letsplay"}` in a small script served before the page; the big screen then shows a
+second QR that joins the cartridge Wi-Fi. QR generation: qrcode-generator (MIT) inlined from `web/src/vendor/`.
