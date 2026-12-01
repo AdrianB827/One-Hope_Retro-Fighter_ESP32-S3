@@ -23,6 +23,7 @@ export function attachPartyHub(server, {
   const identities = new Map(); // socket -> player id
   const sockets = new Map(); // player id -> current socket
   const departures = new Map();
+  const viewers = new Set();     // big-screen sockets: watch only, no player slot
   let revision = room.rev, color, closed = false;
   let ledQueue = Promise.resolve();
 
@@ -38,13 +39,16 @@ export function attachPartyHub(server, {
     }
     if (!force && revision === room.rev) return;
     revision = room.rev;
-    for (const [socket, id] of identities) send(socket, room.snapshot(id));
+    const screens = viewers.size;
+    for (const [socket, id] of identities) send(socket, { ...room.snapshot(id), screens });
+    for (const socket of viewers) send(socket, { ...room.snapshot(null), screens, role: 'screen' });
   }
   function cancelDeparture(id) {
     clearTimeout(departures.get(id));
     departures.delete(id);
   }
   function disconnect(socket) {
+    if (viewers.delete(socket)) { publish(true); return; }
     const id = identities.get(socket);
     if (id === undefined) return;
     identities.delete(socket);
@@ -69,6 +73,16 @@ export function attachPartyHub(server, {
       catch { throw new PartyError('invalid_request'); }
       if (!message || typeof message !== 'object' || Array.isArray(message)) throw new PartyError('invalid_request');
       const id = identities.get(socket);
+      if (viewers.has(socket)) {                       // a big screen only watches
+        if (message.t === 'ping') send(socket, { t: 'pong' });
+        else if (message.t === 'leave') { viewers.delete(socket); socket.close(1000, 'Left room'); publish(true); }
+        else throw new PartyError('screen_only');
+        return;
+      }
+      if (id === undefined && message.t === 'hello' && message.role === 'screen') {
+        if (viewers.size >= 4) throw new PartyError('room_full');
+        viewers.add(socket); publish(true); return;
+      }
       if (id === undefined) {
         if (message.t !== 'hello' || typeof message.id !== 'string' || !message.id.trim()
           || (message.name !== undefined && typeof message.name !== 'string')) throw new PartyError('invalid_request');

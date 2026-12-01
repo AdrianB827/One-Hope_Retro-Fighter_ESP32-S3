@@ -459,6 +459,26 @@ body.qd-go #scene{filter:brightness(1.8) saturate(.4)}
 .ar-fire{width:100%;min-height:clamp(110px,22vh,170px)}
 .ar-tip{font-size:9px;color:#cfe8ff;text-align:center}.ar-tip.big{font-size:11px;padding:18px 0;text-shadow:0 0 10px currentColor}
 
+/* Connection status, name entry, big screen and controller modes */
+.netbar{display:flex;align-items:center;gap:12px;padding:12px 16px;border:2px solid var(--c,#8e9ab9);background:rgba(10,6,38,.88);box-shadow:0 0 0 2px var(--ink),0 0 18px color-mix(in srgb,var(--c,#8e9ab9) 45%,transparent);font-size:9px;line-height:1.6}
+.netbar i{flex:none;width:14px;height:14px;border-radius:50%;background:var(--c,#8e9ab9);box-shadow:0 0 10px var(--c,#8e9ab9)}
+.netbar div{display:flex;flex-direction:column;gap:4px;flex:1}.netbar b{font-weight:400;font-size:10px;color:#fff}.netbar span{color:var(--text-2)}
+.netbar.on{--c:#4ee08a}.netbar.on[style*="--c:#"]{}.netbar.local{--c:#ffd76b}.netbar.bigscreen{--c:#4ff3ff}.netbar.off{--c:#ff5d6c}.netbar.idle{--c:#8e9ab9}.netbar.off i{animation:flick 1s infinite}
+.netbar .btn{padding:10px 14px;font-size:9px}
+.netbar.in-game{position:absolute;left:50%;transform:translateX(-50%);bottom:auto;top:max(8px,env(safe-area-inset-top));padding:5px 10px;font-size:7px;z-index:4;max-width:60vw;display:none}
+#party.controller .netbar.in-game,#party.bigscreen .netbar.in-game{display:flex}.netbar.in-game span{display:none}.netbar.in-game b{font-size:7px}
+.namebox{width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.namebox label{font-size:9px;color:var(--gold)}.namebox input{width:min(320px,80vw);padding:14px;font:12px var(--pixel);color:#fff;background:#0a0626;border:3px solid #5d8dff;text-align:center}
+.namebox .btn{min-width:min(320px,80vw)}.namebox small{font-size:7px;line-height:1.7;color:var(--text-3);max-width:340px}
+.hp-msg.big{font-size:11px;line-height:2}.hp-msg b{font-weight:400;color:#fff}
+#party.bigscreen .pt-controls{display:none}#party.bigscreen .pt-quit{display:none}
+#party.controller #arena{display:none}
+#party.controller.arena-game .pt-center{bottom:auto;top:30%}
+.ctl-note{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);text-align:center;font-size:10px;color:#fff;display:flex;flex-direction:column;gap:10px;pointer-events:none;
+  padding:16px 20px;border:2px solid var(--c);background:rgba(10,6,38,.8);box-shadow:0 0 20px var(--c)}
+.ctl-note b{font-weight:400;font-size:14px;color:var(--c)}.ctl-note span{font-size:8px;color:var(--text-2)}
+#party.controller .ctl-note{top:56%}
+
 /* Character select */
 .sel-wrap{position:absolute;inset:0;display:grid;place-items:center;background:rgba(6,12,40,.62);backdrop-filter:blur(4px);overflow:auto;padding:16px}
 .sel-box{width:min(96vw,1080px);display:flex;flex-direction:column;gap:16px;margin:auto}
@@ -617,8 +637,8 @@ body.qd-go #scene{filter:brightness(1.8) saturate(.4)}
   <img id="menuArtBg" alt="" aria-hidden="true">
   <img id="menuArt" alt="One Hope: Retro Fighter" src="__MENU_ART__" width="1448" height="1086" draggable="false">
   <nav id="menuStack" aria-label="Main menu">
-    <button class="mbtn orn sel" data-act="local"><span class="gem l"></span><span class="gem r"></span><span class="gem t"></span><span class="gem b"></span><span class="cursor">▶</span>Play</button>
-    <button class="mbtn orn" data-act="online"><span class="gem l"></span><span class="gem r"></span><span class="gem t"></span><span class="gem b"></span><span class="cursor">▶</span>Join Party</button>
+    <button class="mbtn orn sel" data-act="local"><span class="gem l"></span><span class="gem r"></span><span class="gem t"></span><span class="gem b"></span><span class="cursor">▶</span>Play Here</button>
+    <button class="mbtn orn" data-act="online"><span class="gem l"></span><span class="gem r"></span><span class="gem t"></span><span class="gem b"></span><span class="cursor">▶</span>Party · Phones</button>
     <button class="mbtn orn" data-act="options"><span class="gem l"></span><span class="gem r"></span><span class="gem t"></span><span class="gem b"></span><span class="cursor">▶</span>Options</button>
     <button class="mbtn orn" data-act="credits"><span class="gem l"></span><span class="gem r"></span><span class="gem t"></span><span class="gem b"></span><span class="cursor">▶</span>Credits</button>
   </nav>
@@ -629,6 +649,7 @@ body.qd-go #scene{filter:brightness(1.8) saturate(.4)}
 <section id="hub" class="screen" aria-label="Choose a game">
   <div class="sel-wrap"><div class="hub-box">
     <div class="sel-head"><h2 class="chrome" id="hubTitle">Choose a Game</h2><p id="hubSub"></p></div>
+    <div class="netbar" id="netBar"></div>
     <div class="hub-party orn hidden" id="hubParty"><div id="hubPartyIn"></div></div>
     <div class="hub-grid" id="hubGrid"></div>
     <div class="sel-actions"><button class="btn orn" id="hubBack">Back</button><button class="btn orn sel hidden" id="hubReady">Ready</button></div>
@@ -644,6 +665,8 @@ body.qd-go #scene{filter:brightness(1.8) saturate(.4)}
     <div class="pt-col r"><div class="pt-p p2 orn" id="ptP2"></div><div class="pt-p p2 orn mini hidden" id="ptP4"></div></div>
   </div>
   <button class="pause-btn orn pt-quit" id="ptQuit" aria-label="Quit to games">II GAMES</button>
+  <div class="netbar in-game" id="netBarGame"></div>
+  <div class="ctl-note hidden" id="ctlNote">WATCH THE BIG SCREEN</div>
   <div class="pt-center"><div class="pt-big chrome" id="ptBig"></div><div class="pt-sub" id="ptSub"></div></div>
   <div class="pt-meter hidden" id="ptMeter"><i class="l"></i><i class="r"></i><i class="rv"></i><span class="e1">P1</span><span class="e2">P2</span><b id="ptKnot"></b></div>
   <div class="pt-reveal hidden" id="ptReveal"></div>
@@ -817,6 +840,10 @@ const Sound = (() => {
     a.addEventListener("error", () => { missing = true; if (track === a) track = null; }, { once: true });
     a.play().catch(() => {}); track = a;
   }
+  // Leaving the browser / locking the phone: stop all sound; resume when the player comes back.
+  const pauseAll = hidden => { try { if (hidden) { track?.pause(); ctx?.suspend(); } else { ctx?.resume(); if (track && settings.music) track.play().catch(() => {}); } } catch {} };
+  document.addEventListener("visibilitychange", () => pauseAll(document.hidden));
+  addEventListener("pagehide", () => pauseAll(true)); addEventListener("pageshow", () => pauseAll(document.hidden));
   return { sfx: (k) => sfx[k]?.(), music, unlock: ac, stop: () => music(null) };
 })();
 
@@ -1468,12 +1495,38 @@ const ONE_SCREEN = ["connect4"];   // turn-based only: games where players act a
 const FIGHTER_IDS = ["jayden", "lysander", "sophia", "zora"];
 (() => { const r = document.documentElement.style, sc = BattleArt.scenes; r.setProperty("--art-fighter", `url(${$("#battleArt").src})`);
   for (const [g, k] of [["quickdraw", "western"], ["tug", "jungle"], ["rps", "neon"], ["connect4", "neon"], ["hockey", "neon"], ["tanks", "default"], ["curve", "neon"], ["sumo", "jungle"]]) r.setProperty("--art-" + g, `url(${sc[k].src || $("#battleArt").src})`); })();
+/* One clear line that always says how this device is playing */
+function netStatus() {
+  const s = Party.s, C = PARTY_CONFIG.colors, n = s?.players.length || 0;
+  if (Hub.mode === "local" && Party.mode !== "party") return { cls: "local", html: `<b>PLAYING HERE</b><span>everyone on this one device · no internet needed</span>` };
+  if (Party.role === "screen") return Party.status === "online" ? { cls: "bigscreen", html: `<b>BIG SCREEN</b><span>${n} player${n === 1 ? "" : "s"} connected · phones are the controllers</span>` } : { cls: "off", html: `<b>CONNECTING THE BIG SCREEN…</b>` };
+  if (Party.status === "idle" && !Party.ws) return { cls: "idle", html: `<b>NOT JOINED YET</b><span>type your name and tap Join</span>` };
+  if (Party.status === "connecting") return { cls: "off", html: `<b>CONNECTING…</b><span>joining the party</span>` };
+  if (Party.status !== "online" || !s?.you) return { cls: "off", html: `<b>NOT CONNECTED</b><span>${location.protocol.startsWith("http") ? "tap Retry, or check your internet / cartridge Wi-Fi" : "open the game link to play online"}</span>` };
+  return { cls: "on", color: C[s.you], html: `<b>IN THE PARTY · YOU ARE PLAYER ${s.you}</b><span>${n} of 4 here${s.screens ? " · big screen on" : ""}${s.you === s.host ? " · you pick the game" : ""}</span>` };
+}
+function renderNet() {
+  const st = netStatus();
+  for (const el of [$("#netBar"), $("#netBarGame")]) { if (!el) continue; el.className = `netbar ${el.id === "netBarGame" ? "in-game " : ""}${st.cls}`; el.style.setProperty("--c", st.color || "");
+    el.innerHTML = `<i></i><div>${st.html}</div>${st.cls === "off" && Party.role !== "screen" && el.id === "netBar" && Hub.mode === "party" ? `<button class="btn orn" id="netRetry">Retry</button>` : ""}`; }
+  $("#netRetry")?.addEventListener("click", () => { Party.retry = 0; Party.connect(); });
+}
 const Hub = {
   mode: "local", idx: 0,
   open(mode) {
     this.mode = mode; Screens.show("hub"); BattleArt.setScene("default"); R.setGap(null); R.setMode("menu"); R.setRope(null); Sound.music("select");
-    if (mode === "party") Party.connect(); else Party.disconnect();
+    if (mode === "party") { if (!Party.role && !this.askedName && !(settings.name || "").trim()) { this.askName(); return; } Party.connect(); } else { Party.disconnect(); Party.role = null; }
     this.render();
+  },
+  askName() {
+    $("#hubGrid").innerHTML = ""; $("#hubParty").classList.remove("hidden"); $("#hubTitle").textContent = "Join the Party"; $("#hubSub").textContent = "Everyone plays on their own phone.";
+    $("#hubPartyIn").innerHTML = `<div class="namebox"><label for="pName">YOUR NAME</label><input id="pName" maxlength="12" autocomplete="nickname" placeholder="Mina" value="${esc(settings.name || "")}">
+      <button class="btn orn sel" id="pGo">Join</button><button class="btn orn" id="pScreen">Use this device as the big screen</button>
+      <small>Big screen = a laptop or TV everyone looks at. Phones then only show your buttons.</small></div>`;
+    renderNet(); setTimeout(() => $("#pName")?.focus(), 50);
+    const go = () => { settings.name = ($("#pName").value || "").trim().slice(0, 12); saveSettings(); this.askedName = true; Sound.sfx("select"); Party.connect(); this.render(); };
+    $("#pGo").onclick = go; $("#pName").onkeydown = e => { if (e.key === "Enter") go(); };
+    $("#pScreen").onclick = () => { Party.role = "screen"; this.askedName = true; Sound.sfx("select"); Party.connect(); this.render(); };
   },
   card(id, i) {
     const on = i === this.idx, s = Party.s, picked = this.mode === "party" && s?.game === id;
@@ -1486,8 +1539,9 @@ const Hub = {
   },
   render() {
     if (Screens.current !== "hub") return;
+    renderNet();
     const party = this.mode === "party", s = Party.s;
-    $("#hubTitle").textContent = party ? "Party Hub" : "Choose a Game";
+    $("#hubTitle").textContent = party ? (Party.role === "screen" ? "Big Screen" : "Party Hub") : "Choose a Game";
     $("#hubSub").textContent = !party ? "Two players, one screen." : /^(192\.168\.4\.1|localhost|\d+\.\d+\.\d+\.\d+)/.test(location.host) ? "Everyone joins the cartridge's Wi-Fi. Player 1 picks the game." : "Online: send this link to a friend. Player 1 picks the game.";
     $("#hubGrid").innerHTML = HUB_GAMES.map((id, i) => this.card(id, i)).join("");
     const bar = $("#hubParty"), ready = $("#hubReady"); bar.classList.toggle("hidden", !party); ready.classList.add("hidden");
@@ -1499,12 +1553,14 @@ const Hub = {
     else if (Party.status === "offline") msg = window.OneHopeApp
       ? `<span class="hp-msg err">Not connected to a cartridge. <button class="btn orn sel" id="hubAppJoin" style="margin-top:10px">Join Cartridge</button></span>`
       : `<span class="hp-msg err">No cartridge hub found here. Join the OneHope Wi-Fi, or play Retro Fighter below.</span>`;
-    else if (!s?.game) msg = `<span class="hp-msg">${s?.you === s?.host ? "Pick a party game below. Up to 4 players can join." : `Waiting for Player ${s?.host || 1} to pick a game…`}</span>`;
+    else if (Party.role === "screen") msg = `<span class="hp-msg big">Players: open <b>${esc(location.host)}</b> on your phones and tap <b>Party · Phones</b>.<br>${s?.game ? `${esc(PARTY_CONFIG.games[s.game].name)}: everyone presses Ready.` : `Player ${s?.host || 1} picks the game on their phone.`}</span>`;
+    else if (!s?.game) msg = `<span class="hp-msg">${s?.you === s?.host ? "<b>You pick the game.</b> Tap one below. Up to 4 players can join." : `Waiting for <b>${esc(s?.players.find(p => p.slot === s.host)?.name || "Player 1")}</b> to pick a game…`}</span>`;
     else msg = `<span class="hp-msg">${esc(PARTY_CONFIG.games[s.game].name)}: ${s.players.length < 2 ? "waiting for a second player…" : `${s.players.length} players · everyone presses Ready.`}</span>`;
     const n = Math.max(2, Math.min(4, (s?.players.length || 0) + 1));
     $("#hubPartyIn").innerHTML = `${[1, 2, 3, 4].slice(0, n).map(chip).join("")}<span class="hp-led" style="--led:${s?.led || "#1a2b6b"}"><i></i>CARTRIDGE</span>${msg}`;
     $("#hubAppJoin")?.addEventListener("click", () => { Sound.sfx("select"); window.OneHopeApp.connectCartridge(); });
     const me = s?.players.find(p => p.slot === s.you);
+    $("#hubGrid").classList.toggle("hidden", party && Party.role === "screen");
     if (Party.status === "online" && s?.game && s.players.length >= 2 && me) { ready.classList.remove("hidden"); ready.textContent = me.ready ? "Waiting…" : "Ready"; ready.disabled = me.ready; }
   },
   choose(id) {
@@ -1526,7 +1582,7 @@ $("#hubReady").addEventListener("click", () => { Sound.sfx("select"); Party.send
 
 /* --- Party games: same-screen runs PartyRoom here; two phones talk to the cartridge over /ws --- */
 const Party = {
-  mode: null, room: null, loop: null, ws: null, tapLog: {}, sinking: false,
+  mode: null, role: null, room: null, loop: null, ws: null, tapLog: {}, sinking: false,
   riverHalf() { const sc = BattleArt.scenes.jungle, r = BattleArt.el.getBoundingClientRect(); return r.width ? (sc.river * r.width) / R.scale() : 30; }, status: "idle", s: null, seenSeq: 0, lastCount: null, mash: { 1: 0, 2: 0 }, flushT: null, retry: 0,
   id() { try { let v = localStorage.getItem("ohrf.pid"); if (!v) { v = Math.random().toString(36).slice(2, 10); localStorage.setItem("ohrf.pid", v); } return v; } catch { return this._pid ||= Math.random().toString(36).slice(2, 10); } },
   /* ---- transports ---- */
@@ -1545,7 +1601,7 @@ const Party = {
     this.status = "connecting"; Hub.render();
     let ws; try { ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`); } catch { this.status = "offline"; Hub.render(); return; }
     this.ws = ws; const failT = setTimeout(() => { if (this.status === "connecting") { this.status = "offline"; Hub.render(); try { ws.close(); } catch {} } }, 3500);
-    ws.onopen = () => ws.send(JSON.stringify({ t: "hello", id: this.id(), name: (settings.name || "").trim() || "" }));
+    ws.onopen = () => ws.send(JSON.stringify(this.role === "screen" ? { t: "hello", role: "screen", id: "screen-" + this.id() } : { t: "hello", id: this.id(), name: (settings.name || "").trim() || "" }));
     ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch { return; }
       if (m.t === "state") { clearTimeout(failT); this.status = "online"; this.retry = 0; this.apply(m); }
       else if (m.t === "error") toast({ room_full: "The cartridge already has 2 players.", host_only: "Player 1 picks the game.", game_running: "A game is already running." }[m.code] || `Cartridge said: ${m.code}`); };
@@ -1559,6 +1615,7 @@ const Party = {
     this.status = "idle"; this.s = null; this.seenSeq = 0; this.mode = null;
   },
   send(msg, slot) {
+    if (this.role === "screen" && msg.t !== "leave") return;   // the big screen only watches
     if (this.mode === "local" && this.room) { try { const id = "p" + (slot || 1); if (msg.t === "ready") this.room.ready(id); else this.room.input(id, msg); } catch {} this.apply(this.room.snapshot()); return; }
     if (this.ws?.readyState === 1) this.ws.send(JSON.stringify(msg));
   },
@@ -1573,11 +1630,14 @@ const Party = {
       if (Screens.current === "hub") Hub.render();
     }
     if (s.led !== prev?.led) ledHex(s.led);
+    if (!!s.screens !== !!prev?.screens && Screens.current === "party") this.syncController();
+    renderNet();
     if (Screens.current === "party") this.render(prev);
   },
   enter() {
     Screens.show("party"); $("#party").dataset.game = this.s?.game || ""; BattleArt.setScene({ quickdraw: "western", tug: "jungle", rps: "neon", connect4: "neon", hockey: "neon", curve: "neon", tanks: "default", sumo: "jungle" }[this.s?.game] || "default");
     $("#party").classList.toggle("arena-game", Arena.is(this.s?.game)); $("#party").classList.toggle("crowd", (this.s?.players.length || 2) > 2);
+    $("#party").classList.toggle("bigscreen", this.role === "screen"); this.syncController();
     R.setGap(this.s?.game === "tug" && innerWidth < innerHeight ? .4 : null);
     R.setMode("battle"); R.setFighters(this.fighterIds()); Sound.music("battle"); this.stage = null; Arena.reset();
     this.seenSeq = this.s?.lastEvent?.seq || 0; this.lastCount = null; this.built = null; this.sinking = false; this.tapLog = {}; $("#rpsCards").innerHTML = ""; $$(".victory").forEach(n => n.remove());
@@ -1586,6 +1646,9 @@ const Party = {
     this.buildControls();
   },
   me() { return this.mode === "local" ? null : this.s?.you; },
+  controller() { return this.mode === "party" && this.role !== "screen" && !!this.s?.screens; },
+  syncController() { const on = this.controller(); $("#party").classList.toggle("controller", on); $("#ctlNote").classList.toggle("hidden", !on);
+    if (on) { const C = PARTY_CONFIG.colors, me = this.s?.you; $("#ctlNote").style.setProperty("--c", C[me] || "#fff"); $("#ctlNote").innerHTML = `<b>PLAYER ${me}</b> · ${esc(this.s?.players.find(p => p.slot === me)?.name || "")}<span>WATCH THE BIG SCREEN</span>`; } },
   fighterIds() { return Arena.is(this.s?.game) ? [] : FIGHTER_IDS.slice(0, Math.max(2, this.s?.players.length || 2)); },
   slots() { const sl = (this.s?.players || []).map(p => p.slot); return sl.length ? sl : [1, 2]; },
   buildControls() {
@@ -1595,9 +1658,10 @@ const Party = {
     $("#rpsCards").classList.toggle("hidden", game !== "rps"); $("#rpsRing").classList.toggle("hidden", game !== "rps");
     const hands = (n, keys) => `<div class="pt-side"><div class="lbl" style="color:${C[n]}">${this.mode === "local" ? `PLAYER ${n} · KEYS ${keys.join(" ")}` : "YOUR PICK"}</div><div class="pt-hands">${PARTY_CONFIG.games.rps.hands.map((h, i) => `<button class="pt-hand orn" data-hand="${h}" data-side="${n}">${PIX.svg(h)}<span>${h.toUpperCase()}</span></button>`).join("")}</div></div>`;
     const word = game === "tug" ? "HEAVE!" : "FIRE!";
-    if (Arena.is(game)) box.innerHTML = Arena.controls(game, me);
+    if (this.role === "screen") box.innerHTML = "";
+    else if (Arena.is(game)) box.innerHTML = Arena.controls(game, me);
     else if (game === "rps") box.innerHTML = me ? hands(me, []) : `<div id="secretHands"></div>`;
-    else box.innerHTML = me ? pad(me, word, "") : pad(1, word, "A") + pad(2, word, "L");
+    else if (this.role !== "screen") box.innerHTML = me ? pad(me, word, "") : pad(1, word, "A") + pad(2, word, "L");
     box.classList.toggle("two", !me && game !== "rps" && !Arena.is(game));
     $("#arena").classList.toggle("hidden", !Arena.is(game)); if (Arena.is(game)) Arena.bind(game);
     $("#ptMeter").classList.toggle("hidden", game !== "tug"); R.setRope(game === "tug" ? 0 : null);
@@ -1655,7 +1719,7 @@ const Party = {
         if (s.phase === "pull" && Math.abs(t) > .7) { const L = t > 0 ? f0 : f1; L.flash = Math.max(L.flash, .25); L.tint = "#7fd6ff"; } } }
     if (s.game === "tug") { const now = performance.now(); for (const n of [1, 2]) { const log = (this.tapLog[n] ||= []).filter(t => now - t < 1000); this.tapLog[n] = log; const b = $(`#ptControls [data-pad="${n}"] .pow > i`); if (b) b.style.width = Math.min(100, log.length * 9) + "%"; } }
     $("#rpsCards").classList.toggle("hidden", s.game !== "rps" || s.phase === "result");
-    if (s.game === "rps") { this.rpsCards(s, ev, me); if (!me) this.secretPick(s); }
+    if (s.game === "rps") { this.rpsCards(s, ev, me); if (this.mode === "local") this.secretPick(s); }
     // controls
     const live = ["wait", "go", "pull", "pick"].includes(s.phase);
     if (Arena.is(s.game)) Arena.update(s, me);
@@ -1768,13 +1832,14 @@ const Party = {
     R.setRope(null); $("#ptMeter").classList.add("hidden");
     const W = R.fighter(w - 1), L = R.fighter((this.slots().find(x => !wins.includes(x)) || 2) - 1); if (W) { W.pose = "idle"; W.lunge = 0; W.walkTo = R.centerX(); W.walkSpeed = Math.max(20, Math.abs(R.centerX() - W.x) / 1.5); } if (L && s.game !== "tug") { L.pose = "defeated"; L.lunge = 0; L.alpha = .85; }
     Sound.sfx(lost ? "defeat" : "victory"); haptic(lost ? 300 : 120);
-    const word = lost ? "DEFEAT" : "VICTORY", ov = document.createElement("div"); ov.className = `victory ${lost ? "defeat" : ""} ${{ quickdraw: "qd", tug: "tug", rps: "rps" }[s.game] || ""}`; ov.style.setProperty("--fc", PARTY_CONFIG.colors[w]);
+    const word = lost ? "DEFEAT" : this.role === "screen" ? "WINNER" : "VICTORY", ov = document.createElement("div"); ov.className = `victory ${lost ? "defeat" : ""} ${{ quickdraw: "qd", tug: "tug", rps: "rps" }[s.game] || ""}`; ov.style.setProperty("--fc", PARTY_CONFIG.colors[w]);
     ov.innerHTML = `<div class="rays"></div><div class="inner"><h2 aria-label="${word}">${[...word].map((c, i) => `<span class="chrome" style="animation-delay:${i * 70}ms">${c}</span>`).join("")}</h2>
       <div class="plate orn"><span class="gem l"></span><span class="gem r"></span><span class="gem b"></span><div class="who"><b>${wins.map(n => esc(name(n))).join(" & ")}</b> ${{ quickdraw: "is the fastest gun in the West", tug: "rules Croc River", rps: "wins the Neon Showdown" }[s.game] || `${wins.length > 1 ? "win" : "wins"} ${esc(g.name)}`}</div>
       <div class="seriesline">${s.players.length === 2 ? `${esc(name(1))} <b>${sc(1)} – ${sc(2)}</b> ${esc(name(2))}` : s.players.map(p => `${esc(p.name)} <b>${p.score}</b>`).join(" · ")}</div></div>
       <div class="row"><button class="btn orn sel" data-x="again">Rematch</button><button class="btn orn" data-x="games">Games</button><button class="btn orn" data-x="menu">Main Menu</button></div></div>`;
     document.body.appendChild(ov);
-    ov.querySelector("[data-x=again]").onclick = () => { Sound.sfx("select"); if (this.mode === "local") { ov.remove(); this.startLocal(s.game); } else { this.send({ t: "ready" }); ov.querySelector("[data-x=again]").textContent = "Waiting…"; } };
+    if (this.role === "screen") { ov.querySelector("[data-x=again]").remove(); ov.querySelector(".who").insertAdjacentHTML("afterend", `<div class="seriesline">Rematch or new game: on the phones</div>`); }
+    ov.querySelector("[data-x=again]") && (ov.querySelector("[data-x=again]").onclick = () => { Sound.sfx("select"); if (this.mode === "local") { ov.remove(); this.startLocal(s.game); } else { this.send({ t: "ready" }); ov.querySelector("[data-x=again]").textContent = "Waiting…"; } });
     ov.querySelector("[data-x=games]").onclick = () => { Sound.sfx("select"); ov.remove(); if (this.mode === "local") { this.disconnect(); Hub.open("local"); } else { if (s.you === s.host) this.send({ t: "pick", game: s.game }); Hub.open("party"); } };
     ov.querySelector("[data-x=menu]").onclick = () => { ov.remove(); this.disconnect(); Menu.open(); };
   },
@@ -1819,7 +1884,7 @@ const Arena = {
   },
   layout() {
     const cv = this.cv, top = Math.max(...["#ptP1", "#ptP2", "#ptP3", "#ptP4", "#ptLed"].map(q => { const e = $(q); return e && !e.classList.contains("hidden") ? e.getBoundingClientRect().bottom : 0; })) + 10;
-    const bot = $("#ptControls").getBoundingClientRect().top - 44, [w, h] = this.dims(this.game, this.s);
+    const ctl = $("#ptControls").getBoundingClientRect(), bot = (Party.role === "screen" || !ctl.height ? innerHeight - 16 : ctl.top) - 44, [w, h] = this.dims(this.game, this.s);
     const availW = innerWidth - 24, availH = Math.max(120, bot - top), k = Math.min(availW / w, availH / h);
     const cw = Math.floor(w * k), ch = Math.floor(h * k), dpr = Math.min(2, devicePixelRatio || 1);
     Object.assign(cv.style, { left: Math.round((innerWidth - cw) / 2) + "px", top: Math.round(top + (availH - ch) / 2) + "px", width: cw + "px", height: ch + "px" });
@@ -1853,6 +1918,7 @@ const Arena = {
     // arena pointer: hockey paddles, connect-four columns
     const cv = this.cv, touches = new Map();
     cv.onpointerdown = cv.onpointermove = e => {
+      if (Party.role === "screen") return;
       if (e.type === "pointermove" && !e.buttons && e.pointerType === "mouse") return;
       const r = cv.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height, s = Party.s; if (!s) return;
       if (this.game === "connect4" && e.type === "pointerdown" && s.board) {
@@ -1871,7 +1937,7 @@ const Arena = {
     cv.onpointerdown = ((h) => e => { cv.setPointerCapture?.(e.pointerId); h(e); })(cv.onpointerdown);
     if (!this.raf) { const loop = () => { this.raf = requestAnimationFrame(loop); if (Screens.current === "party" && Arena.is(Party.s?.game)) this.draw(); }; loop(); }
   },
-  flipped() { const me = Party.me(); return this.game === "hockey" && me && me % 2 === 0; },   // even players see their goal at the bottom
+  flipped() { const me = Party.me(); return this.game === "hockey" && me && me % 2 === 0 && !Party.controller(); },   // even players see their goal at the bottom
   toWorldDir(x, y) { return [x, y]; },
   update(s, me) {
     this.s = s; this.me = me;
