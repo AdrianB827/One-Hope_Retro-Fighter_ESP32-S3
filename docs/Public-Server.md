@@ -1,6 +1,6 @@
 # Public One Hope server (Google Cloud Run)
 
-**Live:** <https://one-hope-43012481156.us-central1.run.app> (project `dsproject-508818`, region `us-central1`). Redeploy after new pushes: open Cloud Shell and run `cd ~/onehope && git pull -q && bash tools/cloudrun.sh`.
+**Live:** <https://one-hope-43012481156.us-central1.run.app> (project `dsproject-508818`, region `us-central1`). Redeploy after new pushes: open Cloud Shell and run `cd ~/onehope && git pull -q && bash tools/cloudrun.sh` (first time only: `bash tools/cloudrun-setup.sh`).
 
 Runs the same Node server Nic built (game page, online Retro Fighter, party hub on `/ws`) at a public HTTPS address, so anyone can play from anywhere — no cartridge or shared Wi-Fi needed.
 
