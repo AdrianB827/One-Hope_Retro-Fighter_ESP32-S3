@@ -1,0 +1,11 @@
+.git
+.github
+android
+retro_fighter
+firmware
+**/node_modules
+web/tools
+docs
+characters
+combat
+*.md

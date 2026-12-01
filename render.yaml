@@ -1,5 +1,5 @@
 # Public One Hope server on Render (free plan): the game page, online Retro Fighter and the party hub (/ws).
-# Deploy: https://render.com/deploy?repo=https://github.com/AdrianB827/One-Hope_Retro-Fighter_ESP32-S3
+# Alternative to Google Cloud Run (see docs/Public-Server.md). Deploy: https://render.com/deploy?repo=https://github.com/AdrianB827/One-Hope_Retro-Fighter_ESP32-S3
 services:
   - type: web
     name: one-hope
