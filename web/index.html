@@ -1941,7 +1941,8 @@ const Party = {
     else box.innerHTML = me ? pad(me, word, "") : pad(1, word, "A") + pad(2, word, "L");
     box.classList.toggle("two", !me);
     $("#ptMeter").classList.toggle("hidden", game !== "tug"); R.setRope(game === "tug" ? 0 : null);
-    requestAnimationFrame(() => { const top = box.getBoundingClientRect().top; if (top > 0) { R.setGroundCapPx(top - 30); BattleArt.layout(); } });
+    requestAnimationFrame(() => { const top = box.getBoundingClientRect().top; if (top > 0) { R.setGroundCapPx(top - 30); BattleArt.layout(); }
+      this.stage = null; if (this.s && Screens.current === "party") this.render(this.s); }); // re-stage after the ground moved
   },
   render(prev) {
     const s = this.s; if (!s) return;
