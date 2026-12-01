@@ -1863,10 +1863,13 @@ const Hub = {
     const chip = n => { const p = pl(n); return p ? `<span class="hp-pl ${p.connected ? "" : "off"}" style="--c:${C[n]}"><i></i>P${n} ${esc(p.name)}${s.you === n ? " (YOU)" : ""}${p.ready ? " <b>READY</b>" : ""}</span>` : `<span class="hp-pl off" style="--c:${C[n]}"><i></i>P${n} waiting…</span>`; };
     let msg = "";
     if (Party.status === "connecting") msg = `<span class="hp-msg">Connecting to the cartridge…</span>`;
-    else if (Party.status === "offline") msg = `<span class="hp-msg err">No cartridge hub found here. Join the OneHope Wi-Fi, or play Retro Fighter below.</span>`;
+    else if (Party.status === "offline") msg = window.OneHopeApp
+      ? `<span class="hp-msg err">Not connected to a cartridge. <button class="btn orn sel" id="hubAppJoin" style="margin-top:10px">Join Cartridge</button></span>`
+      : `<span class="hp-msg err">No cartridge hub found here. Join the OneHope Wi-Fi, or play Retro Fighter below.</span>`;
     else if (!s?.game) msg = `<span class="hp-msg">${s?.you === 1 ? "Pick a party game below." : "Waiting for Player 1 to pick a game…"}</span>`;
     else msg = `<span class="hp-msg">${esc(PARTY_CONFIG.games[s.game].name)}: ${s.players.length < 2 ? "waiting for Player 2 to join…" : "both players press Ready."}</span>`;
     $("#hubPartyIn").innerHTML = `${chip(1)}<span class="hp-led" style="--led:${s?.led || "#1a2b6b"}"><i></i>CARTRIDGE</span>${chip(2)}${msg}`;
+    $("#hubAppJoin")?.addEventListener("click", () => { Sound.sfx("select"); window.OneHopeApp.connectCartridge(); });
     const me = s?.players.find(p => p.slot === s.you);
     if (Party.status === "online" && s?.game && s.players.length === 2 && me) { ready.classList.remove("hidden"); ready.textContent = me.ready ? "Waiting…" : "Ready"; ready.disabled = me.ready; }
   },

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pixel cartridge with a glowing purple LED, drawn on the 108dp adaptive-icon grid. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- glow -->
+    <path android:fillColor="#40B04CFF" android:pathData="M30,28h48v52h-48z" />
+    <!-- body outline + body -->
+    <path android:fillColor="#05030F" android:pathData="M34,30h40v48h-40z" />
+    <path android:fillColor="#2B2D3A" android:pathData="M36,32h36v44h-36z" />
+    <!-- vents -->
+    <path android:fillColor="#05030F" android:pathData="M40,37h12v2h-12zM40,41h12v2h-12zM40,45h12v2h-12z" />
+    <!-- LED window -->
+    <path android:fillColor="#05030F" android:pathData="M56,36h12v12h-12z" />
+    <path android:fillColor="#B04CFF" android:pathData="M58,38h8v8h-8z" />
+    <path android:fillColor="#F2D9FF" android:pathData="M60,40h4v4h-4z" />
+    <!-- buttons -->
+    <path android:fillColor="#05030F" android:pathData="M51,53h6v6h-6zM51,61h6v6h-6z" />
+    <!-- second LED -->
+    <path android:fillColor="#05030F" android:pathData="M39,62h8v8h-8z" />
+    <path android:fillColor="#5D8DFF" android:pathData="M41,64h4v4h-4z" />
+    <!-- USB-C ports -->
+    <path android:fillColor="#9AA0B8" android:pathData="M44,73h6v2h-6zM58,73h6v2h-6z" />
+</vector>
