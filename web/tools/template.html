@@ -1464,7 +1464,7 @@ const PIX = {
 
 /* --- Game hub: Retro Fighter featured, three party games around it --- */
 const HUB_GAMES = ["fighter", "quickdraw", "tug", "rps", "connect4", "hockey", "tanks", "curve", "sumo"];
-const ONE_SCREEN = ["quickdraw", "tug", "rps", "connect4", "hockey"];   // the rest need a phone per player
+const ONE_SCREEN = ["connect4"];   // turn-based only: games where players act at the same time need a phone each (one screen can't take two presses at once reliably)
 const FIGHTER_IDS = ["jayden", "lysander", "sophia", "zora"];
 (() => { const r = document.documentElement.style, sc = BattleArt.scenes; r.setProperty("--art-fighter", `url(${$("#battleArt").src})`);
   for (const [g, k] of [["quickdraw", "western"], ["tug", "jungle"], ["rps", "neon"], ["connect4", "neon"], ["hockey", "neon"], ["tanks", "default"], ["curve", "neon"], ["sumo", "jungle"]]) r.setProperty("--art-" + g, `url(${sc[k].src || $("#battleArt").src})`); })();
@@ -1513,7 +1513,7 @@ const Hub = {
       if (this.mode === "party") return Select.open("online", picks => { Connect.wanted = picks[1]; Connect.open(); });
       return Select.open("local", picks => Battle.startLocal(picks));
     }
-    if (this.mode === "local") { if (!ONE_SCREEN.includes(id)) return toast(`${PARTY_CONFIG.games[id].name} needs a phone per player. Use Join Party.`); return Party.startLocal(id); }
+    if (this.mode === "local") { if (!ONE_SCREEN.includes(id)) return toast(`${PARTY_CONFIG.games[id].name} is a phones game: each player uses their own phone. Use Join Party.`); return Party.startLocal(id); }
     if (Party.status !== "online") return toast("Party games need the cartridge. Join its Wi-Fi first.");
     if (Party.s?.you !== Party.s?.host) return toast(`Player ${Party.s?.host || 1} picks the game.`);
     Party.send({ t: "pick", game: id });
