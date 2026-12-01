@@ -1,5 +1,5 @@
 {
-  "note": "Provisional Mina balance; includes opening Warm-up damage multiplier and start-of-turn Darkness tick.",
+  "note": "Crescent Fang costs no MP and deals 20 damage against Lysander.",
   "before": {
     "protocolVersion": 1,
     "ruleset": "development-roster-v1",
@@ -14,14 +14,6 @@
       "fighterId": "lysander"
     },
     "turnCount": 0,
-    "pacing": {
-      "from": 0,
-      "key": "warmup",
-      "name": "Warm-up",
-      "mult": 0.85,
-      "heal": true,
-      "sub": "Hits deal 15% less while you find your footing"
-    },
     "players": [
       {
         "id": 1,
@@ -60,56 +52,30 @@
       "type": "move",
       "playerId": 1,
       "moveId": "crescent-fang",
-      "damage": 37,
-      "mpCost": 15,
+      "damage": 20,
+      "mpCost": 0,
       "hpCost": 0,
-      "applied": {
-        "kind": "darkness",
-        "playerId": 2
-      },
+      "applied": null,
       "blocked": null,
-      "mult": 0.85,
-      "ticks": [
-        {
-          "kind": "darkness",
-          "playerId": 2,
-          "amount": 5
-        }
-      ]
+      "ticks": []
     },
     "turnCount": 1,
-    "pacing": {
-      "from": 0,
-      "key": "warmup",
-      "name": "Warm-up",
-      "mult": 0.85,
-      "heal": true,
-      "sub": "Hits deal 15% less while you find your footing"
-    },
     "players": [
       {
         "id": 1,
         "connected": true,
         "fighterId": "jayden",
         "hp": 350,
-        "mp": 135,
+        "mp": 150,
         "effects": {}
       },
       {
         "id": 2,
         "connected": true,
         "fighterId": "lysander",
-        "hp": 358,
+        "hp": 380,
         "mp": 100,
-        "effects": {
-          "darkness": {
-            "kind": "darkness",
-            "target": "foe",
-            "turns": 3,
-            "perTurn": 5,
-            "fresh": false
-          }
-        }
+        "effects": {}
       }
     ]
   }

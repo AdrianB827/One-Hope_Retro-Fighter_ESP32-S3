@@ -75,14 +75,14 @@ test('speed opens, foreign moves and unaffordable HP costs are rejected atomical
   assert.deepEqual(d.match.state(), low);
 });
 
-test('low MP has an authoritative rest path', () => {
+test('a zero-MP fighter can use its basic attack', () => {
   const { match, command } = battle('jayden', 'jayden');
   match.engine.state.players[0].mp = 0;
   const before = match.state();
-  assert.throws(() => command(1, { type: 'move', moveId: 'crescent-fang' }), /insufficient_mp/);
+  assert.throws(() => command(1, { type: 'move', moveId: 'radiant-light' }), /insufficient_mp/);
   assert.deepEqual(match.state(), before);
-  const result = command(1, { type: 'move', moveId: 'rest' });
-  assert.equal(result.players[0].mp, 35);
+  const result = command(1, { type: 'move', moveId: 'crescent-fang' });
+  assert.equal(result.players[0].mp, 0);
   assert.equal(result.activePlayer, 2);
 });
 
@@ -98,10 +98,10 @@ test('Backstab randomness is evaluated once by host and shared', () => {
 
 test('Darkness ticks, expires, and cannot refresh while active; regeneration ticks three times', () => {
   const engine = createLocalMatch('jayden', 'jayden');
-  engine.act(1, 'crescent-fang');
+  engine.act(1, 'luminescent-shadow');
   assert.equal(engine.startTurn()[0].amount, 5);
   engine.act(2, 'radiant-light'); engine.startTurn();
-  engine.act(1, 'crescent-fang');
+  engine.act(1, 'luminescent-shadow');
   assert.equal(engine.state.lastEvent.blocked, 'darkness');
   assert.equal(engine.state.players[1].effects.darkness.turns, 2);
   engine.startTurn(); engine.act(2, 'radiant-light'); engine.startTurn();
