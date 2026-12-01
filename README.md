@@ -43,9 +43,9 @@ HP (health), MP (magic points), fighter colors, and signature strengths are esta
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | Jayden Kamikage | Hero | 350 | 150 | 30 | 30 | 30 | 30 | White |
 | Lysander Goldwyn | Warrior | 400 | 100 | 30 | **50** | 20 | 10 | Gold |
-| Sophia Fuyuki | Sorceress | 270 | 200 | 10 | 20 | **50** | 30 | Light blue |
-| Zora Dreamer | Rogue | 250 | 160 | 40 | 20 | 10 | **50** | Red |
-| Damon Wolfbane | Lord | 230 | 90 | **50** | 10 | 40 | 30 | Purple |
+| Sophia Fuyuki | Sorceress | 290 | 200 | 10 | 20 | **50** | 30 | Light blue |
+| Zora Dreamer | Rogue | 270 | 160 | 40 | 20 | 10 | **50** | Red |
+| Damon Wolfbane | Lord | 250 | 90 | **50** | 10 | 40 | 30 | Purple |
 
 Jayden is the balance reference. His four named moves are **X-Slash**, **Radiant Light**, **Crescent Fang**, and **Luminescent Shadow**. Across the roster, the team still needs to settle remaining move names, costs, effects, damage formulas, and final stat tuning.
 
