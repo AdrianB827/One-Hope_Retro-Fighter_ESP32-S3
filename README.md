@@ -8,7 +8,7 @@ A local, two-player pixel-art RPG featuring five fighters from Adrian’s *One H
 
 - [Statement of Work](docs/Statement-of-Work.md) covers team assignments, milestones, and acceptance tests.
 - [ESP32 Project Information](docs/ESP32-Project-Information.md) contains the full game specifications, including [Section 16 on hardware identification](docs/ESP32-Project-Information.md#16-hardware-identification).
-- [Nicholas's Node.js test host](server/README.md) runs a provisional two-player Jayden/X-Slash match without the board. Includes a browser test client, [proposed message protocol](docs/Match-Protocol.md), [example turn](combat/example-turn.json), and [validation record](docs/Multiplayer-Test-Record.md). Firmware and Flutter integration remain pending.
+- [Nicholas's Node.js test host](server/README.md) serves Mina’s browser client at `/play` and runs provisional five-fighter, 20-move battles without the board. The original X-Slash fixture remains available for regression checks. Includes a browser test client, [proposed message protocol](docs/Match-Protocol.md), [example turn](combat/example-turn.json), and [validation record](docs/Multiplayer-Test-Record.md). Firmware and Flutter integration remain pending.
 
 ## How a match works
 

@@ -2,6 +2,16 @@
 
 Owner: Nicholas. Review with Adrian (firmware) and Mina (Flutter). Implemented by the Node.js test host; not yet implemented on the ESP32 or in the shared Flutter app. HTTP/JSON with polling is the initial transport proposal. One server process hosts one match.
 
+## Roster integration update — November 30
+
+Default ruleset is now `development-roster-v1`; the original X-Slash ruleset below is available with `RULESET=xslash`. The transport, revision, token, and request-ID contract is unchanged. Five fighter IDs are `jayden`, `lysander`, `sophia`, `zora`, and `damon`. Their 20 move IDs and provisional values are defined in `shared/combat.cjs`; clients may submit only moves owned by their selected fighter.
+
+Higher SPD opens; ties go to Player 1. Jayden's modern move list is `crescent-fang`, `radiant-light`, `mothers-rosaria`, `luminescent-shadow`. `x-slash` is rejected in the modern ruleset. Command `type: move, moveId: rest` recovers up to 35 MP and advances the turn only if no normal move is affordable. New 409 errors: `insufficient_hp`, `rest_not_needed`.
+
+Modern battle state adds `players[].effects`, `turnCount`, and `pacing` (key, name, multiplier, healing flag). Effects are keyed objects with remaining owner-turn duration. Start-of-turn damage/healing is resolved on the host immediately after an action, before returning the next state; `lastEvent.ticks` describes those changes. Move events may include HP costs, healing, absorption, applied/blocked effects, shield, revenge, and instant-defeat flags. Rest events have `type: rest` and `mpGain`. All randomness is host-only. Polling does not apply combat effects.
+
+See `combat/roster-example-turn.json` for a current example. The original fixture and legacy descriptions below are retained for Adrian's first board test. Modern rules are provisional and do not yet cover hidden passives or transformations. Flutter and firmware remain separate integration work.
+
 ## Transport and identity
 
 Every POST uses `Content-Type: application/json` and a JSON object (including `{}` for empty requests). Bodies are limited to 8 KiB. Join is public; all other API requests require `Authorization: Bearer <token>` using the opaque token returned by join. The host derives player identity from that token; clients cannot choose their acting player ID. Tokens never appear in public match state.
@@ -28,7 +38,7 @@ The token is per player session. Keep it for subsequent requests. `matchId` chan
 }
 ```
 
-For an attack, use `"type": "move"` and `"moveId": "x-slash"` instead of `fighterId`. Those are the only supported fighter and move IDs in this development slice. Both players selecting Jayden starts battle automatically. The first selection may happen before the second player joins.
+For an attack, use `"type": "move"` and `"moveId": "x-slash"` instead of `fighterId`. Those are the only supported fighter and move IDs in the legacy X-Slash fixture. Both players selecting supported fighters starts battle automatically. The first selection may happen before the second player joins.
 
 `expectedRevision` is the integer revision from the latest state. Each accepted join, selection, move, or disconnect increases it by one. Reads and rejected commands do not increase it. `requestId` is a nonempty string of at most 100 characters, unique for each intended action within that player's session. The host remembers IDs of accepted commands and rejects repeats, even if the client supplies a newer revision.
 
@@ -39,7 +49,7 @@ Submit the move choice only; the host calculates costs, damage, HP, and victory.
 | Field | Meaning |
 | --- | --- |
 | `protocolVersion` | `1` |
-| `ruleset` | `development-xslash-v1`; provisional balance fixture |
+| `ruleset` | `development-roster-v1` by default; `development-xslash-v1` for legacy fixture |
 | `matchId`, `revision` | Session identity and monotonic state version within the session |
 | `phase` | `lobby`, `battle`, `finished`, or `disconnected` |
 | `activePlayer` | `1` or `2` during battle, otherwise `null` |

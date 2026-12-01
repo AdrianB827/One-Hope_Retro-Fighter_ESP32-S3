@@ -1,10 +1,20 @@
 import { createServer } from 'node:http';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { networkInterfaces } from 'node:os';
 import { Match, MatchError } from './match.js';
+import { rules } from './rules.js';
 
 const page = readFileSync(new URL('../public/index.html', import.meta.url));
+const publicFiles = new Map([
+  ['/play', ['web/index.html', 'text/html; charset=utf-8']],
+  ['/play/', ['web/index.html', 'text/html; charset=utf-8']],
+  ['/shared/combat.cjs', ['shared/combat.cjs', 'text/javascript; charset=utf-8']],
+  ['/assets/battle-background.png', ['assets/battle-background.png', 'image/png']],
+]);
+for (const name of readdirSync(new URL('../../audio/', import.meta.url))) {
+  if (name.endsWith('.mp3')) publicFiles.set(`/audio/${name}`, [`audio/${name}`, 'audio/mpeg']);
+}
 async function readBody(req) {
   if (!/^application\/json(?:;|$)/i.test(req.headers['content-type'] ?? '')) {
     throw new MatchError('json_required', 415);
@@ -31,6 +41,13 @@ export function createHost(options) {
     const send = (status, data) => { res.writeHead(status); res.end(JSON.stringify(data)); };
     try {
       const path = new URL(req.url, 'http://localhost').pathname;
+      let decoded;
+      try { decoded = decodeURIComponent(path); } catch { throw new MatchError('invalid_path', 400); }
+      if (req.method === 'GET' && publicFiles.has(decoded)) {
+        const [file, mime] = publicFiles.get(decoded);
+        res.setHeader('Content-Type', mime);
+        res.end(readFileSync(new URL(`../../${file}`, import.meta.url))); return;
+      }
       if (req.method === 'GET' && path === '/') {
         res.setHeader('Content-Type', 'text/html; charset=utf-8');
         res.end(page); return;
@@ -64,10 +81,11 @@ export function createHost(options) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const port = Number(process.env.PORT ?? 8080);
   const host = process.env.HOST ?? '0.0.0.0';
-  const { server } = createHost();
+  const { server } = createHost(process.env.RULESET === 'xslash' ? { rules } : undefined);
   server.listen(port, host, () => {
     const actualPort = server.address().port;
     console.log(`Development match host: http://localhost:${actualPort}`);
+    console.log(`Browser game: http://localhost:${actualPort}/play`);
     if (host === '0.0.0.0') for (const addresses of Object.values(networkInterfaces())) {
       for (const address of addresses ?? []) if (address.family === 'IPv4' && !address.internal) {
         console.log(`LAN client: http://${address.address}:${actualPort}`);

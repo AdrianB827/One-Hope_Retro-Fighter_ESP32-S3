@@ -1,0 +1,116 @@
+{
+  "note": "Provisional Mina balance; includes opening Warm-up damage multiplier and start-of-turn Darkness tick.",
+  "before": {
+    "protocolVersion": 1,
+    "ruleset": "development-roster-v1",
+    "matchId": "roster-example",
+    "revision": 4,
+    "phase": "battle",
+    "activePlayer": 1,
+    "winner": null,
+    "lastEvent": {
+      "type": "select_fighter",
+      "playerId": 2,
+      "fighterId": "lysander"
+    },
+    "turnCount": 0,
+    "pacing": {
+      "from": 0,
+      "key": "warmup",
+      "name": "Warm-up",
+      "mult": 0.85,
+      "heal": true,
+      "sub": "Hits deal 15% less while you find your footing"
+    },
+    "players": [
+      {
+        "id": 1,
+        "connected": true,
+        "fighterId": "jayden",
+        "hp": 350,
+        "mp": 150,
+        "effects": {}
+      },
+      {
+        "id": 2,
+        "connected": true,
+        "fighterId": "lysander",
+        "hp": 400,
+        "mp": 100,
+        "effects": {}
+      }
+    ]
+  },
+  "request": {
+    "type": "move",
+    "moveId": "crescent-fang",
+    "matchId": "roster-example",
+    "expectedRevision": 4,
+    "requestId": "example-turn"
+  },
+  "after": {
+    "protocolVersion": 1,
+    "ruleset": "development-roster-v1",
+    "matchId": "roster-example",
+    "revision": 5,
+    "phase": "battle",
+    "activePlayer": 2,
+    "winner": null,
+    "lastEvent": {
+      "type": "move",
+      "playerId": 1,
+      "moveId": "crescent-fang",
+      "damage": 37,
+      "mpCost": 15,
+      "hpCost": 0,
+      "applied": {
+        "kind": "darkness",
+        "playerId": 2
+      },
+      "blocked": null,
+      "mult": 0.85,
+      "ticks": [
+        {
+          "kind": "darkness",
+          "playerId": 2,
+          "amount": 5
+        }
+      ]
+    },
+    "turnCount": 1,
+    "pacing": {
+      "from": 0,
+      "key": "warmup",
+      "name": "Warm-up",
+      "mult": 0.85,
+      "heal": true,
+      "sub": "Hits deal 15% less while you find your footing"
+    },
+    "players": [
+      {
+        "id": 1,
+        "connected": true,
+        "fighterId": "jayden",
+        "hp": 350,
+        "mp": 135,
+        "effects": {}
+      },
+      {
+        "id": 2,
+        "connected": true,
+        "fighterId": "lysander",
+        "hp": 358,
+        "mp": 100,
+        "effects": {
+          "darkness": {
+            "kind": "darkness",
+            "target": "foe",
+            "turns": 3,
+            "perTurn": 5,
+            "fresh": false
+          }
+        }
+      }
+    ]
+  }
+}

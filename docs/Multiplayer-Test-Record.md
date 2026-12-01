@@ -31,3 +31,11 @@ Automated results do not verify browser interactions, phone networking, Flutter 
 | Portable Android milestone | Complete match with two Android phones and ESP32; internet and laptop server disconnected; observe RGB cue | Pending team demonstration |
 
 Before December 2, confirm the protocol and provisional combat values with Adrian and Mina. Hardware results and course approval for standalone web play remain unresolved.
+
+## Integrated roster checks — November 30, 2026
+
+Branch: `codex/nicholas-match-host`, working tree after main merge. `npm test`: **19 passed, 0 failed**. Existing ten legacy checks remain intact. New coverage exercises all 20 moves, all 25 ordered fighter pairings to victory, speed order, forbidden/foreign moves, HP/MP validation, low-resource Wait, host-only Backstab randomness, effect duration/non-refresh, regeneration, shield, and bounded resource absorption. Real HTTP requests verify game/shared-script/music delivery and matching states for both players.
+
+The browser's actual OnlineSession class was executed against the HTTP host through a complete match and reset. Its full script parses successfully. This checks protocol integration, not DOM rendering. Visual browser QA was attempted but blocked by `GetCursorPos: Access is denied`; rendered desktop/mobile inspection remains pending. No physical-phone, Flutter-to-Node, or ESP32 validation was performed.
+
+Adrian still needs to approve provisional values and reconcile omitted hidden passives/transformations. The firmware and portable-match milestone remain pending hardware integration.

@@ -1,12 +1,10 @@
-# Nicholas's multiplayer test host
+# Nicholas's integrated multiplayer host
 
-A dependency-free Node.js host for developing the shared match protocol without an ESP32. This is a proposed integration contract for Adrian and Mina to review, not an already integrated firmware or Flutter implementation.
+The default host now serves Mina's browser game and resolves five-fighter combat. No ESP32 is needed for this laptop-hosted development mode. Node.js 22+ is required; there are no npm dependencies.
 
-The first slice supports two players, Jayden selection, alternating X-Slash moves, HP/MP updates, victory, invalid-action rejection, and interrupted-session reset. The bundled browser page is a development client, not the final Flutter Web game.
+## Run
 
-## Run on Windows
-
-Use Node.js 22 or newer. No npm packages need to be installed. From the repository root:
+From the repository root:
 
 ```powershell
 cd server
@@ -14,36 +12,39 @@ npm test
 npm start
 ```
 
-Open `http://localhost:8080` in two independent tabs. Each tab has its own player token. Click **Join match** and **Select Jayden** in each. Take turns clicking **X-Slash**. The displayed JSON includes HP, MP, active player, and the final winner. Player 1 wins after the thirteenth accepted move under this fixture.
+Open `http://localhost:8080/play` in two tabs. On each, choose **Connect to Player**, join, and select a fighter. For phones on the same Wi-Fi, use the printed LAN address with `/play` appended. Keep the laptop running. Windows may require Node access on the private network; guest Wi-Fi may block device-to-device traffic.
 
-For two phones, connect the laptop and phones to the same Wi-Fi and open one of the printed `LAN client` addresses on each phone. Keep the laptop running. If Windows Firewall prompts, allow Node on the private network used for testing. Guest Wi-Fi may prevent devices from reaching one another. No ESP32 is involved in this test.
+`/` remains a minimal diagnostic client. `/play` serves the integrated game, shared combat script, and same-origin music. `HOST` and `PORT` override the default `0.0.0.0:8080`. Stop with Ctrl+C. Use only a trusted local network; this development service has no production authentication or HTTPS.
 
-The host listens on all IPv4 interfaces by default. For laptop-only testing:
+## Combat and shared source
+
+`shared/combat.cjs` contains Mina's provisional roster, moves, costs, effects, damage calculation, speed-based opener (ties to Player 1), and match pacing. Both browser same-screen play and Node use this module. The online host decides outcomes, random rolls, resources, effects, and victory. The browser displays the returned state.
+
+All five fighters and 20 current moves are supported. Jayden uses Mother's Rosaria; X-Slash is retained only for the original test fixture. Host ruleset: `development-roster-v1`.
+
+**Balance is provisional.** This implementation uses Mina's values with Nicholas's approval for development, not Adrian's final balancing approval. This includes increasing/decreasing damage phases and the late Eclipse phase disabling healing. The online HUD displays the current phase. No affordable move: **Wait** restores up to 35 MP and ends the turn. The host rejects Wait when a normal move is affordable. Same-screen Blood Pact remains a local-only experiment; it is not an online command.
+
+Status support includes Darkness, regeneration, ATK/DEF changes, shield, resource absorption, revenge bonus, missing-HP scaling, and a host-only Backstab roll. Mina's implemented subset is not every character-spec mechanic: hidden passives, Solar Eclipse transformation, revival, and final rule reconciliation remain pending. Fenrir follows its character-specific refresh exception; other active effects do not refresh or stack. Costs cannot defeat the acting fighter.
+
+## Legacy fixture
+
+For Adrian's original deterministic X-Slash example:
 
 ```powershell
-$env:HOST = '127.0.0.1'
+$env:RULESET = 'xslash'
 npm start
 ```
 
-`PORT` can override port 8080. Stop with Ctrl+C. This plain-HTTP development server is intended for a trusted local network, not public internet hosting.
+This serves `development-xslash-v1`: Jayden mirror, fixed 50 damage, 10 MP cost, Player 1 opens. Remove the environment override to return to the roster:
 
-## Provisional combat fixture
+```powershell
+Remove-Item Env:RULESET
+```
 
-Both players use Jayden with the documented 350 HP and 150 MP. For this integration slice only, X-Slash deals a fixed 50 damage and costs 10 MP; Player 1 always opens. Damage does not yet use ATK/DEF. These choices are development placeholders requiring Adrian's review. Edit `src/rules.js` and update the example fixture together when rules change.
+The original `combat/example-turn.json` and ten regression tests remain valid for this mode. A roster example is in `combat/roster-example-turn.json`.
 
-Only Jayden and X-Slash are supported. The remaining fighters, moves, SPD opening rule, balance, animations, and LED integration remain future work. The default fixture has enough MP to reach victory; insufficient-MP rejection is tested with a separate low-resource setup.
+## Sessions and handoff
 
-## Session behavior
+Poll every 700 ms. After 30 seconds without requests, the match is interrupted; background tabs may time out. Leave interrupts immediately. Reset after victory/interruption invalidates both tokens, and both players rejoin. There is no reconnect or persistence. The diagnostic page can also reset a session. If both tokens are lost, restart the host.
 
-Clients poll `/state` every 700 ms, which also acts as a heartbeat. After 30 seconds without a request, a player is disconnected and play stops. Backgrounding a phone/browser may trigger this timeout. **Leave** interrupts immediately. There is no automatic reconnection in this slice.
-
-After victory or interruption, either existing player can click **Reset completed/interrupted match**. Reset clears both tokens and creates a new match; both tabs must join again. The other tab may briefly show `unauthorized` when its old token expires. Reloading a tab loses its token; another player can reset after the timeout, or you can restart the server if both tokens are lost.
-
-## Handoff before December 2
-
-- Nicholas: review the [protocol](../docs/Match-Protocol.md) with Adrian and Mina; record any agreed changes. Supply the [sample turn](../combat/example-turn.json) and [test record](../docs/Multiplayer-Test-Record.md).
-- Mina: use `/join`, `/command`, and `/state` from Flutter; display the host's values and handle stale revisions and interruptions. Flutter has not been changed by this slice. A separately hosted browser client would need an explicit origin/CORS design; the bundled same-origin test page works without that.
-- Adrian: implement the agreed contract in C++ and reproduce the example turn on the ESP32. Confirm combat values and opening order. Verify Wi-Fi and RGB on the physical board.
-- Together: finish a two-Android-phone match with the ESP32 hosting and the laptop server stopped. Record the real devices and results; the automated laptop tests do not establish that hardware milestone.
-
-A full standalone web game remains a separate proposed deliverable subject to course clarification.
+See [protocol](../docs/Match-Protocol.md), [test record](../docs/Multiplayer-Test-Record.md), and [browser integration notes](../web/README.md). Adrian and Mina still need to agree on the contract and final rules. Flutter currently uses its own phone-hosted demo and has not been connected to this Node host. ESP32 firmware and the two-Android-phone portable demonstration still require physical-board integration.
