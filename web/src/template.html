@@ -78,7 +78,7 @@ canvas.layer{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;image
 #menu.portrait #menuArtBg{display:block}
 #menu.portrait #menuArt{-webkit-mask-image:linear-gradient(180deg,#000 72%,transparent 100%);mask-image:linear-gradient(180deg,#000 72%,transparent 100%)}
 #menuStack{position:absolute;display:flex;flex-direction:column;justify-content:space-between}
-.mbtn{position:relative;line-height:1.3;display:flex;align-items:center;justify-content:center;width:100%;flex:1 1 0;min-height:46px;margin:0 auto;
+.mbtn{position:relative;line-height:1.3;display:flex;align-items:center;justify-content:center;width:100%;flex:1 1 0;min-height:0;margin:0 auto;
   font-family:var(--ui);font-weight:400;letter-spacing:.01em;color:#fff;outline:none;
   text-shadow:0 3px 0 var(--ink),2px 0 0 var(--ink),-2px 0 0 var(--ink),0 -2px 0 var(--ink),2px 2px 0 var(--ink),-2px 2px 0 var(--ink)}
 .mbtn:not(.sel){width:88%}
@@ -207,11 +207,6 @@ canvas.layer{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;image
 .victory .seriesline{margin-top:14px;font-size:9px;color:var(--text-2);text-align:center;width:100%}
 .victory .keys{font-family:var(--pixel);font-size:7px;color:var(--text-3);margin-top:12px}
 
-/* Match pacing chip + phase banner tint */
-.phase-tag{position:absolute;left:50%;top:calc(max(16px,env(safe-area-inset-top)) + 62px);transform:translateX(-50%);font-family:var(--pixel);font-size:7px;padding:5px 8px 4px;white-space:nowrap;
-  color:var(--pc,#cfe8ff);border:1px solid currentColor;background:rgba(5,10,35,.7);box-shadow:0 0 10px color-mix(in srgb,var(--pc,#cfe8ff) 40%,transparent)}
-.phase-tag:empty{display:none}
-.banner.phase .big{font-size:clamp(20px,3.2vw,42px)}
 .victory .nearmiss{margin-top:12px;font:400 clamp(9px,1vw,12px)/1.5 var(--title);color:#ff9aa5;text-shadow:0 0 12px rgba(255,93,108,.55),0 2px 0 var(--ink)}
 
 /* Out-of-MP ultimatum */
@@ -236,7 +231,7 @@ canvas.layer{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;image
 
 /* KO slow-zoom (3 s push-in before VICTORY) */
 body.ko #battleArt,body.ko #bg,body.ko #scene{transform:scale(var(--ko-s,1.22));transition:transform 5.2s cubic-bezier(.4,0,.3,1)}
-body.ko #battle .hud,body.ko #battle .panel,body.ko #battle .pause-btn,body.ko #battle .mode-tag,body.ko #battle .phase-tag,body.ko #battle .msg,body.ko #battle .coach{opacity:0;transition:opacity .6s}
+body.ko #battle .hud,body.ko #battle .panel,body.ko #battle .pause-btn,body.ko #battle .mode-tag,body.ko #battle .msg,body.ko #battle .coach{opacity:0;transition:opacity .6s}
 body.ko::after{content:"";position:fixed;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at 50% var(--zy,62%),transparent 38%,rgba(4,8,30,.5) 100%);animation:fadeIn 2.4s forwards;opacity:0}
 
 /* Screen quake (DOM layers shake with the canvas) */
@@ -609,13 +604,13 @@ body.qd-go #scene{filter:brightness(1.8) saturate(.4)}
   .bar-row{grid-template-columns:22px 1fr;gap:5px}
   .bar-row .num{grid-column:2;text-align:left;font-size:8px;min-width:0;margin-top:-1px}
   .moves{grid-template-columns:1fr 1fr;gap:10px}
-  .phase-tag{display:none}.pause-btn{--px:1px}
+  .pause-btn{--px:1px}
   .move{min-height:80px;padding:12px 11px 12px 22px}.move .cur{left:7px;top:12px}.move .fx{font-size:8px}
   .panel{left:12px;right:12px;padding:14px 13px 15px;--px:2px}
   .panel-head .hint{display:none}
   .panel .gem.l,.panel .gem.r,.hud .gem{display:none}
   .msg{white-space:normal;font-size:9px}
-  .mode-tag{display:none}.phase-tag{top:calc(max(16px,env(safe-area-inset-top)) + 96px)}
+  .mode-tag{display:none}
   .pause-btn{font-size:0;padding:9px 10px}.pause-btn::before{content:"II";font-size:9px}
   .banner{top:26%;padding:12px 26px 13px}.banner .wing{display:none}
   .dialog{padding:22px 18px 20px}
@@ -643,12 +638,12 @@ body.qd-go #scene{filter:brightness(1.8) saturate(.4)}
   <img id="menuArtBg" alt="" aria-hidden="true">
   <img id="menuArt" alt="One Hope: Retro Fighter" src="__MENU_ART__" width="1448" height="1086" draggable="false">
   <nav id="menuStack" aria-label="Main menu">
-    <button class="mbtn orn sel" data-act="local"><span class="gem l"></span><span class="gem r"></span><span class="gem t"></span><span class="gem b"></span><span class="cursor">▶</span>Play Here</button>
-    <button class="mbtn orn" data-act="online"><span class="gem l"></span><span class="gem r"></span><span class="gem t"></span><span class="gem b"></span><span class="cursor">▶</span>Party · Phones</button>
+    <button class="mbtn orn sel" data-act="local"><span class="gem l"></span><span class="gem r"></span><span class="gem t"></span><span class="gem b"></span><span class="cursor">▶</span>Start Game</button>
+    <button class="mbtn orn" data-act="online"><span class="gem l"></span><span class="gem r"></span><span class="gem t"></span><span class="gem b"></span><span class="cursor">▶</span>Party Mode</button>
     <button class="mbtn orn" data-act="options"><span class="gem l"></span><span class="gem r"></span><span class="gem t"></span><span class="gem b"></span><span class="cursor">▶</span>Options</button>
     <button class="mbtn orn" data-act="credits"><span class="gem l"></span><span class="gem r"></span><span class="gem t"></span><span class="gem b"></span><span class="cursor">▶</span>Credits</button>
   </nav>
-  <div class="footer"><span class="blink">PRESS ENTER</span> &nbsp;·&nbsp; DS 3870 DEMO BUILD v0.8 · PARTY PACK</div>
+  <div class="footer"><span id="menuHint" class="blink">PRESS ENTER</span> &nbsp;·&nbsp; DS 3870 DEMO BUILD v0.8 · PARTY PACK</div>
 </section>
 
 <!-- GAME HUB -->
@@ -689,7 +684,7 @@ body.qd-go #scene{filter:brightness(1.8) saturate(.4)}
     <div class="sel-head"><h2 class="chrome" id="selTitle">Choose Your Fighter</h2><p id="selSub"></p></div>
     <div class="sel-roster" id="selRoster" role="listbox" aria-label="Fighters"></div>
     <div class="sel-detail orn" id="selDetail"><span class="gem t"></span><span class="gem l"></span><span class="gem r"></span><div id="selDetailIn"></div></div>
-    <div class="sel-actions"><button class="btn orn" id="selBack">Back</button><button class="btn orn sel" id="selLock">Lock In</button></div>
+    <div class="sel-actions"><button class="btn orn" id="selBack">Back</button><button class="btn orn" id="cpuToggle">2-Player Mode</button><button class="btn orn sel" id="selLock">Lock In</button></div>
     <div class="sel-keys">ARROWS CHOOSE · ENTER LOCK IN · ESC BACK</div>
   </div></div>
 </section>
@@ -712,6 +707,7 @@ body.qd-go #scene{filter:brightness(1.8) saturate(.4)}
 <section id="options" class="screen" aria-label="Options">
   <div class="dialog-wrap"><div class="dialog orn"><span class="gem t"></span><span class="gem l"></span><span class="gem r"></span><div class="scroll">
     <h2 class="chrome">Options</h2><div class="divider"></div>
+    <div class="opt"><div>Display</div><button class="toggle orn" id="fullscreen">Full screen</button></div>
     <div class="opt"><div>Music<small>Uses the tracks in /audio when they're served with this page</small></div><button class="toggle orn" data-opt="music"></button></div>
     <div class="opt"><div>Sound effects<small>8-bit blips, made in the browser</small></div><button class="toggle orn" data-opt="sfx"></button></div>
     <div class="opt"><div>Fast animations<small>Shorter move animations for testing</small></div><button class="toggle orn" data-opt="fast"></button></div>
@@ -744,7 +740,6 @@ body.qd-go #scene{filter:brightness(1.8) saturate(.4)}
   <div class="hud p2 orn" id="hud2"></div>
   <button class="pause-btn orn" id="pauseBtn" aria-label="Pause">II MENU</button>
   <div class="mode-tag" id="modeTag"></div>
-  <div class="phase-tag" id="phaseTag" aria-live="polite"></div>
   <div class="msg orn" id="msg" aria-live="polite"></div>
   <div class="coach orn" id="coach" role="note"><span class="ico"><span>!</span></span><p id="coachText"></p><button class="orn" id="coachOk">GOT IT</button></div>
   <div class="panel orn" id="panelWrap"><span class="gem t"></span><span class="gem l"></span><span class="gem r"></span><div id="panel"></div></div>
@@ -840,18 +835,26 @@ const Sound = (() => {
     crit: () => { noise(.08, .14); tone(1400, .06, { vol: .05 }); },
   };
   function music(key) {
-    if (trackKey === key && track && !track.paused) return;
+    if (trackKey === key && track && settings.music) {
+      if (track.paused) track.play().catch(() => {});
+      return;
+    }
     if (track) { track.pause(); track = null; } trackKey = key;
     if (!settings.music || !key || !CONFIG.music[key] || missing) return;
     const a = new Audio(encodeURI(CONFIG.music[key])); a.loop = key !== "victory"; a.volume = 0.35;
     a.addEventListener("error", () => { missing = true; if (track === a) track = null; }, { once: true });
-    a.play().catch(() => {}); track = a;
+    track = a;
+    a.preload = "auto";
+    a.addEventListener("playing", () => { $("#menuHint").textContent = "PRESS ENTER"; });
+    a.play().catch(error => {
+      if (error.name === "NotAllowedError" && track === a) $("#menuHint").textContent = "TAP OR PRESS A KEY FOR SOUND";
+    });
   }
   // Leaving the browser / locking the phone: stop all sound; resume when the player comes back.
   const pauseAll = hidden => { try { if (hidden) { track?.pause(); ctx?.suspend(); } else { ctx?.resume(); if (track && settings.music) track.play().catch(() => {}); } } catch {} };
   document.addEventListener("visibilitychange", () => pauseAll(document.hidden));
   addEventListener("pagehide", () => pauseAll(true)); addEventListener("pageshow", () => pauseAll(document.hidden));
-  return { sfx: (k) => sfx[k]?.(), music, unlock: ac, stop: () => music(null) };
+  return { sfx: (k) => sfx[k]?.(), music, unlock: () => { ac(); if (track?.paused && settings.music) track.play().catch(() => {}); }, stop: () => music(null) };
 })();
 
 /* ======================================================================================
@@ -1062,7 +1065,7 @@ const R = (() => {
     jayden:   { skin: "#f0c8a2", hair: "#14141b", hairHi: "#2c2c3a", style: "spiky", armor: "#2b2b3b", armorHi: "#4a4a63", trim: "#8f98b3", cape: "#191927", capeHi: "#26263a", legs: "#23232f", boots: "#101017", eye: "#0d0d12", weapon: "dual", acc: "cross" },
     lysander: { skin: "#f3cfae", hair: "#f2cf5b", hairHi: "#ffe9a0", style: "swept", armor: "#d4a52c", armorHi: "#ffe37a", trim: "#8f6a17", cape: "#b3262f", capeHi: "#d8414b", legs: "#8f6a17", boots: "#5a3f0c", eye: "#b8860b", weapon: "claymore", acc: null },
     sophia:   { skin: "#f6dcc6", hair: "#f4f7ff", hairHi: "#ffffff", style: "long", armor: "#e8f1ff", armorHi: "#ffffff", trim: "#8fd3ff", cape: "#8fd3ff", capeHi: "#bfe6ff", legs: "#bfe6ff", boots: "#5aa9ff", eye: "#5aa9ff", weapon: "book", acc: null },
-    zora:     { skin: "#f6d2b5", hair: "#6b3d22", hairHi: "#8a5530", style: "hood", armor: "#c42f3c", armorHi: "#e85563", trim: "#141418", cape: "#eef0f5", capeHi: "#ffffff", legs: "#141418", boots: "#7c88a8", eye: "#d01f2f", weapon: "dagger", acc: null },
+    zora:     { skin: "#d6a47e", hair: "#6b3d22", hairHi: "#8a5530", style: "shoulder", armor: "#c42f3c", armorHi: "#e85563", trim: "#141418", cape: null, legs: "#141418", boots: "#7c88a8", eye: "#d01f2f", weapon: "dagger", acc: null },
     damon:    { skin: "#e9c09a", hair: "#7d3fc4", hairHi: "#a46be8", style: "beard", armor: "#5b2a8f", armorHi: "#8a52c8", trim: "#dfe6f5", cape: "#eef0f5", capeHi: "#ffffff", legs: "#2a1645", boots: "#1a0e2b", eye: "#b07cff", weapon: "greatsword", acc: null },
   };
   const off = document.createElement("canvas"); off.width = 96; off.height = 96; const oc = off.getContext("2d");
@@ -1075,7 +1078,7 @@ const R = (() => {
     const by = bob, bx = lean;
     const capeWave = Math.round(Math.sin(tt * 4) * 1.5);
     // cape (behind)
-    r(bx - 9, -24 + by, 7, 17, L.cape); r(bx - 11 + capeWave, -13 + by, 5, 10, L.cape); r(bx - 8, -24 + by, 2, 14, L.capeHi);
+    if (L.cape) { r(bx - 9, -24 + by, 7, 17, L.cape); r(bx - 11 + capeWave, -13 + by, 5, 10, L.cape); r(bx - 8, -24 + by, 2, 14, L.capeHi); }
     // back weapon / back arm
     weaponBack(c, L, ox + bx, oy + by, pose);
     // legs
@@ -1094,7 +1097,10 @@ const R = (() => {
     if (L.style === "spiky") { r(hx - 1, hy - 2, 10, 4, L.hair); r(hx - 1, hy + 1, 3, 5, L.hair); r(hx - 2, hy - 3, 2, 2, L.hair); r(hx + 2, hy - 4, 3, 2, L.hair); r(hx + 6, hy - 3, 3, 2, L.hair); r(hx + 5, hy + 2, 3, 1, L.hair); r(hx + 1, hy - 2, 4, 1, L.hairHi); }
     if (L.style === "swept") { r(hx - 1, hy - 2, 10, 3, L.hair); r(hx - 2, hy, 4, 6, L.hair); r(hx + 6, hy, 3, 2, L.hair); r(hx + 1, hy - 2, 6, 1, L.hairHi); r(hx - 3, hy + 2, 2, 4, L.hair); }
     if (L.style === "long") { r(hx - 1, hy - 2, 10, 3, L.hair); r(hx - 2, hy, 3, 14, L.hair); r(hx + 6, hy, 3, 3, L.hair); r(hx + 1, hy - 2, 5, 1, L.hairHi); }
-    if (L.style === "hood") { r(hx - 2, hy - 3, 12, 4, L.cape); r(hx - 2, hy, 3, 7, L.cape); r(hx - 1, hy - 1, 9, 2, L.hair); r(hx - 2, hy - 3, 12, 1, "#c9ccd6"); }
+    if (L.style === "shoulder") {
+      r(hx-2,hy-2,11,4,L.hair); r(hx-2,hy,3,10,L.hair); r(hx+7,hy+1,2,7,L.hair);
+      r(hx,hy-2,5,1,L.hairHi); r(hx-1,hy+1,10,1,"#151419");
+    }
     if (L.style === "beard") { r(hx - 1, hy - 2, 10, 3, L.hair); r(hx - 2, hy, 3, 5, L.hair); r(hx + 3, hy + 5, 5, 3, L.hair); r(hx + 1, hy - 2, 5, 1, L.hairHi); }
     // front arm + weapon
     weaponFront(c, L, ox + bx, oy + by, pose, tt);
@@ -1412,28 +1418,14 @@ $$("[data-back]").forEach(b => b.addEventListener("click", () => { Sound.sfx("ba
    Art is 1448×1086; the painted button stack sat in x 400–1048, y 572–912. */
 function layoutMenu() {
   const art = $("#menuArt"), stack = $("#menuStack"), vw = innerWidth, vh = innerHeight, AW = 1448, AH = 1086;
-  const MIN_BTN = 46, GAP = 18, need = MIN_BTN * 4 + GAP * 3;          // buttons never get shorter than 46px
-  // Landscape-style cover works as long as the title (art x 250–1200) still fits across the window.
-  let portrait = vw / vh < 0.88, sc, ox, oy;
-  if (!portrait) {
-    sc = Math.max(vw / AW, vh / AH);
-    ox = (vw - AW * sc) / 2;
-    oy = clamp(vh / 2 - 495 * sc, vh - AH * sc, 0);
-    if (340 * sc < need) {                                           // small window: grow the stack, keep it on screen
-      const h = need, w = clamp(648 * sc, 300, vw - 40), cx = ox + 724 * sc, top = clamp(oy + 742 * sc - h / 2, vh * .42, vh - h - 34);
-      Object.assign(stack.style, { left: cx - w / 2 + "px", top: top + "px", width: w + "px", height: h + "px", gap: GAP + "px" });
-      stack.style.fontSize = "12px"; stack.style.setProperty("--g", "12px");
-    } else {
-      Object.assign(stack.style, { left: ox + 400 * sc + "px", top: oy + 566 * sc + "px", width: 648 * sc + "px", height: 352 * sc + "px", gap: Math.max(16, 22 * sc) + "px" });
-      stack.style.fontSize = clamp(21 * sc, 11, 24) + "px"; stack.style.setProperty("--g", clamp(17 * sc, 11, 20) + "px");
-    }
-  } else {
-    const h = Math.min(4 * 56 + 3 * 18, vh * .52), top = vh - h - 52;
-    sc = Math.min(vw * 1.38 / AW, (top - 8) / 520);                    // shrink the art so its title (y ≤ 480) stays above the buttons
-    ox = (vw - AW * sc) / 2; oy = 0;
-    Object.assign(stack.style, { left: Math.max(16, (vw - Math.min(vw * .84, 460)) / 2) + "px", top: top + "px", width: Math.min(vw * .84, 460) + "px", height: h + "px", gap: "18px" });
-    stack.style.fontSize = "13px"; stack.style.setProperty("--g", "12px");
-  }
+  const portrait = vw / vh < .88;
+  const sc = Math.min(vw / AW, vh / AH), ox = (vw - AW * sc) / 2;
+  const oy = portrait ? Math.max(0, vh * .45 - AH * sc / 2) : (vh - AH * sc) / 2;
+  const top = portrait ? vh * .53 : oy + 566 * sc;
+  const height = Math.min(vh - top - Math.min(32, vh * .07), portrait ? 260 : 376 * sc);
+  const width = Math.min(vw * .84, Math.max(220, 648 * sc));
+  Object.assign(stack.style, {left: (vw-width)/2+"px", top:top+"px", width:width+"px",
+    height:height+"px", gap:Math.min(16,height/15)+"px", fontSize:clamp(height/15,9,24)+"px"});
   $("#menu").classList.toggle("portrait", portrait);
   if (portrait && !$("#menuArtBg").src) $("#menuArtBg").src = art.src;
   art.style.width = AW * sc + "px"; art.style.height = AH * sc + "px"; art.style.left = ox + "px"; art.style.top = oy + "px";
@@ -1465,7 +1457,15 @@ const Select = {
         <div class="sd-res"><span>HP</span>${bar(f.hp, 400, "hp")}<span class="num">${f.hp}</span><span>MP</span>${bar(f.mp, 200, "mp")}<span class="num">${f.mp}</span></div>
         ${seg("ATK", f.atk)}${seg("DEF", f.def)}${seg("ARC", f.arc)}${seg("SPD", f.spd)}</div>
       <div class="sd-moves">${f.moves.map(id => { const m = M(id); return `<div class="sd-move ${m.signature ? "sig" : ""}"><b>${esc(m.name)}${m.signature ? `<span class="sgem"></span>` : ""}</b>${esc(m.scale || "UTILITY")} · ${m.mp} MP${m.hpCost ? ` · ${m.hpCost} HP` : ""}<br>${esc(m.text)}</div>`; }).join("")}</div>`;
-    $("#selLock").textContent = local ? `Lock In P${this.step}` : "Lock In";
+    const cpu = local && this.cpu;
+    $("#cpuToggle").classList.toggle("hidden", !local);
+    $("#cpuToggle").textContent = cpu ? "CPU Mode" : "2-Player Mode";
+    $("#cpuToggle").setAttribute("aria-pressed", String(!!cpu));
+    if (cpu) {
+      sub.textContent = this.step === 1 ? "Choose your fighter, then pick your CPU opponent." : "Select the fighter the computer will control.";
+      if (this.step === 2) $("#selTitle").textContent = "Choose CPU opponent";
+    }
+    $("#selLock").textContent = cpu && this.step === 2 ? "Lock In CPU" : local ? `Lock In P${this.step}` : "Lock In";
   },
   move(d) { this.idx = (this.idx + d + this.ids.length) % this.ids.length; Sound.sfx("move"); this.render(); },
   lock() {
@@ -1477,6 +1477,7 @@ const Select = {
 };
 $("#selRoster").addEventListener("click", e => { const b = e.target.closest("[data-pick]"); if (!b) return; const i = +b.dataset.pick; if (i === Select.idx) Select.lock(); else { Select.idx = i; Sound.sfx("move"); Select.render(); } });
 $("#selLock").addEventListener("click", () => Select.lock());
+$("#cpuToggle").onclick = () => { Select.cpu = !Select.cpu; Select.render(); };
 $("#selBack").addEventListener("click", () => Select.back());
 
 /* --- Pixel icons for the hub and Rock Paper Scissors (12×12, drawn as SVG rects) --- */
@@ -1590,8 +1591,13 @@ function renderNet() {
 }
 const Hub = {
   mode: "local", idx: 0,
+  get games() {
+    if (this.mode === "tutorial") return ["game", ...Select.ids];
+    return this.mode === "local" ? ["fighter","tutorial",...HUB_GAMES.slice(1)] : HUB_GAMES;
+  },
+  back() { if (this.mode === "tutorial") this.open("local"); else { Party.disconnect(); Menu.open(); } },
   open(mode) {
-    this.mode = mode; Screens.show("hub"); BattleArt.setScene("default"); R.setGap(null); R.setMode("menu"); R.setRope(null); Sound.music("select");
+    this.mode = mode; this.idx = 0; Screens.show("hub"); BattleArt.setScene("default"); R.setGap(null); R.setMode("menu"); R.setRope(null); Sound.music("select");
     if (mode === "party") { if (!Party.role && !this.askedName && !(settings.name || "").trim()) { this.askName(); return; } Party.connect(); } else { Party.disconnect(); Party.role = null; }
     this.render();
   },
@@ -1610,6 +1616,12 @@ const Hub = {
     if (id === "fighter") return `<button class="hub-card orn featured ${on ? "sel" : ""}" data-game="fighter"><span class="art"></span><span class="badge">FEATURED</span>
       <span class="ic"><img src="${Select.img("jayden", "attack", 3)}" alt=""><img src="${Select.img("lysander", "attack", 3)}" alt="" style="transform:scaleX(-1)"></span>
       <span style="display:flex;flex-direction:column;gap:8px"><span class="nm chrome">Retro Fighter</span><span class="rl">Pick a fighter and battle turn by turn. 5 fighters, 20 moves, a signature move each.</span><span class="tg">1V1 · TURN-BASED · ${this.mode === "party" ? "TWO PHONES" : "SAME SCREEN"}</span></span></button>`;
+    if (id === "tutorial" || this.mode === "tutorial") {
+      const fighter = CONFIG.fighters[id];
+      const name = fighter?.name || (id === "game" ? "Game" : "Tutorial");
+      const desc = fighter?.style || (id === "game" ? "Learn the HUD and turns with Jayden and Lysander." : "Learn the battle controls and each fighter’s moves.");
+      return `<button class="hub-card orn ${on ? "sel" : ""}" data-game="${id}"><span class="nm">${esc(name)}</span><span class="rl">${esc(desc)}</span></button>`;
+    }
     const g = PARTY_CONFIG.games[id];
     return `<button class="hub-card orn ${on ? "sel" : ""} ${this.mode === "local" && !ONE_SCREEN.includes(id) ? "off" : ""}" data-game="${id}"><span class="art"></span>${picked ? `<span class="picked">PICKED</span>` : ["connect4", "hockey", "tanks", "curve", "sumo"].includes(id) ? `<span class="new">NEW</span>` : ""}<span class="ic">${PIX.svg(id === "rps" ? "scissors" : id)}</span>
       <span class="nm">${esc(g.name)}</span><span class="rl">${esc(g.rule)}</span><span class="tg">2–4 PLAYERS · FIRST TO ${g.firstTo}${ONE_SCREEN.includes(id) ? "" : " · PHONES"}</span></button>`;
@@ -1620,8 +1632,13 @@ const Hub = {
     const party = this.mode === "party", s = Party.s;
     $("#hubTitle").textContent = party ? (Party.role === "screen" ? "Big Screen" : "Party Hub") : "Choose a Game";
     $("#hubSub").textContent = !party ? "Two players, one screen." : Party.role === "screen" ? "This device is the big screen. Phones are the controllers." : /^(192\.168\.4\.1|localhost|\d+\.\d+\.\d+\.\d+)/.test(location.host) ? "Everyone joins the cartridge's Wi-Fi. Player 1 picks the game." : "Online: send this link to a friend. Player 1 picks the game.";
-    $("#hubGrid").innerHTML = HUB_GAMES.map((id, i) => this.card(id, i)).join("");
+    $("#hubGrid").innerHTML = this.games.map((id, i) => this.card(id, i)).join("");
     const bar = $("#hubParty"), ready = $("#hubReady"); bar.classList.toggle("hidden", !party); ready.classList.add("hidden");
+    $("#hubGrid").classList.remove("hidden");
+    if (this.mode === "tutorial") {
+      $("#hubTitle").textContent = "Select a Tutorial";
+      $("#hubSub").textContent = "Practice against a CPU opponent.";
+    } else if (!party) $("#hubSub").textContent = "Choose a game or practice a fighter.";
     if (!party) return;
     const pl = n => s?.players.find(p => p.slot === n), C = PARTY_CONFIG.colors;
     const chip = n => { const p = pl(n); return p ? `<span class="hp-pl ${p.connected ? "" : "off"}" style="--c:${C[n]}"><i></i>P${n} ${esc(p.name)}${s.you === n ? " (YOU)" : ""}${p.ready ? " <b>READY</b>" : ""}</span>` : `<span class="hp-pl off" style="--c:${C[n]}"><i></i>P${n} waiting…</span>`; };
@@ -1644,19 +1661,23 @@ const Hub = {
   },
   choose(id) {
     Sound.sfx("select");
+    if (id === "tutorial") return this.open("tutorial");
+    if (this.mode === "tutorial") {
+      return Battle.startLocal({1:id === "game" ? "jayden" : id, 2:id === "lysander" ? "jayden" : "lysander"}, id);
+    }
     if (id === "fighter") {
       if (this.mode === "party") return Select.open("online", picks => { Connect.wanted = picks[1]; Connect.open(); });
       return Select.open("local", picks => Battle.startLocal(picks));
     }
-    if (this.mode === "local") { if (!ONE_SCREEN.includes(id)) return toast(`${PARTY_CONFIG.games[id].name} is a phones game: each player uses their own phone. Use Join Party.`); return Party.startLocal(id); }
+    if (this.mode === "local") { if (!ONE_SCREEN.includes(id)) return toast(`${PARTY_CONFIG.games[id].name} is a phones game: each player uses their own phone. Use Party Mode.`); return Party.startLocal(id); }
     if (Party.status !== "online") return toast("Party games need the cartridge. Join its Wi-Fi first.");
     if (Party.s?.you !== Party.s?.host) return toast(`Player ${Party.s?.host || 1} picks the game.`);
     Party.send({ t: "pick", game: id });
   },
-  move(d) { this.idx = (this.idx + d + HUB_GAMES.length) % HUB_GAMES.length; Sound.sfx("move"); this.render(); },
+  move(d) { this.idx = (this.idx + d + this.games.length) % this.games.length; Sound.sfx("move"); this.render(); },
 };
-$("#hubGrid").addEventListener("click", e => { const b = e.target.closest("[data-game]"); if (!b) return; Hub.idx = HUB_GAMES.indexOf(b.dataset.game); Hub.choose(b.dataset.game); });
-$("#hubBack").addEventListener("click", () => { Sound.sfx("back"); Party.disconnect(); Menu.open(); });
+$("#hubGrid").addEventListener("click", e => { const b = e.target.closest("[data-game]"); if (!b) return; Hub.idx = Hub.games.indexOf(b.dataset.game); Hub.choose(b.dataset.game); });
+$("#hubBack").addEventListener("click", () => { Sound.sfx("back"); Hub.back(); });
 $("#hubReady").addEventListener("click", () => { Sound.sfx("select"); Party.send({ t: "ready" }); });
 
 /* --- Party games: same-screen runs PartyRoom here; two phones talk to the cartridge over /ws --- */
@@ -2188,7 +2209,9 @@ const Battle = {
   series: { 1: 0, 2: 0, mode: null }, stats: null, heartTimer: null, myTurns: 0,
 
   /* --- entry points --- */
-  async startLocal(picks) {
+  async startLocal(picks, lesson = null) {
+    if (picks) { this.cpu = !!(lesson || Select.cpu); this.lesson = lesson; }
+    this.lessonTurn = 0;
     if (picks) this.picks = { 1: picks[1], 2: picks[2] };
     this.picks ||= { 1: CONFIG.matchup.p1, 2: CONFIG.matchup.p2 };
     this.reset("local");
@@ -2198,7 +2221,7 @@ const Battle = {
     await this.beginTurn();
   },
   async startOnline(session) {
-    this.reset("online");
+    this.cpu = false; this.lesson = null; this.reset("online");
     this.session = session; this.me = session.playerId; this.view = this.normalize(session.state);
     this.lastAnimRev = session.state.revision;
     session.onState = null;
@@ -2218,23 +2241,8 @@ const Battle = {
     const skey = mode === "local" ? `local:${this.picks[1]}:${this.picks[2]}` : mode;
     if (this.series.mode !== skey) this.series = { 1: 0, 2: 0, mode: skey };
     this.stats = { moves: { 1: 0, 2: 0 }, dmg: { 1: 0, 2: 0 }, big: null, low: { 1: Infinity, 2: Infinity } };
-    clearTimeout(this.ultTimer); this.capTop = null; R.setGroundCapPx(null); this.myTurns = 0; this.lastPhase = null; $("#phaseTag").textContent = ""; this.setDanger(false); $("#coach").classList.remove("on");
+    clearTimeout(this.ultTimer); this.capTop = null; R.setGroundCapPx(null); this.myTurns = 0; this.setDanger(false); $("#coach").classList.remove("on");
     this.renderSeries();
-  },
-  phaseColors: { warmup: "#9dffcf", normal: "#cfe8ff", moonrise: "#ffd76b", lull: "#a9c4ff", eclipse: "#ff9aa5" },
-  renderPhase() {
-    const el = $("#phaseTag"); if (!CONFIG.rules.pacing?.enabled || (this.mode !== "local" && !this.view?.pacing) || (this.mode === "local" && !this.engine)) { el.textContent = ""; return; }
-    const ph = this.mode === "local" ? this.engine.pacing() : this.view.pacing; el.style.setProperty("--pc", this.phaseColors[ph.key] || "#cfe8ff");
-    el.textContent = `${ph.name.toUpperCase()} · ${ph.mult === 1 ? "NORMAL DAMAGE" : `DAMAGE ×${ph.mult}`}${ph.heal ? "" : " · NO HEALING"}`;
-  },
-  async phaseBanner(ph) {
-    const b = document.createElement("div"); b.className = "banner orn phase"; b.style.setProperty("--fc", this.phaseColors[ph.key] || "#fff");
-    if (ph.key === "eclipse") b.style.setProperty("--frame", "var(--frame-r)");
-    b.innerHTML = `<span class="gem t"></span><span class="gem b"></span><span class="gem l"></span><span class="gem r"></span><span class="wing l"></span><span class="wing r"></span>
-      <div class="big chrome">${esc(ph.name)}</div><div class="sub">${esc(ph.sub)}</div>`;
-    document.body.appendChild(b); void b.offsetWidth; b.classList.add("go");
-    Sound.sfx(ph.key === "eclipse" ? "heavy" : "buff"); R.shake(ph.key === "eclipse" ? 8 : 3); if (ph.key !== "normal") this.flash();
-    await sleep(1600); b.remove();
   },
   pairIds() { return this.mode === "local" && this.picks ? [this.picks[1], this.picks[2]] : (this.view?.players?.map(p => p.fighterId || "jayden") || [CONFIG.matchup.p1, CONFIG.matchup.p2]); },
   renderSeries() {
@@ -2260,6 +2268,21 @@ const Battle = {
     "Big moves cost a lot of MP. The gold SUGGESTED tag is one good option right now; the choice is yours."],
   showCoach() {
     const c = $("#coach");
+    if (this.lesson) {
+      const fighter = F(this.picks[1]);
+      const lessons = this.lesson === "game" ? [
+        "You control Jayden on the left. Each corner shows remaining HP and MP. Reduce Lysander’s HP to zero to win.",
+        "SPD decides who goes first. Players then alternate. Your first move costs no MP.",
+        "Each card lists its scaling stat and cost. ATK powers physical hits, ARC powers spells, and DEF reduces incoming damage.",
+        "Try Luminescent Shadow. Darkness drains HP at the start of the opponent’s turn. The HUD tracks active effects."
+      ] : [fighter.style, ...fighter.moves.map(id => {
+        const m = M(id);
+        return m.name + " · " + (m.scale || "Utility") + " · " + m.mp + " MP" + (m.hpCost ? " + " + m.hpCost + " HP" : "") + ". " + m.text;
+      })];
+      $("#coachText").textContent = lessons[Math.min(this.lessonTurn, lessons.length-1)];
+      c.classList.toggle("on", this.lessonTurn < lessons.length);
+      return;
+    }
     if (!settings.tips || this.myTurns >= this.coachTips.length) { c.classList.remove("on"); return; }
     if ($("#coachText").textContent === this.coachTips[this.myTurns] && c.classList.contains("on")) return;
     $("#coachText").textContent = this.coachTips[this.myTurns]; c.classList.remove("on"); void c.offsetWidth; c.classList.add("on");
@@ -2346,14 +2369,14 @@ const Battle = {
     const active = v.players.find(p => p.id === v.activePlayer);
     if (this.over || !active) { panel.innerHTML = `<div class="waiting"><span>${this.over ? "The fight is over" : "Get ready<span class='dots'></span>"}</span></div>`; this.syncPanelH(); return; }
     const f = F(active.fighterId); panel.style.setProperty("--fc", f.color);
-    const mine = this.mode === "local" || active.id === this.me;
+    const mine = this.mode === "local" ? !(this.cpu && active.id === 2) : active.id === this.me;
     const turnKey = `${v.matchId || ""}:${v.revision}:${active.id}`;
     if (mine && !this.busy && this.readyFor !== turnKey) {
       panel.innerHTML = `<button class="orn ready-cover" id="readyCover"><small>${this.mode === "local" ? `PLAYER ${active.id}` : "YOUR TURN"}</small><b>${esc(f.short || f.name)}</b><span>TAP WHEN READY</span></button>`;
       $("#readyCover").onclick = () => { this.readyFor = turnKey; Sound.sfx("select"); haptic(30); this.renderPanel(); };
       this.syncPanelH(); return;
     }
-    if (!mine) { panel.innerHTML = `<div class="waiting"><span>Player ${active.id}'s Turn<span class="dots"></span></span></div>`; this.syncPanelH(); return; }
+    if (!mine) { panel.innerHTML = `<div class="waiting"><span>${this.cpu ? "CPU" : "Player " + active.id}'s Turn<span class="dots"></span></span></div>`; this.syncPanelH(); return; }
     const ids = this.movesFor(active);
     const sug = this.suggest(active, ids);
     const cards = ids.map((id, i) => this.moveCard(id, i, active, id === sug));
@@ -2446,7 +2469,7 @@ const Battle = {
     const b = document.createElement("div"); b.className = "banner orn"; b.style.setProperty("--fc", f.color);
     const you = this.mode === "online" ? (p.id === this.me ? `${f.name} · your move` : `${f.name} · opponent is choosing`) : f.name;
     b.innerHTML = `<span class="gem t"></span><span class="gem b"></span><span class="gem l"></span><span class="gem r"></span><span class="wing l"></span><span class="wing r"></span>
-      <div class="big chrome">Player ${p.id}'s Turn</div><div class="sub">${esc(you)}</div>`;
+      <div class="big chrome">${this.cpu && p.id === 2 ? 'CPU' : 'Player ' + p.id}'s Turn</div><div class="sub">${esc(you)}</div>`;
     document.body.appendChild(b); void b.offsetWidth; b.classList.add("go"); Sound.sfx("turn");
     setTimeout(() => b.remove(), 1600);
   },
@@ -2458,20 +2481,27 @@ const Battle = {
       const side = tk.playerId - 1, rf = R.fighter(side);
       if (tk.kind === "darkness") { this.stats.dmg[3 - tk.playerId] += tk.amount; R.FX.pulse(rf.x, rf.y - 16, "#7b5cd6"); rf.flash = .8; rf.tint = "#3b2a6b"; Sound.sfx("dot"); this.floatAt(side, `−${tk.amount}`, "dot"); this.say(`${F(this.view.players[side].fighterId).short} takes ${tk.amount} Darkness damage.`); }
       if (tk.kind === "shatter") { R.FX.shards(rf.x, rf.y - 18, 30, "#bfe6ff"); Sound.sfx("hit"); this.floatAt(side, "SHELL BREAKS", "info", -14); }
-      if (tk.kind === "noheal") { Sound.sfx("dot"); this.floatAt(side, "NO HEALING", "info", -14); this.say("The Eclipse blocks Mother's Rosaria."); }
       if (tk.kind === "regen") { R.FX.pulse(rf.x, rf.y - 16, "#e8fff4"); Sound.sfx("heal"); this.floatAt(side, `+${tk.amount}`, "heal"); this.say(`Mother's Rosaria restores ${tk.amount} HP.`); }
       this.renderHud(); await sleep(750); if (g !== this.gen) return;
     }
     if (this.view.phase === "finished") return this.victory();
-    const ph = this.engine.pacing();
-    if (this.lastPhase && this.lastPhase !== ph.key) { this.renderPhase(); await this.phaseBanner(ph); if (g !== this.gen) return; }
-    this.lastPhase = ph.key; this.renderPhase();
     this.busy = false; this.sel = 0; this.render(); await this.announceTurn();
+    if (this.cpu && this.view.activePlayer === 2) {
+      const revision = this.view.revision;
+      await sleep(800);
+      while (this.gen === g && Screens.current === "pause") await sleep(150);
+      if (this.gen !== g || Screens.current !== "battle" || this.view.revision !== revision) return;
+      const actor = this.view.players[1];
+      const legal = F(actor.fighterId).moves.filter(id => !this.engine.canUse(actor,id));
+      await this.choose(legal[Math.floor(Math.random() * legal.length)], true);
+    }
   },
-  async choose(moveId) {
+  async choose(moveId, automated = false) {
     if (this.busy || this.over) return;
     const v = this.view, active = v.players.find(p => p.id === v.activePlayer); if (!active) return;
+    if (this.cpu && active.id === 2 && !automated) return;
     if (this.mode === "online" && active.id !== this.me) return;
+    if (this.lesson && active.id === 1) this.lessonTurn++;
     this.busy = true; this.renderPanel(); Sound.sfx("select");
     $$(".banner").forEach(b => b.classList.add("out")); $("#coach").classList.remove("on"); this.myTurns++;
     if (this.mode === "local") {
@@ -2551,7 +2581,6 @@ const Battle = {
       if (ev.applied) { const lbl = { darkness: "DARKNESS", atkDown: "ATK DOWN", regen: "REGEN", roar: "ATK UP · DEF DOWN", defDown: "DEF DOWN", shield: "GLASS SHELL" }[ev.applied.kind]; this.floatAt(ev.applied.playerId - 1, lbl, "info", -14); }
       if (ev.blocked) this.floatAt(["regen", "roar", "shield"].includes(ev.blocked) ? aSide : dSide, "ALREADY ACTIVE", "info", -14);
       if (ev.heal && !ev._healShown) this.floatAt(aSide, `+${ev.heal}`, "heal", -10);
-      if (ev.noheal) this.floatAt(aSide, "NO HEALING", "info", -24);
       if (ev.drain && !ev._drainLater) { if (ev.drain.hp) this.floatAt(aSide, `+${ev.drain.hp} HP`, "heal", -6); if (ev.drain.mp) setTimeout(() => this.floatAt(aSide, `+${ev.drain.mp} MP`, "heal", -26), 220); }
       if (ev.shielded) this.floatAt(dSide, "SHELL −50%", "info", -34);
       if (ev.revenge) this.floatAt(aSide, "COUNTER!", "close", -30);
@@ -2734,7 +2763,7 @@ const Battle = {
     L.pose = "defeated"; L.alpha = .85; W.pose = "victory";
     this.render(); this.flash(); R.shake(6); R.hitstop(220);
     const wf = F(this.view.players[wSide].fighterId);
-    const youLost = this.mode === "online" && this.me !== w;
+    const youLost = this.cpu ? w !== 1 : this.mode === "online" && this.me !== w;
     Sound.sfx(youLost ? "defeat" : "victory"); Sound.music("victory"); ledSignal(this.view.players[wSide].fighterId);
     // KO moment: a beat of slow motion, then the winner strolls to center stage and dances
     // while the camera eases in slowly on him (~4.5 s) before the VICTORY screen.
@@ -2821,8 +2850,8 @@ addEventListener("keydown", e => {
     else if (k === "ArrowLeft" || k === "a") { Hub.move(-1); e.preventDefault(); }
     else if (k === "ArrowDown" || k === "s") { Hub.move(Hub.idx === 0 ? 1 : cols); e.preventDefault(); }
     else if (k === "ArrowUp" || k === "w") { Hub.move(Hub.idx <= cols ? -Hub.idx : -cols); e.preventDefault(); }
-    else if (k === "Enter" || k === " ") { Hub.choose(HUB_GAMES[Hub.idx]); e.preventDefault(); }
-    else if (k === "Escape") { Sound.sfx("back"); Party.disconnect(); Menu.open(); }
+    else if (k === "Enter" || k === " ") { Hub.choose(Hub.games[Hub.idx]); e.preventDefault(); }
+    else if (k === "Escape") { Sound.sfx("back"); Hub.back(); }
     return;
   }
   if (Screens.current === "party") {
@@ -2876,12 +2905,22 @@ addEventListener("keydown", e => {
 addEventListener("resize", () => { if (Screens.current === "battle") { Battle.capTop = null; R.setGroundCapPx(null); Battle.syncPanelH(); } });
 addEventListener("pagehide", () => { const t = (Battle.session || Connect.session)?.token; if (t) try { fetch("/leave", { method: "POST", keepalive: true, headers: { Authorization: `Bearer ${t}`, "Content-Type": "application/json" }, body: "{}" }); } catch {} });
 
+const full = $("#fullscreen");
+full.disabled = !document.fullscreenEnabled;
+full.onclick = async () => {
+  try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); }
+  catch { toast("Full screen is unavailable in this browser."); }
+};
+document.addEventListener("fullscreenchange", () => full.textContent = document.fullscreenElement ? "Exit full screen" : "Full screen");
+
 /* --- boot --- */
 R.init(); BattleArt.init();
 if (/[?&]join\b/.test(location.search)) { history.replaceState(null, "", location.pathname); setTimeout(() => { Sound.unlock(); Hub.open("party"); }, 0); }
 if (window.SPRITES) R.loadSprites(window.SPRITES); // drop-in hook for Adrian's sprite sheets
 Menu.open();
-addEventListener("pointerdown", () => { Sound.unlock(); if (Screens.current === "menu") Sound.music("menu"); }, { once: true });
+for (const event of ["pointerdown","click","keydown"]) {
+  addEventListener(event, Sound.unlock, { once:true, capture:true });
+}
 // Test/debug hooks (used by the automated playthrough; harmless in normal play)
 window.OHRF = { CONFIG, Battle, Menu, Connect, Select, Hub, Party, PartyRoom, PARTY_CONFIG, createLocalMatch, settings };
 </script>

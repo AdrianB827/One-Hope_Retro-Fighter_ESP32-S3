@@ -32,7 +32,7 @@ export class Match {
       protocolVersion: 1, ruleset: this.rules.id, matchId: this.matchId,
       revision: this.revision, phase: this.phase, activePlayer: this.activePlayer,
       winner: this.winner, lastEvent: this.lastEvent,
-      ...(this.engine ? { turnCount: this.engine.state.turnCount, pacing: this.engine.pacing() } : {}),
+      ...(this.engine ? { turnCount: this.engine.state.turnCount } : {}),
       players: this.players.map(({ id, connected, fighterId, hp, mp }) => {
         const fighter = this.engine?.state.players[id - 1];
         return { id, connected, fighterId, hp: fighter?.hp ?? hp, mp: fighter?.mp ?? mp,
