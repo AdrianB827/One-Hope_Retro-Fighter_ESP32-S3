@@ -36,19 +36,19 @@ const roster = [
     "Lion's Roar",
     'Stormbringer',
   ]),
-  Fighter('Sophia Fuyuki', 270, 200, 10, 20, 50, 30, [
+  Fighter('Sophia Fuyuki', 280, 200, 10, 20, 50, 30, [
     'Glacier',
     "Celestia's Respite",
     'Frozen Tomb',
     'Shattered Dreams',
   ], attackType: 'ARC'),
-  Fighter('Zora Dreamer', 250, 160, 40, 20, 10, 50, [
+  Fighter('Zora Dreamer', 270, 160, 40, 20, 10, 50, [
     "Devil's Kiss",
     'Bloodlust',
     'Backstab',
     'Vengeance',
   ]),
-  Fighter('Damon Wolfbane', 230, 90, 50, 10, 40, 30, [
+  Fighter('Damon Wolfbane', 250, 90, 50, 10, 40, 30, [
     'Revenge Counter',
     'Siphon',
     'Fenrir',

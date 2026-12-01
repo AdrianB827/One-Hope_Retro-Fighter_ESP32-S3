@@ -31,9 +31,9 @@ The five fighters share six stats. HP measures health and MP pays for abilities.
 | --- | --- | --- | --- | --- |
 | Jayden Kamikage | 350 | 150 | Hero • balanced at 30 in all four attributes | White |
 | Lysander Goldwyn | 400 | 100 | Warrior • highest DEF, lowest SPD | Gold |
-| Sophia Fuyuki | 270 | 200 | Sorceress • highest ARC, lowest ATK | Light blue |
-| Zora Dreamer | 250 | 160 | Rogue • highest SPD, lowest ARC | Red |
-| Damon Wolfbane | 230 | 90 | Lord • highest ATK, lowest DEF | Purple |
+| Sophia Fuyuki | 280 | 200 | Sorceress • highest ARC, lowest ATK | Light blue |
+| Zora Dreamer | 270 | 160 | Rogue • highest SPD, lowest ARC | Red |
+| Damon Wolfbane | 250 | 90 | Lord • highest ATK, lowest DEF | Purple |
 
 ### How the systems work together
 
