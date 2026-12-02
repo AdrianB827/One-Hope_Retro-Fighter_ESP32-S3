@@ -4527,14 +4527,38 @@ const Cartridge = {
   },
   line() { const i = this.info; return i ? `<br>HOSTED BY THE ONE HOPE CARTRIDGE · ${esc(i.chip)} · Wi-Fi ${esc(i.ssid)} · ${i.phones} phone${i.phones === 1 ? "" : "s"} · ${this.rate} msgs/s` : ""; },
 };
-Cartridge.poll(); setInterval(() => { if (["hub", "party"].includes(Screens.current) && (Cartridge.info || Party.role === "screen")) Cartridge.poll(); }, 2000);
+Cartridge.poll().then(() => { if (Cartridge.info && Screens.current === "menu" && !Party.mode && !Party.role) { Sound.unlock?.(); Hub.open("party"); } });
+setInterval(() => { if (["hub", "party"].includes(Screens.current) && (Cartridge.info || Party.role === "screen")) Cartridge.poll(); }, 2000);
+
+/* PhoneHost: no big screen on the cartridge? One phone quietly runs the rules (a hidden second socket
+   that tells the cartridge "I'm the screen") while still playing as a normal phone. A real big screen
+   that joins later takes over. */
+const PhoneHost = {
+  ws: null, starting: false,
+  async maybeStart() {
+    if (this.ws || this.starting || Party.role === "screen") return;
+    this.starting = true;
+    await new Promise(r => setTimeout(r, 150 + Math.random() * 700));          // two phones at once: only one hosts
+    try { const j = await (await fetch("/cartridge.json", { cache: "no-store" })).json(); if (j.screen) { this.starting = false; return; } } catch { this.starting = false; return; }
+    let ws; try { ws = new WebSocket(`ws://${location.host}/ws`); } catch { this.starting = false; return; }
+    this.ws = ws;
+    ws.onopen = () => ws.send(JSON.stringify({ t: "hello", role: "screen", id: "host-" + Party.id() }));
+    ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch { return; }
+      if (m.t === "relay") { this.starting = false; Referee.begin(ws, m, true); renderNet(); }
+      else if (Referee.ws === ws && (m.t === "join" || m.t === "msg" || m.t === "left")) Referee.on(m); };
+    ws.onclose = () => { if (Referee.ws === ws) Referee.stop(); this.ws = null; this.starting = false; renderNet(); };
+  },
+  stop() { if (this.ws) { const w = this.ws; this.ws = null; try { w.close(); } catch {} } this.starting = false; },
+  get on() { return !!this.ws && Referee.ws === this.ws; },
+};
 
 /* Referee: on the cartridge, the big screen runs the party rules and the ESP32 relays every message.
    Same PartyRoom as the Node hub; the cartridge never parses game state, it just moves it. */
 const Referee = {
   ws: null, room: null, timer: 0, rev: 0, led: "", ids: new Set(), gone: new Map(),
-  begin(ws, hello) {
-    this.stop(); this.ws = ws; this.room = new PartyRoom(); this.rev = 0;
+  headless: false,
+  begin(ws, hello, headless) {
+    this.stop(); this.ws = ws; this.room = new PartyRoom(); this.rev = 0; this.headless = !!headless;
     for (const p of hello.players || []) this.on({ t: "join", id: p.id, name: p.name });
     this.timer = setInterval(() => { this.room.tick(); this.publish(); }, 30);
     this.slow = setInterval(() => this.publish(true), 500);
@@ -4563,8 +4587,9 @@ const Referee = {
   },
   publish(force) {
     const r = this.room; if (!r || (!force && r.rev === this.rev)) return; this.rev = r.rev;
-    for (const id of this.ids) if (r.player(id)) this.to(id, { ...r.snapshot(id), screens: 1 });
-    Party.apply({ ...r.snapshot(null), screens: 1, role: "screen" });
+    const screens = this.headless ? 0 : 1;   // phone-hosted: no big screen, so every phone shows the whole game
+    for (const id of this.ids) if (r.player(id)) this.to(id, { ...r.snapshot(id), screens });
+    if (!this.headless) Party.apply({ ...r.snapshot(null), screens: 1, role: "screen" });
     const led = r.led(); if (led !== this.led && this.ws?.readyState === 1) { this.led = led; this.ws.send(`!led ${led}`); }
   },
 };
@@ -4576,6 +4601,7 @@ function netStatus() {
   if (Party.role === "screen") return Party.status === "online" ? { cls: "bigscreen", html: `<b>BIG SCREEN${Referee.ws ? " · RUNNING THE GAME" : ""}</b><span>${n} player${n === 1 ? "" : "s"} connected · phones are the controllers${Cartridge.line()}</span>` } : { cls: "off", html: `<b>CONNECTING THE BIG SCREEN…</b>` };
   if (Party.status === "idle" && !Party.ws) return { cls: "idle", html: `<b>NOT JOINED YET</b><span>type your name and tap Join</span>` };
   if (Party.status === "connecting") return { cls: "off", html: `<b>CONNECTING…</b><span>joining the party</span>` };
+  if (PhoneHost.on && Party.role !== "screen") return { cls: "bigscreen", html: `<b>YOU'RE HOSTING · KEEP THIS SCREEN ON</b><span>no big screen needed · ${n} player${n === 1 ? "" : "s"} connected${Cartridge.line()}</span>` };
   if (Party.noScreen && !s) return { cls: "off", html: `<b>CONNECTED TO THE CARTRIDGE</b><span>waiting for the big screen: open the game on a laptop/TV and tap "Use this device as the big screen"</span>` };
   if (Party.status !== "online" || !s?.you) return { cls: "off", html: `<b>NOT CONNECTED</b><span>${location.protocol.startsWith("http") ? "tap Retry, or check your internet / cartridge Wi-Fi" : "open the game link to play online"}</span>` };
   return { cls: "on", color: C[s.you], html: `<b>IN THE PARTY · YOU ARE PLAYER ${s.you}</b><span>${n} of 4 here${s.screens ? " · big screen on" : ""}${s.you === s.host ? " · you pick the game" : ""}${Cartridge.info ? ` · via ${esc(Cartridge.info.ssid)}` : ""}</span>` };
@@ -4703,14 +4729,14 @@ const Party = {
       if (m.t === "state") { clearTimeout(failT); this.status = "online"; this.retry = 0; this.apply(m); }
       else if (m.t === "relay") { clearTimeout(failT); this.status = "online"; this.retry = 0; Referee.begin(ws, m); }   // on the cartridge: this big screen runs the rules
       else if (Referee.ws === ws && (m.t === "join" || m.t === "msg" || m.t === "left")) Referee.on(m);
-      else if (m.t === "error") { if (m.code === "no_screen") { this.status = "online"; this.noScreen = true; Hub.render(); return; }
+      else if (m.t === "error") { if (m.code === "no_screen") { this.status = "online"; this.noScreen = true; Hub.render(); if (this.role !== "screen") PhoneHost.maybeStart(); return; }
         toast({ room_full: "This party is full (4 players).", host_only: "Player 1 picks the game.", game_running: "A game is already running. Wait for the next one.", screen_only: "The big screen only watches." }[m.code] || `Cartridge said: ${m.code}`); } };
     ws.onclose = () => { clearTimeout(failT); if (this.ws !== ws) return; this.ws = null;
       if (this.mode === "party" && this.status === "online" && this.retry < 5) { this.status = "connecting"; this.retry++; Hub.render(); setTimeout(() => this.mode === "party" && this.connect(), 1200); }
       else { this.status = "offline"; Hub.render(); } };
   },
   disconnect() {
-    Referee.stop(); this.noScreen = false;
+    Referee.stop(); PhoneHost.stop(); this.noScreen = false;
     clearInterval(this.loop); this.loop = null; this.room = null; clearInterval(this.flushT); this.flushT = null;
     if (this.ws) { const w = this.ws; this.ws = null; try { if (w.readyState === 1) w.send(JSON.stringify({ t: "leave" })); w.close(); } catch {} }
     this.status = "idle"; this.s = null; this.seenSeq = 0; this.mode = null;

@@ -162,8 +162,8 @@ void setup() {
   bootMs = millis();
   led.begin(); led.setBrightness(LED_BRIGHTNESS); setLed("#B04CFF");           // purple while booting
 
-  uint8_t mac[6]; WiFi.macAddress(mac);
-  char name[20]; snprintf(name, sizeof(name), "OneHope-%02X%02X", mac[4], mac[5]);
+  uint64_t chip = ESP.getEfuseMac();                                         // factory MAC: readable before Wi-Fi starts
+  char name[20]; snprintf(name, sizeof(name), "OneHope-%02X%02X", (unsigned)((chip >> 32) & 0xFF), (unsigned)((chip >> 40) & 0xFF));
   ssid = name;
   WiFi.mode(WIFI_AP);
   WiFi.softAPConfig(IPAddress(192, 168, 4, 1), IPAddress(192, 168, 4, 1), IPAddress(255, 255, 255, 0));
