@@ -22,6 +22,7 @@ import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
@@ -169,7 +170,7 @@ class MainActivity : ComponentActivity() {
 
     // ------------------------------------------------------------------ cartridge Wi-Fi
 
-    private fun connectCartridge() {
+    private fun connectCartridge(resumeGame: Boolean = false) {
         releaseWifi()
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
             // Android 9 and older: the player joins OneHope-XXXX in Wi-Fi settings, then we just load the page.
@@ -183,7 +184,7 @@ class MainActivity : ComponentActivity() {
             wifiPermission.launch(permissions)
             return
         }
-        showLauncher("searching", "Looking for a OneHope cartridge… Tap it in the box that pops up.")
+        if (!resumeGame) showLauncher("searching", "Looking for a OneHope cartridge… Tap it in the box that pops up.")
         val specifier = WifiNetworkSpecifier.Builder()
             .setSsidPattern(PatternMatcher(SSID_PREFIX, PatternMatcher.PATTERN_PREFIX))
             .setWpa2Passphrase(PASSPHRASE)
@@ -201,14 +202,17 @@ class MainActivity : ComponentActivity() {
                     connectivity.bindProcessToNetwork(network)
                     Log.i("OneHopeWiFi", "Cartridge available, game already open=${currentTarget == CARTRIDGE_URL}")
                     status = "connected"
+                    statusMessage = ""
                     if (currentTarget != CARTRIDGE_URL) loadGame(CARTRIDGE_URL)
                 }
             }
 
             override fun onUnavailable() {
                 runOnUiThread {
-                    if (wifiCallback === this && currentTarget != CARTRIDGE_URL)
-                        showLauncher("error", "No cartridge found. Make sure it's powered on and close by.")
+                    if (wifiCallback !== this) return@runOnUiThread
+                    if (currentTarget == CARTRIDGE_URL) {
+                        Toast.makeText(this@MainActivity, "Game still open. Rejoin OneHope Wi-Fi in Android settings to reconnect.", Toast.LENGTH_LONG).show()
+                    } else showLauncher("error", "No cartridge found. Make sure it's powered on and close by.")
                 }
             }
 
@@ -219,6 +223,12 @@ class MainActivity : ComponentActivity() {
                     boundNetwork = null
                     status = "reconnecting"
                     Log.w("OneHopeWiFi", "Cartridge link lost; retaining game while waiting for Wi-Fi")
+                    web.postDelayed({
+                        if (wifiCallback === this && boundNetwork == null && currentTarget == CARTRIDGE_URL) {
+                            Log.i("OneHopeWiFi", "Requesting cartridge Wi-Fi again for the active game")
+                            connectCartridge(resumeGame = true)
+                        }
+                    }, 6000)
                 }
             }
         }
@@ -227,7 +237,8 @@ class MainActivity : ComponentActivity() {
             connectivity.requestNetwork(request, callback)
         } catch (e: Exception) {
             wifiCallback = null
-            showLauncher("error", "Android blocked the Wi-Fi request: ${e.message}")
+            if (resumeGame) Log.w("OneHopeWiFi", "Android declined the reconnect request", e)
+            else showLauncher("error", "Android blocked the Wi-Fi request: ${e.message}")
         }
     }
 

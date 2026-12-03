@@ -78,6 +78,6 @@ After a stale revision, duplicate response, or ambiguous network failure, fetch 
 
 ## Disconnects and reset
 
-Poll every 700 ms. A 30-second heartbeat gap marks the player disconnected, clears the active turn, and interrupts an unfinished match without declaring a winner. Timeout detection occurs every second and before authenticated requests/joins. Timeout state changes can therefore happen independently of rejected commands. A finished match keeps its winner if a player subsequently disconnects.
+Poll every 700 ms while connected. After a failed request the client retries polling every two seconds. The host retains the match and turn during a temporary network interruption. A 90-second heartbeat gap marks the player disconnected, clears the active turn, and interrupts an unfinished match without declaring a winner. The host checks for expiry every second and before authenticated requests and joins. A finished match keeps its winner if a player subsequently disconnects.
 
 Reset requires the current match ID and revision. It invalidates both tokens, removes both players, and starts revision zero with a new ID. There is no reconnect/resume or persisted match storage in this slice.
