@@ -1,6 +1,8 @@
 package com.onehope.cartridge
 
 import android.annotation.SuppressLint
+import android.Manifest
+import android.content.pm.PackageManager
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
@@ -22,6 +24,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -55,6 +58,15 @@ class MainActivity : ComponentActivity() {
     private var currentTarget: String? = null   // URL of the game we meant to load (null = launcher)
     private var status = "idle"                  // idle | searching | connected | error
     private var statusMessage = ""
+    private val wifiPermission = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        if (hasWifiPermission()) connectCartridge()
+        else showLauncher("error", "Allow Wi-Fi discovery to find the cartridge, or join its network in Android settings and open http://192.168.4.1 in your browser.")
+    }
+
+    private fun requiredWifiPermission() = if (Build.VERSION.SDK_INT >= 33)
+        Manifest.permission.NEARBY_WIFI_DEVICES else Manifest.permission.ACCESS_FINE_LOCATION
+
+    private fun hasWifiPermission() = checkSelfPermission(requiredWifiPermission()) == PackageManager.PERMISSION_GRANTED
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -162,6 +174,13 @@ class MainActivity : ComponentActivity() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
             // Android 9 and older: the player joins OneHope-XXXX in Wi-Fi settings, then we just load the page.
             loadGame(CARTRIDGE_URL)
+            return
+        }
+        if (!hasWifiPermission()) {
+            val permissions = if (Build.VERSION.SDK_INT < 33)
+                arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, requiredWifiPermission())
+                else arrayOf(requiredWifiPermission())
+            wifiPermission.launch(permissions)
             return
         }
         showLauncher("searching", "Looking for a OneHope cartridge… Tap it in the box that pops up.")
