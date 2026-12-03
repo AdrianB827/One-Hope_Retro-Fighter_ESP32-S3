@@ -5,6 +5,7 @@ on:
     paths:
       - "android/**"
       - "web/index.html"
+      - "audio/**"
       - ".github/workflows/android.yml"
   workflow_dispatch:
 

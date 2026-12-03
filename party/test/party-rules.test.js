@@ -51,19 +51,19 @@ test("leaving mid-game returns to the lobby and keeps the game choice", () => {
 test("quick draw: tap before GO is a foul, the other player gets the point", () => {
   const { r } = startGame("quickdraw");
   assert.equal(r.phase, "wait");
-  assert.equal(r.led(), PARTY_CONFIG.games.quickdraw.ledWait);
+  assert.equal(r.led(), '#FF8000');
   r.input("a", { t: "tap" });
   assert.equal(r.players[1].score, 1);
   assert.equal(r.lastEvent.kind, "round_won");
   assert.equal(r.lastEvent.foul, 1);
-  assert.equal(r.led(), PARTY_CONFIG.colors[2]);
+  assert.equal(r.led(), '#FF8000');
 });
 
 test("quick draw: first tap after GO wins and reports reaction time", () => {
   const { r, advance } = startGame("quickdraw");
   advance(PARTY_CONFIG.games.quickdraw.waitMaxMs);
   assert.equal(r.phase, "go");
-  assert.equal(r.led(), PARTY_CONFIG.games.quickdraw.ledGo);
+  assert.equal(r.led(), '#FF8000');
   advance(240);
   r.input("b", { t: "tap" });
   assert.equal(r.lastEvent.winner, 2);
@@ -127,7 +127,7 @@ test("rps: a tie scores nobody; a missing pick at the deadline loses", () => {
   const { r, advance } = startGame("rps");
   r.input("a", { t: "throw", hand: "paper" }); r.input("b", { t: "throw", hand: "paper" });
   assert.equal(r.lastEvent.winner, 0);
-  assert.equal(r.led(), PARTY_CONFIG.colors.tie);
+  assert.equal(r.led(), '#FF8000');
   advance(PARTY_CONFIG.roundEndMs);
   r.input("b", { t: "throw", hand: "rock" });
   advance(PARTY_CONFIG.games.rps.pickMs);

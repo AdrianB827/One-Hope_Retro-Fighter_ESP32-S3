@@ -27,7 +27,6 @@ export const PARTY_CONFIG = {
       name: "Quick Draw", firstTo: 3, kind: "rounds",
       rule: "When the cartridge turns green, tap first. Tap early and you're out for the round.",
       waitMinMs: 1500, waitMaxMs: 4500, tooSlowMs: 3000,
-      ledWait: "#FF2020", ledGo: "#20FF40",
     },
     tug: {
       name: "Tug of War", firstTo: 2, kind: "rounds",
@@ -37,7 +36,7 @@ export const PARTY_CONFIG = {
     rps: {
       name: "Rock Paper Scissors", firstTo: 3, kind: "rounds",
       rule: "Pick rock, paper or scissors. Everyone throwing the winning hand scores.",
-      pickMs: 10000, hands: ["rock", "paper", "scissors"], ledPick: "#8000FF",
+      pickMs: 10000, hands: ["rock", "paper", "scissors"],
     },
     connect4: {
       name: "Connect Four", firstTo: 2, kind: "turns",
@@ -75,9 +74,6 @@ export class PartyError extends Error {
   constructor(code) { super(code); this.code = code; }
 }
 
-function pHexToRgb(h) { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
-function pRgbToHex([r, g, b]) { return "#" + [r, g, b].map(v => Math.round(v).toString(16).padStart(2, "0")).join("").toUpperCase(); }
-function pBlend(a, b, t) { const A = pHexToRgb(a), B = pHexToRgb(b); return pRgbToHex(A.map((v, i) => v + (B[i] - v) * t)); }
 const pClamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pRound1 = v => Math.round(v * 10) / 10;
 const pNum = (v, d = 0) => (typeof v === "number" && Number.isFinite(v) ? v : d);
@@ -446,15 +442,7 @@ export class PartyRoom {
 
   /* ---------- output ---------- */
   led() {
-    const C = this.cfg.colors, g = this.game && this.cfg.games[this.game], ev = this.lastEvent;
-    if (this.phase === "wait") return g.ledWait;
-    if (this.phase === "go") return g.ledGo;
-    if (this.phase === "pick") return g.ledPick;
-    if (this.phase === "pull") { const k = (this.pos + g.length) / (2 * g.length); return pBlend(C[1], C[2], k); }
-    if (this.phase === "turn") return C[this.turnOrder[this.turn]] || C.idle;
-    if (this.phase === "play") { const a = this.sim && this.sim.p ? this.alive() : []; return a.length === 1 ? C[a[0]] : "#B04CFF"; }
-    if ((this.phase === "round_end" || this.phase === "result") && ev) { const w = this.phase === "result" ? this.winner : ev.winner; return w ? C[w] : C.tie; }
-    return C.idle;
+    return this.phase === "lobby" ? "#0000FF" : "#FF8000";
   }
   simView() {
     const S = this.sim; if (!S) return null;

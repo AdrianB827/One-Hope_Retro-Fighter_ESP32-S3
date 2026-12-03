@@ -37,9 +37,13 @@ android {
     }
 }
 
-val copyGame = tasks.register<Copy>("copyGame") {
-    from(rootProject.file("../web/index.html"))
-    into(layout.buildDirectory.dir("generated/gameAssets/game"))
+val copyGame = tasks.register<Sync>("copyGame") {
+    into(layout.buildDirectory.dir("generated/gameAssets"))
+    from(rootProject.file("../web/index.html")) { into("game") }
+    from(rootProject.file("../audio")) {
+        include("Main Menu Theme*.mp3", "Character Select Theme*.mp3", "Battle Theme*.mp3", "Victory Screen Theme*.mp3")
+        into("audio")
+    }
 }
 tasks.named("preBuild") { dependsOn(copyGame) }
 

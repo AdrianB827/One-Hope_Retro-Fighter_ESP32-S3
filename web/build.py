@@ -41,6 +41,8 @@ print(f"built {os.path.relpath(out, ROOT)} ({len(s) // 1024} KB)")
 if len(sys.argv) == 1:   # also refresh the cartridge's copy: gzip, stored in the ESP32's flash (LittleFS)
     import gzip
     data_dir = os.path.join(ROOT, "firmware", "one-hope-cartridge", "data"); os.makedirs(data_dir, exist_ok=True)
-    gz = gzip.compress(s.encode(), compresslevel=9, mtime=0)
+    cartridge = s.replace('data-soundtrack="original"', 'data-soundtrack="cartridge"', 1)
+    assert cartridge != s
+    gz = gzip.compress(cartridge.encode(), compresslevel=9, mtime=0)
     open(os.path.join(data_dir, "index.html.gz"), "wb").write(gz)
     print(f"built firmware/one-hope-cartridge/data/index.html.gz ({len(gz) // 1024} KB)")
