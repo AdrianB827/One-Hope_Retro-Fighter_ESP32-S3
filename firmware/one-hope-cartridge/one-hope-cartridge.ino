@@ -23,6 +23,7 @@
          PSRAM "OPI PSRAM". Upload the data/ folder with the LittleFS uploader (docs/Cartridge.md).
 */
 #include <WiFi.h>
+#include <esp_wifi.h>
 #include <DNSServer.h>
 #include <LittleFS.h>
 #include <AsyncTCP.h>
@@ -213,6 +214,7 @@ static void onScreenText(const String &msg) {
 }
 
 static void onEvent(AsyncWebSocket *, AsyncWebSocketClient *client, AwsEventType type, void *arg, uint8_t *data, size_t len) {
+  if (type == WS_EVT_CONNECT) { client->client()->setNoDelay(true); return; }   // LAG FIX: send each tiny game message now, don't batch (Nagle)
   if (type == WS_EVT_DISCONNECT) {
     if (client->id() == screenClient) { screenClient = 0; refreshRelayLight(); return; }
     Phone *p = byClient(client->id());
@@ -251,6 +253,10 @@ void setup() {
   WiFi.softAPConfig(IPAddress(192, 168, 4, 1), IPAddress(192, 168, 4, 1), IPAddress(255, 255, 255, 0));
   hardwareFault = !WiFi.softAP(ssid.c_str(), WIFI_PASS, 6, 0, 8);
   WiFi.setTxPower(WIFI_POWER_19_5dBm);
+  // LAG FIX: the ESP32 radio naps between packets by default (modem power save), which adds
+  // ~100-200 ms to every hop. A game hub stays awake. Costs battery, not a problem on USB power.
+  WiFi.setSleep(false);
+  esp_wifi_set_ps(WIFI_PS_NONE);
   dns.start(DNS_PORT, "*", IPAddress(192, 168, 4, 1));                       // every hostname → the cartridge
 
   if (!LittleFS.begin(false) || !LittleFS.exists("/index.html.gz")) {
