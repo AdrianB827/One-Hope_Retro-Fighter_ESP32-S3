@@ -162,7 +162,7 @@ test('browser JavaScript parses and its actual OnlineSession completes a match a
   for (const source of scripts) new vm.Script(source);
   const script = scripts.find(source => source.includes('class OnlineSession'));
   const sessionSource = script.slice(script.indexOf('class OnlineSession'), script.indexOf('const Screens ='));
-  const context = vm.createContext({ fetch, setTimeout, clearTimeout, CONFIG });
+  const context = vm.createContext({ fetch, AbortController, setTimeout, clearTimeout, CONFIG });
   const Session = vm.runInContext(sessionSource + '\nOnlineSession', context);
   const { server } = createHost({ random: () => 0.9 });
   await new Promise(r => server.listen(0, '127.0.0.1', r));

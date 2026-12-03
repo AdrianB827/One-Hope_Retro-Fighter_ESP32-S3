@@ -13,6 +13,7 @@ import android.os.PatternMatcher
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
+import android.util.Log
 import android.view.WindowManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebResourceError
@@ -175,20 +176,30 @@ class MainActivity : ComponentActivity() {
             .build()
         val callback = object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) {
-                boundNetwork = network
-                connectivity.bindProcessToNetwork(network)   // send the WebView's traffic over the cartridge Wi-Fi
-                runOnUiThread { loadGame(CARTRIDGE_URL) }
+                runOnUiThread {
+                    if (wifiCallback !== this) return@runOnUiThread
+                    boundNetwork = network
+                    connectivity.bindProcessToNetwork(network)
+                    Log.i("OneHopeWiFi", "Cartridge available, game already open=${currentTarget == CARTRIDGE_URL}")
+                    status = "connected"
+                    if (currentTarget != CARTRIDGE_URL) loadGame(CARTRIDGE_URL)
+                }
             }
 
             override fun onUnavailable() {
-                runOnUiThread { showLauncher("error", "No cartridge found. Make sure it's powered on and close by.") }
+                runOnUiThread {
+                    if (wifiCallback === this && currentTarget != CARTRIDGE_URL)
+                        showLauncher("error", "No cartridge found. Make sure it's powered on and close by.")
+                }
             }
 
             override fun onLost(network: Network) {
-                if (network == boundNetwork) {
+                runOnUiThread {
+                    if (wifiCallback !== this || network != boundNetwork) return@runOnUiThread
                     connectivity.bindProcessToNetwork(null)
                     boundNetwork = null
-                    runOnUiThread { showLauncher("error", "Lost the cartridge's Wi-Fi. Tap Join Cartridge to reconnect.") }
+                    status = "reconnecting"
+                    Log.w("OneHopeWiFi", "Cartridge link lost; retaining game while waiting for Wi-Fi")
                 }
             }
         }

@@ -146,7 +146,13 @@ static void tickLight() {
   if (now-last < 16) return;
   last=now;
   if (Serial.available() && Serial.read()=='t') { testAt=now; testing=true; }
-  unsigned count=WiFi.softAPgetStationNum();
+  // Station changes are infrequent. Keep radio queries off the animation clock.
+  static uint32_t stationCheckAt = 0;
+  unsigned count = stations;
+  if (now - stationCheckAt >= 250) {
+    stationCheckAt = now;
+    count = WiFi.softAPgetStationNum();
+  }
   portENTER_CRITICAL(&lightLock);
   if (stations != count) {
     if (!lightOwner) light.set(count ? LightMode::Menu : LightMode::Standby,0x0000FF,now);

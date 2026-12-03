@@ -120,6 +120,19 @@ test('leaving interrupts the match and allows a new session', async t => {
   await h.battle();
 });
 
+test('a phone returning after a 55-second interruption continues the same turn', async t => {
+  let now = 0;
+  const h = await setup(t, { now: () => now });
+  const [p1, p2] = await h.battle();
+  const before = h.match.state();
+  now = 55000;
+  for (const p of [p1, p2]) {
+    const resumed = await h.call('/state', p.token);
+    assert.deepEqual(resumed.data, before);
+  }
+  assert.equal((await h.command(p1, move)).status, 200);
+});
+
 test('heartbeat expiry interrupts play and polling does not reconnect an expired player', async t => {
   let now = 0;
   const h = await setup(t, { now: () => now, timeoutMs: 30000 });

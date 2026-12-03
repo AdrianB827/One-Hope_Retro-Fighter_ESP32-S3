@@ -8,7 +8,7 @@ export class MatchError extends Error {
 }
 
 export class Match {
-  constructor({ rules = rosterRules, now = Date.now, timeoutMs = 30000, random = Math.random } = {}) {
+  constructor({ rules = rosterRules, now = Date.now, timeoutMs = 90000, random = Math.random } = {}) {
     this.rules = rules;
     this.random = random;
     this.now = now;

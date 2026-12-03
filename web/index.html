@@ -4353,12 +4353,16 @@ const R = (() => {
 class OnlineSession {
   constructor(base = "") { this.base = base; this.token = null; this.playerId = null; this.state = null; this.seq = 0; this.busy = false; this.timer = null; this.onState = null; this.onError = null; }
   async req(path, body) {
-    const r = await fetch(this.base + path, { method: body === undefined ? "GET" : "POST", cache: "no-store",
-      headers: { ...(this.token ? { Authorization: `Bearer ${this.token}` } : {}), ...(body === undefined ? {} : { "Content-Type": "application/json" }) },
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
-    let data; try { data = await r.json(); } catch { throw Object.assign(Error("no_host"), { code: "no_host" }); }
-    if (!r.ok) { const code = data?.error?.code || "error"; throw Object.assign(Error(code), { code, status: r.status }); }
-    return data;
+    const controller = new AbortController();
+    const deadline = setTimeout(() => controller.abort(), 8000);
+    try {
+      const r = await fetch(this.base + path, { signal: controller.signal, method: body === undefined ? "GET" : "POST", cache: "no-store",
+        headers: { ...(this.token ? { Authorization: `Bearer ${this.token}` } : {}), ...(body === undefined ? {} : { "Content-Type": "application/json" }) },
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+      let data; try { data = await r.json(); } catch { throw Object.assign(Error("no_host"), { code: "no_host" }); }
+      if (!r.ok) { const code = data?.error?.code || "error"; throw Object.assign(Error(code), { code, status: r.status }); }
+      return data;
+    } finally { clearTimeout(deadline); }
   }
   async join() { const res = await this.req("/join", {}); this.token = res.token; this.playerId = res.playerId; this.apply(res.state); return res; }
   apply(s) { if (!s) return; if (this.state && s.matchId === this.state.matchId && s.revision < this.state.revision) return; const prev = this.state; this.state = s; this.onState?.(s, prev); }
@@ -4368,9 +4372,31 @@ class OnlineSession {
     catch (e) { if (["stale_revision", "duplicate_request"].includes(e.code)) await this.refresh(); throw e; }
     finally { this.busy = false; }
   }
-  async refresh() { try { this.apply(await this.req("/state")); } catch (e) { if (e.code === "unauthorized") { this.stop(); this.onError?.(e); } } }
-  start() { this.stop(); const tick = async () => { if (!this.busy) await this.refresh(); if (this.token) this.timer = setTimeout(tick, CONFIG.pollMs); }; this.timer = setTimeout(tick, CONFIG.pollMs); }
-  stop() { clearTimeout(this.timer); this.timer = null; }
+  async refresh() {
+    try {
+      const state = await this.req("/state");
+      if (this.linkLost) console.info("OneHope match connection restored", state.revision);
+      this.linkLost = false;
+      this.apply(state);
+    } catch (e) {
+      if (e.code === "unauthorized") { this.stop(); this.onError?.(e); }
+      else {
+        if (!this.linkLost) console.warn("OneHope match polling interrupted", e.code || e.name);
+        this.linkLost = true;
+      }
+    }
+  }
+  start() {
+    this.stop();
+    const generation = this.pollGeneration;
+    const tick = async () => {
+      if (!this.busy) await this.refresh();
+      if (this.token && generation === this.pollGeneration)
+        this.timer = setTimeout(tick, this.linkLost ? 2000 : CONFIG.pollMs);
+    };
+    this.timer = setTimeout(tick, CONFIG.pollMs);
+  }
+  stop() { this.pollGeneration = (this.pollGeneration || 0) + 1; clearTimeout(this.timer); this.timer = null; }
   async leave() { this.stop(); if (this.token) { try { await this.req("/leave", {}); } catch {} } this.token = null; }
   async reset() { await this.req("/reset", { matchId: this.state.matchId, expectedRevision: this.state.revision }); this.token = null; }
 }
