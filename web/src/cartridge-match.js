@@ -1,13 +1,15 @@
 // Requests travel through the existing player socket. The elected referee runs the
 // same Match as the Node host and binds each seat to its cartridge player ID.
 class CartridgeFightHost {
-  constructor() {
+  constructor(notify) {
+    this.notify = notify;
     this.match = new CartridgeMatch();
     this.seats = new Map();
   }
   reply(id, { seq, path, body = {}, token }) {
     const result = { t: "fightReply", seq };
     const match = this.match;
+    const revision = match.revision;
     try {
       match.expire();
       if (path === "/join") {
@@ -36,12 +38,23 @@ class CartridgeFightHost {
         } else throw Error("invalid_request");
       }
     } catch (e) { result.error = e.code || e.message; }
+    if (match.revision !== revision) {
+      const state = match.state();
+      for (const peer of this.seats.keys()) {
+        if (peer !== id) this.notify(peer, { t: "fightState", state });
+      }
+    }
     return result;
   }
 }
 
 class CartridgeFightSession extends OnlineSession {
   constructor() { super(); this.pending = new Map(); this.counter = 0; this.prefix = Math.random().toString(36).slice(2); }
+  // The referee pushes moves immediately. Poll occasionally to recover a missed update.
+  get pollMs() { return 3000; }
+  receiveState(state) {
+    if (this.token && state.matchId === this.state?.matchId && state.revision > this.state.revision) this.apply(state);
+  }
   req(path, body) {
     if (Party.ws?.readyState !== 1 || !Party.s?.you) return Promise.reject(Error("no_host"));
     const seq = this.prefix + "-" + ++this.counter;

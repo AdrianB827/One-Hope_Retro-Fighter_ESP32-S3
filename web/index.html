@@ -4407,15 +4407,16 @@ class OnlineSession {
       }
     }
   }
+  get pollMs() { return CONFIG.pollMs; }
   start() {
     this.stop();
     const generation = this.pollGeneration;
     const tick = async () => {
       if (!this.busy) await this.refresh();
       if (this.token && generation === this.pollGeneration)
-        this.timer = setTimeout(tick, this.linkLost ? 2000 : CONFIG.pollMs);
+        this.timer = setTimeout(tick, this.linkLost ? 2000 : this.pollMs);
     };
-    this.timer = setTimeout(tick, CONFIG.pollMs);
+    this.timer = setTimeout(tick, this.pollMs);
   }
   stop() { this.pollGeneration = (this.pollGeneration || 0) + 1; clearTimeout(this.timer); this.timer = null; }
   async leave() { this.stop(); if (this.token) { try { await this.req("/leave", {}); } catch {} } this.token = null; }
@@ -4654,7 +4655,7 @@ const PhoneHost = {
 const Referee = {
   ws: null, room: null, timer: 0, rev: 0, led: "", ids: new Set(), gone: new Map(),
   begin(ws, hello, headless = false) {
-    this.stop(); this.ws = ws; this.room = new PartyRoom(); this.fights = new CartridgeFightHost(); this.rev = 0; this.headless = headless;
+    this.stop(); this.ws = ws; this.room = new PartyRoom(); this.fights = new CartridgeFightHost((id, event) => this.to(id, event)); this.rev = 0; this.headless = headless;
     for (const p of hello.players || []) this.on({ t: "join", id: p.id, name: p.name });
     this.timer = setInterval(() => { this.room.tick(); this.publish(); }, 30);
     this.slow = setInterval(() => this.publish(true), 500);
@@ -4827,6 +4828,7 @@ const Party = {
     this.ws = ws; const failT = setTimeout(() => { if (this.status === "connecting") { this.status = "offline"; Hub.render(); try { ws.close(); } catch {} } }, 3500);
     ws.onopen = () => ws.send(JSON.stringify(this.role === "screen" ? { t: "hello", role: "screen", id: "screen-" + this.id() } : { t: "hello", id: this.id(), name: (settings.name || "").trim() || "" }));
     ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch { return; }
+      if (m.t === "fightState") { Connect.session?.receiveState?.(m.state); return; }
       if (m.t === "fightReply") { Connect.session?.receive?.(m); return; }
       if (m.t === "state") { clearTimeout(failT); this.status = "online"; this.retry = 0; this.apply(m); }
       else if (m.t === "relay") { clearTimeout(failT); this.status = "online"; this.retry = 0; Referee.begin(ws, m); }   // on the cartridge: this big screen runs the rules
@@ -4860,7 +4862,7 @@ const Party = {
       const playing = !["lobby"].includes(s.phase);
       if (playing && Screens.current !== "party") this.enter();
       if (!playing && Screens.current === "party") { $$(".victory").forEach(n => n.remove()); Hub.open("party"); return; }
-      if (Screens.current === "hub") Hub.render();
+      if (Screens.current === "hub" && (prev?.rev !== s.rev || prev?.screens !== s.screens || prev?.you !== s.you)) Hub.render();
     }
 
     if (!!s.screens !== !!prev?.screens && Screens.current === "party") this.syncController();
@@ -5438,13 +5440,15 @@ return Match; })();
 // Requests travel through the existing player socket. The elected referee runs the
 // same Match as the Node host and binds each seat to its cartridge player ID.
 class CartridgeFightHost {
-  constructor() {
+  constructor(notify) {
+    this.notify = notify;
     this.match = new CartridgeMatch();
     this.seats = new Map();
   }
   reply(id, { seq, path, body = {}, token }) {
     const result = { t: "fightReply", seq };
     const match = this.match;
+    const revision = match.revision;
     try {
       match.expire();
       if (path === "/join") {
@@ -5473,12 +5477,23 @@ class CartridgeFightHost {
         } else throw Error("invalid_request");
       }
     } catch (e) { result.error = e.code || e.message; }
+    if (match.revision !== revision) {
+      const state = match.state();
+      for (const peer of this.seats.keys()) {
+        if (peer !== id) this.notify(peer, { t: "fightState", state });
+      }
+    }
     return result;
   }
 }
 
 class CartridgeFightSession extends OnlineSession {
   constructor() { super(); this.pending = new Map(); this.counter = 0; this.prefix = Math.random().toString(36).slice(2); }
+  // The referee pushes moves immediately. Poll occasionally to recover a missed update.
+  get pollMs() { return 3000; }
+  receiveState(state) {
+    if (this.token && state.matchId === this.state?.matchId && state.revision > this.state.revision) this.apply(state);
+  }
   req(path, body) {
     if (Party.ws?.readyState !== 1 || !Party.s?.you) return Promise.reject(Error("no_host"));
     const seq = this.prefix + "-" + ++this.counter;

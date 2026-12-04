@@ -12,25 +12,28 @@ test('two cartridge clients join one fight, exchange turns, reconnect and rematc
     Party, CartridgeMatch: Match, setTimeout, clearTimeout
   });
   const [Host] = load({});
-  const host = new Host();
+  const phones = new Map();
+  const host = new Host((id, event) => phones.get(id)?.receiveState(event.state));
   function phone(id) {
     const transport = { ws: { readyState: 1 }, s: { you: 1 }, send(msg) {
       queueMicrotask(() => client.receive(host.reply(id, msg)));
     } };
     const [, Client] = load(transport);
     const client = new Client();
+    phones.set(id, client);
     return client;
   }
   const a = phone('alpha'), b = phone('beta');
   await Promise.all([a.join(), b.join()]);
   assert.deepEqual([a.playerId, b.playerId], [1, 2]);
-  assert.equal((await phone('alpha').join()).token, a.token);
+  assert.equal((await a.join()).token, a.token);
   await assert.rejects(phone('extra').join(), /match_full/);
   assert.equal(host.reply('extra', { path: '/state', token: b.token }).error, 'unauthorized');
   await a.refresh(); await a.command({ type: 'select_fighter', fighterId: 'jayden' });
   await b.refresh(); await b.command({ type: 'select_fighter', fighterId: 'lysander' });
+  assert.equal(a.state.phase, 'battle');
   for (let i = 0; i < 100; i++) {
-    await Promise.all([a.refresh(), b.refresh()]);
+    // Both clients see each move without polling.
     assert.deepEqual(a.state, b.state);
     if (a.state.phase === 'finished') break;
     const p = a.state.activePlayer;
