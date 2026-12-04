@@ -21,11 +21,11 @@ export const PARTY_CONFIG = {
   maxPlayers: 4,
   countdownMs: 3000,      // "3, 2, 1" before every game
   roundEndMs: 2200,       // pause showing who won the round
-  colors: { 1: "#5D8DFF", 2: "#FF5D6C", 3: "#4EE08A", 4: "#FFD76B", idle: "#1A2B6B", tie: "#FFFFFF" },
+  colors: { 1: "#0000FF", 2: "#FF0000", 3: "#00FF00", 4: "#FFFF00", idle: "#1A2B6B", tie: "#FFFFFF" },
   games: {
     quickdraw: {
       name: "Quick Draw", firstTo: 3, kind: "rounds",
-      rule: "When the cartridge turns green, tap first. Tap early and you're out for the round.",
+      rule: "Tap first when DRAW! appears. Tap early and you're out for the round.",
       waitMinMs: 1500, waitMaxMs: 4500, tooSlowMs: 3000,
     },
     tug: {
@@ -69,6 +69,23 @@ export const PARTY_CONFIG = {
 
 const BEATS = { rock: "scissors", paper: "rock", scissors: "paper" };
 const P_TAU = Math.PI * 2;
+
+// Accepts either the referee room or its public snapshot.
+export function partyLighting(state) {
+  const orange = "#FF8000";
+  const colors = PARTY_CONFIG.colors;
+  if (state.phase === "turn") {
+    const active = state.players.find(p => p.slot === state.turnSlot && p.connected);
+    return { pattern: "active", color: colors[active?.slot] || orange };
+  }
+  if (state.phase !== "result") return { pattern: "active", color: orange };
+
+  const shared = state.playMode === "cooperative" || state.playMode === "solo" || state.players.length === 1;
+  if (shared && state.outcome === "failure") return { pattern: "loss", color: orange };
+  const winners = state.winners ?? (state.winner ? [state.winner] : []);
+  const individual = !shared && winners.length === 1 && state.players.some(p => p.slot === winners[0]);
+  return { pattern: "win", color: individual ? colors[winners[0]] : orange };
+}
 
 export class PartyError extends Error {
   constructor(code) { super(code); this.code = code; }
@@ -142,6 +159,7 @@ export class PartyRoom {
     if (n >= this.cfg.minPlayers && this.players.every(x => x.ready && x.connected)) this.start();
   }
   toLobby() {
+    this.playMode = null; this.outcome = null;
     this.phase = "lobby"; this.round = 0; this.winner = null; this.winners = []; this.picks = {}; this.pos = 0; this.sim = null; this.board = null;
     for (const p of this.players) { p.ready = false; p.score = 0; }
     this.bump();
@@ -441,8 +459,9 @@ export class PartyRoom {
   }
 
   /* ---------- output ---------- */
+  get turnSlot() { return this.phase === "turn" ? this.turnOrder[this.turn] : null; }
   led() {
-    return this.phase === "lobby" ? "#0000FF" : "#FF8000";
+    return partyLighting(this).color;
   }
   simView() {
     const S = this.sim; if (!S) return null;
@@ -475,9 +494,11 @@ export class PartyRoom {
       picked: this.game === "rps" ? Object.fromEntries(this.slots().map(s => [s, !!this.picks[s]])) : null,
       myPick: me && this.game === "rps" ? this.picks[me.slot] || null : null,
       board: this.board ? { cols: this.board.cols, rows: this.board.rows, cells: this.board.cells.join("") } : null,
-      turnSlot: this.phase === "turn" ? this.turnOrder[this.turn] : null, lastDrop: this.lastDrop,
+      turnSlot: this.turnSlot, lastDrop: this.lastDrop,
       sim: this.simView(),
       winner: this.winner, winners: this.winners, led: this.led(), lastEvent: this.lastEvent,
+      ...(this.playMode ? { playMode: this.playMode } : {}),
+      ...(this.outcome ? { outcome: this.outcome } : {}),
     };
   }
 

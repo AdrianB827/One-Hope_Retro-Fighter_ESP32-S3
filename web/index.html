@@ -3291,11 +3291,11 @@ const PARTY_CONFIG = {
   maxPlayers: 4,
   countdownMs: 3000,      // "3, 2, 1" before every game
   roundEndMs: 2200,       // pause showing who won the round
-  colors: { 1: "#5D8DFF", 2: "#FF5D6C", 3: "#4EE08A", 4: "#FFD76B", idle: "#1A2B6B", tie: "#FFFFFF" },
+  colors: { 1: "#0000FF", 2: "#FF0000", 3: "#00FF00", 4: "#FFFF00", idle: "#1A2B6B", tie: "#FFFFFF" },
   games: {
     quickdraw: {
       name: "Quick Draw", firstTo: 3, kind: "rounds",
-      rule: "When the cartridge turns green, tap first. Tap early and you're out for the round.",
+      rule: "Tap first when DRAW! appears. Tap early and you're out for the round.",
       waitMinMs: 1500, waitMaxMs: 4500, tooSlowMs: 3000,
     },
     tug: {
@@ -3339,6 +3339,23 @@ const PARTY_CONFIG = {
 
 const BEATS = { rock: "scissors", paper: "rock", scissors: "paper" };
 const P_TAU = Math.PI * 2;
+
+// Accepts either the referee room or its public snapshot.
+function partyLighting(state) {
+  const orange = "#FF8000";
+  const colors = PARTY_CONFIG.colors;
+  if (state.phase === "turn") {
+    const active = state.players.find(p => p.slot === state.turnSlot && p.connected);
+    return { pattern: "active", color: colors[active?.slot] || orange };
+  }
+  if (state.phase !== "result") return { pattern: "active", color: orange };
+
+  const shared = state.playMode === "cooperative" || state.playMode === "solo" || state.players.length === 1;
+  if (shared && state.outcome === "failure") return { pattern: "loss", color: orange };
+  const winners = state.winners ?? (state.winner ? [state.winner] : []);
+  const individual = !shared && winners.length === 1 && state.players.some(p => p.slot === winners[0]);
+  return { pattern: "win", color: individual ? colors[winners[0]] : orange };
+}
 
 class PartyError extends Error {
   constructor(code) { super(code); this.code = code; }
@@ -3412,6 +3429,7 @@ class PartyRoom {
     if (n >= this.cfg.minPlayers && this.players.every(x => x.ready && x.connected)) this.start();
   }
   toLobby() {
+    this.playMode = null; this.outcome = null;
     this.phase = "lobby"; this.round = 0; this.winner = null; this.winners = []; this.picks = {}; this.pos = 0; this.sim = null; this.board = null;
     for (const p of this.players) { p.ready = false; p.score = 0; }
     this.bump();
@@ -3711,8 +3729,9 @@ class PartyRoom {
   }
 
   /* ---------- output ---------- */
+  get turnSlot() { return this.phase === "turn" ? this.turnOrder[this.turn] : null; }
   led() {
-    return this.phase === "lobby" ? "#0000FF" : "#FF8000";
+    return partyLighting(this).color;
   }
   simView() {
     const S = this.sim; if (!S) return null;
@@ -3745,9 +3764,11 @@ class PartyRoom {
       picked: this.game === "rps" ? Object.fromEntries(this.slots().map(s => [s, !!this.picks[s]])) : null,
       myPick: me && this.game === "rps" ? this.picks[me.slot] || null : null,
       board: this.board ? { cols: this.board.cols, rows: this.board.rows, cells: this.board.cells.join("") } : null,
-      turnSlot: this.phase === "turn" ? this.turnOrder[this.turn] : null, lastDrop: this.lastDrop,
+      turnSlot: this.turnSlot, lastDrop: this.lastDrop,
       sim: this.simView(),
       winner: this.winner, winners: this.winners, led: this.led(), lastEvent: this.lastEvent,
+      ...(this.playMode ? { playMode: this.playMode } : {}),
+      ...(this.outcome ? { outcome: this.outcome } : {}),
     };
   }
 
@@ -4455,8 +4476,11 @@ const Lighting = {
     ws?.close();
   },
   party(s) {
-    if (s.phase === "lobby") { if (this.desired) this.release(); return; }
-    this.set(s.phase !== "result" ? "active" : s.outcome === "failure" ? "loss" : "win", "FF8000");
+    const resultLatched = this.desired.startsWith("win ") || this.desired.startsWith("loss ");
+    const { pattern, color } = partyLighting(s);
+    const newGame = s.phase === "countdown" || s.phase === "lobby";
+    if (resultLatched && newGame) this.release();
+    if (!resultLatched || newGame || pattern !== "active") this.set(pattern, color.slice(1));
     this.error(s.players.some(p => !p.connected));
   },
 };
@@ -4600,14 +4624,37 @@ const Cartridge = {
   },
   line() { const i = this.info; return i ? `<br>HOSTED BY THE ONE HOPE CARTRIDGE · ${esc(i.chip)} · Wi-Fi ${esc(i.ssid)} · ${i.phones} phone${i.phones === 1 ? "" : "s"} · ${this.rate} msgs/s` : ""; },
 };
-Cartridge.poll(); setInterval(() => { if (["hub", "party"].includes(Screens.current) && (Cartridge.info || Party.role === "screen")) Cartridge.poll(); }, 2000);
+Cartridge.poll().then(() => { if (Cartridge.info && Screens.current === "menu" && !Party.mode) Hub.open("party"); }); setInterval(() => { if (["hub", "party"].includes(Screens.current) && (Cartridge.info || Party.role === "screen")) Cartridge.poll(); }, 2000);
+
+/* PhoneHost: no big screen on the cartridge? One phone quietly runs the rules (a hidden second socket
+   that tells the cartridge "I'm the screen") while still playing as a normal phone. A real big screen
+   that joins later takes over. */
+const PhoneHost = {
+  ws: null, starting: false,
+  async maybeStart() {
+    if (this.ws || this.starting || Party.role === "screen") return;
+    this.starting = true;
+    const playerSocket = Party.ws; await new Promise(r => setTimeout(r, 150 + Math.random() * 700));          // two phones at once: only one hosts
+    try { const j = await (await fetch("/cartridge.json", { cache: "no-store" })).json(); if (j.screen) { this.starting = false; return; } } catch { this.starting = false; return; }
+    if (!playerSocket || Party.ws !== playerSocket || playerSocket.readyState !== 1) { this.starting = false; return; }
+    let ws; try { ws = new WebSocket(`ws://${location.host}/ws`); } catch { this.starting = false; return; }
+    this.ws = ws;
+    ws.onopen = () => ws.send(JSON.stringify({ t: "hello", role: "phone-host", id: "host-" + Party.id() }));
+    ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch { return; }
+      if (m.t === "relay") { this.starting = false; Referee.begin(ws, m, true); renderNet(); }
+      else if (Referee.ws === ws && (m.t === "join" || m.t === "msg" || m.t === "left")) Referee.on(m); };
+    ws.onclose = () => { if (Referee.ws === ws) Referee.stop(); this.ws = null; this.starting = false; renderNet(); };
+  },
+  stop() { if (this.ws) { const w = this.ws; this.ws = null; try { w.close(); } catch {} } this.starting = false; },
+  get on() { return !!this.ws && Referee.ws === this.ws; },
+};
 
 /* Referee: on the cartridge, the big screen runs the party rules and the ESP32 relays every message.
    Same PartyRoom as the Node hub; the cartridge never parses game state, it just moves it. */
 const Referee = {
   ws: null, room: null, timer: 0, rev: 0, led: "", ids: new Set(), gone: new Map(),
-  begin(ws, hello) {
-    this.stop(); this.ws = ws; this.room = new PartyRoom(); this.rev = 0;
+  begin(ws, hello, headless = false) {
+    this.stop(); this.ws = ws; this.room = new PartyRoom(); this.fights = new CartridgeFightHost(); this.rev = 0; this.headless = headless;
     for (const p of hello.players || []) this.on({ t: "join", id: p.id, name: p.name });
     this.timer = setInterval(() => { this.room.tick(); this.publish(); }, 30);
     this.slow = setInterval(() => this.publish(true), 500);
@@ -4625,6 +4672,7 @@ const Referee = {
       }
       else if (m.t === "msg") {
         const msg = m.msg || {};
+        if (msg.t === "fight") { this.to(m.id, this.fights.reply(m.id, msg)); return; }
         if (msg.t === "pick") r.pick(m.id, msg.game);
         else if (msg.t === "ready") r.ready(m.id);
         else if (msg.t === "leave") { r.leave(m.id); this.ids.delete(m.id); }
@@ -4636,8 +4684,8 @@ const Referee = {
   },
   publish(force) {
     const r = this.room; if (!r || (!force && r.rev === this.rev)) return; this.rev = r.rev;
-    for (const id of this.ids) if (r.player(id)) this.to(id, { ...r.snapshot(id), screens: 1 });
-    Party.apply({ ...r.snapshot(null), screens: 1, role: "screen" });
+    for (const id of this.ids) if (r.player(id)) this.to(id, { ...r.snapshot(id), screens: this.headless ? 0 : 1 });
+    if (!this.headless) Party.apply({ ...r.snapshot(null), screens: 1, role: "screen" });
 
   },
 };
@@ -4649,7 +4697,8 @@ function netStatus() {
   if (Party.role === "screen") return Party.status === "online" ? { cls: "bigscreen", html: `<b>BIG SCREEN${Referee.ws ? " · RUNNING THE GAME" : ""}</b><span>${n} player${n === 1 ? "" : "s"} connected · phones are the controllers${Cartridge.line()}</span>` } : { cls: "off", html: `<b>CONNECTING THE BIG SCREEN…</b>` };
   if (Party.status === "idle" && !Party.ws) return { cls: "idle", html: `<b>NOT JOINED YET</b><span>type your name and tap Join</span>` };
   if (Party.status === "connecting") return { cls: "off", html: `<b>CONNECTING…</b><span>joining the party</span>` };
-  if (Party.noScreen && !s) return { cls: "off", html: `<b>CONNECTED TO THE CARTRIDGE</b><span>waiting for the big screen: open the game on a laptop/TV and tap "Use this device as the big screen"</span>` };
+  if (PhoneHost.on && s) return { cls: "on", html: `<b>HOSTING · PLAYER ${s.you}</b><span>${n} of 4 here · keep this game open</span>` };
+  if (Party.noScreen && !s) return { cls: "off", html: `<b>CONNECTED TO THE CARTRIDGE</b><span>starting the shared phone lobby…</span>` };
   if (Party.status !== "online" || !s?.you) return { cls: "off", html: `<b>NOT CONNECTED</b><span>${location.protocol.startsWith("http") ? "tap Retry, or check your internet / cartridge Wi-Fi" : "open the game link to play online"}</span>` };
   return { cls: "on", color: C[s.you], html: `<b>IN THE PARTY · YOU ARE PLAYER ${s.you}</b><span>${n} of 4 here${s.screens ? " · big screen on" : ""}${s.you === s.host ? " · you pick the game" : ""}${Cartridge.info ? ` · via ${esc(Cartridge.info.ssid)}` : ""}</span>` };
 }
@@ -4778,17 +4827,18 @@ const Party = {
     this.ws = ws; const failT = setTimeout(() => { if (this.status === "connecting") { this.status = "offline"; Hub.render(); try { ws.close(); } catch {} } }, 3500);
     ws.onopen = () => ws.send(JSON.stringify(this.role === "screen" ? { t: "hello", role: "screen", id: "screen-" + this.id() } : { t: "hello", id: this.id(), name: (settings.name || "").trim() || "" }));
     ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch { return; }
+      if (m.t === "fightReply") { Connect.session?.receive?.(m); return; }
       if (m.t === "state") { clearTimeout(failT); this.status = "online"; this.retry = 0; this.apply(m); }
       else if (m.t === "relay") { clearTimeout(failT); this.status = "online"; this.retry = 0; Referee.begin(ws, m); }   // on the cartridge: this big screen runs the rules
       else if (Referee.ws === ws && (m.t === "join" || m.t === "msg" || m.t === "left")) Referee.on(m);
-      else if (m.t === "error") { if (m.code === "no_screen") { this.status = "online"; this.noScreen = true; Hub.render(); return; }
+      else if (m.t === "error") { if (m.code === "no_screen") { this.status = "online"; this.noScreen = true; clearTimeout(failT); Hub.render(); if (this.role !== "screen") PhoneHost.maybeStart(); return; }
         toast({ room_full: "This party is full (4 players).", host_only: "Player 1 picks the game.", game_running: "A game is already running. Wait for the next one.", screen_only: "The big screen only watches." }[m.code] || `Cartridge said: ${m.code}`); } };
     ws.onclose = () => { clearTimeout(failT); if (this.ws !== ws) return; Lighting.error(true); this.ws = null;
-      if (this.mode === "party" && this.status === "online" && this.retry < 5) { this.status = "connecting"; this.retry++; Hub.render(); setTimeout(() => this.mode === "party" && this.connect(), 1200); }
+      if (this.mode === "party" && this.retry < 5) { this.status = "connecting"; this.retry++; Hub.render(); setTimeout(() => this.mode === "party" && !this.ws && this.connect(), 1200); }
       else { this.status = "offline"; Hub.render(); } };
   },
   disconnect() {
-    Lighting.release(); Referee.stop(); this.noScreen = false;
+    Lighting.release(); Referee.stop(); PhoneHost.stop(); this.noScreen = false;
     clearInterval(this.loop); this.loop = null; this.room = null; clearInterval(this.flushT); this.flushT = null;
     if (this.ws) { const w = this.ws; this.ws = null; try { if (w.readyState === 1) w.send(JSON.stringify({ t: "leave" })); w.close(); } catch {} }
     this.status = "idle"; this.s = null; this.seenSeq = 0; this.mode = null;
@@ -4801,8 +4851,8 @@ const Party = {
   flush() { for (const n of [1, 2]) if (this.mash[n]) { const k = this.mash[n]; this.mash[n] = 0; this.send({ t: "mash", n: k }, n); } },
   /* ---- state → screen ---- */
   apply(s) {
+    if (s.phase === "lobby" && ["select","connect","battle","menu"].includes(Screens.current)) { this.s = s; return; }
     if (this.mode === "local" || this.role === "screen" || (!s.screens && s.you === s.host)) {
-      if (this.s?.phase === "result" && !["result","lobby"].includes(s.phase)) Lighting.release();
       Lighting.party(s);
     } else if (this.mode === "party" && Lighting.desired) Lighting.release();
     const prev = this.s; this.s = s; s._at = performance.now(); this.noScreen = false;
@@ -4870,7 +4920,7 @@ const Party = {
     const secs = s.remainingMs != null ? Math.max(0, Math.ceil((s.remainingMs - (performance.now() - (s._at || performance.now()))) / 1000)) : null;
     const qd = s.game === "quickdraw";
     if (s.phase === "countdown") { B = String(secs); S = qd ? "Back to back. Ten paces. Draw when the light turns green." : `${g.name} · ${g.rule}`; if (this.lastCount !== secs) { this.lastCount = secs; Sound.sfx("move"); haptic(25); } }
-    else if (s.phase === "wait") { B = qd ? "STEADY…" : "WAIT…"; S = qd ? ($("#ptSub").textContent.includes("paces") ? $("#ptSub").textContent : "1 pace…") : "Tap the moment the cartridge turns green."; }
+    else if (s.phase === "wait") { B = qd ? "STEADY…" : "WAIT…"; S = qd ? ($("#ptSub").textContent.includes("paces") ? $("#ptSub").textContent : "1 pace…") : "Tap when GO appears."; }
     else if (s.phase === "go") { B = "DRAW!"; S = qd ? "FIRE!" : "TAP NOW!"; go = true; }
     else if (s.phase === "pull") { B = secs >= 19 ? "HEAVE!" : ""; S = `${secs}s · drag them into Croc River`; }
     else if (s.phase === "pick") { B = ""; S = ""; }
@@ -5235,6 +5285,219 @@ const Options = {
 $$("[data-opt]").forEach(b => b.addEventListener("click", () => { const k = b.dataset.opt; settings[k] = !settings[k]; saveSettings(); Options.render(); Sound.sfx("select"); if (k === "music") Sound.music(settings.music ? "menu" : null); }));
 $("#ledUrl").addEventListener("change", e => { settings.ledUrl = e.target.value.trim(); saveSettings(); });
 
+const CartridgeMatch = (() => {
+const combat = globalThis.RetroCombat;
+const { CONFIG, createLocalMatch } = combat;
+// getRandomValues also works on the cartridge's plain HTTP origin.
+function randomUUID() {
+  if (globalThis.crypto.randomUUID) return globalThis.crypto.randomUUID();
+  const bytes = globalThis.crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 15) | 64;
+  bytes[8] = (bytes[8] & 63) | 128;
+  return Array.from(bytes, (b, i) => ([4, 6, 8, 10].includes(i) ? '-' : '') + b.toString(16).padStart(2, '0')).join('');
+}
+const rosterRules = { id: 'development-roster-v1' };
+
+class MatchError extends Error {
+  constructor(code, status = 409) { super(code); this.code = code; this.status = status; }
+}
+
+class Match {
+  constructor({ rules = rosterRules, now = Date.now, timeoutMs = 90000, random = Math.random } = {}) {
+    this.rules = rules;
+    this.random = random;
+    this.now = now;
+    this.timeoutMs = timeoutMs;
+    this.reset();
+  }
+
+  reset() {
+    this.engine = null;
+    this.matchId = randomUUID();
+    this.revision = 0;
+    this.phase = 'lobby';
+    this.players = [];
+    this.activePlayer = null;
+    this.winner = null;
+    this.lastEvent = null;
+  }
+
+  state() {
+    return {
+      protocolVersion: 1, ruleset: this.rules.id, matchId: this.matchId,
+      revision: this.revision, phase: this.phase, activePlayer: this.activePlayer,
+      winner: this.winner, lastEvent: this.lastEvent,
+      ...(this.engine ? { turnCount: this.engine.state.turnCount } : {}),
+      players: this.players.map(({ id, connected, fighterId, hp, mp }) => {
+        const fighter = this.engine?.state.players[id - 1];
+        return { id, connected, fighterId, hp: fighter?.hp ?? hp, mp: fighter?.mp ?? mp,
+          ...(fighter ? { effects: structuredClone(fighter.effects) } : {}) };
+      }),
+    };
+  }
+
+  expire() {
+    const expired = this.players.filter(p => p.connected && this.now() - p.lastSeen >= this.timeoutMs);
+    for (const player of expired) this.disconnect(player);
+  }
+
+  authenticate(token) {
+    this.expire();
+    const player = this.players.find(p => p.token === token);
+    if (!player) throw new MatchError('unauthorized', 401);
+    if (player.connected) player.lastSeen = this.now();
+    return player;
+  }
+
+  join() {
+    this.expire();
+    if (this.phase !== 'lobby' || this.players.length === 2) throw new MatchError('match_full');
+    const player = { id: this.players.length + 1, token: randomUUID(), connected: true,
+      lastSeen: this.now(), fighterId: null, hp: null, mp: null, requests: new Set() };
+    this.players.push(player);
+    this.revision++;
+    return { playerId: player.id, token: player.token, state: this.state() };
+  }
+
+  command(player, body) {
+    const { matchId, expectedRevision, requestId, type } = body;
+    if (typeof requestId !== 'string' || !requestId.length || requestId.length > 100 ||
+        !Number.isSafeInteger(expectedRevision) || typeof matchId !== 'string') {
+      throw new MatchError('invalid_request', 400);
+    }
+    if (matchId !== this.matchId) throw new MatchError('wrong_match');
+    if (player.requests.has(requestId)) throw new MatchError('duplicate_request');
+    if (expectedRevision !== this.revision) throw new MatchError('stale_revision');
+    if (!player.connected) throw new MatchError('player_disconnected');
+    if (type === 'select_fighter') {
+      if (this.phase !== 'lobby') throw new MatchError('not_in_lobby');
+      const modern = this.rules.id === rosterRules.id;
+      if (modern ? !Object.hasOwn(CONFIG.fighters, body.fighterId) : body.fighterId !== this.rules.fighterId) throw new MatchError('unknown_fighter');
+      if (player.fighterId) throw new MatchError('already_selected');
+      player.fighterId = body.fighterId;
+      player.hp = modern ? CONFIG.fighters[body.fighterId].hp : this.rules.hp;
+      player.mp = modern ? CONFIG.fighters[body.fighterId].mp : this.rules.mp;
+      if (this.players.length === 2 && this.players.every(p => p.fighterId)) {
+        this.phase = 'battle';
+        this.activePlayer = 1; // Provisional opening order; SPD rules remain undecided.
+        if (modern) {
+          this.engine = createLocalMatch(this.players[0].fighterId, this.players[1].fighterId, { random: this.random });
+          this.activePlayer = this.engine.state.activePlayer;
+        }
+      }
+      this.lastEvent = { type, playerId: player.id, fighterId: body.fighterId };
+    } else if (type === 'move') {
+      if (this.phase !== 'battle') throw new MatchError('not_in_battle');
+      if (player.id !== this.activePlayer) throw new MatchError('not_your_turn');
+      if (this.engine) {
+        try {
+          const event = this.engine.act(player.id, body.moveId);
+          if (this.engine.state.phase === 'battle') event.ticks = this.engine.startTurn();
+          this.lastEvent = event;
+          this.phase = this.engine.state.phase;
+          this.activePlayer = this.engine.state.activePlayer;
+          this.winner = this.engine.state.winner;
+        } catch (error) {
+          throw new MatchError(({ 'Not enough MP': 'insufficient_mp', 'Not enough HP': 'insufficient_hp' })[error.message] ?? error.message);
+        }
+        player.requests.add(requestId);
+        this.revision++;
+        return this.state();
+      }
+      if (body.moveId !== this.rules.moveId) throw new MatchError('unknown_move');
+      if (player.mp < this.rules.mpCost) throw new MatchError('insufficient_mp');
+      const opponent = this.players.find(p => p.id !== player.id);
+      const damage = Math.min(opponent.hp, this.rules.damage);
+      player.mp -= this.rules.mpCost;
+      opponent.hp -= damage;
+      this.lastEvent = { type, playerId: player.id, moveId: body.moveId, damage, mpCost: this.rules.mpCost };
+      if (opponent.hp === 0) {
+        this.phase = 'finished';
+        this.winner = player.id;
+        this.activePlayer = null;
+      } else this.activePlayer = opponent.id;
+    } else throw new MatchError('unknown_command', 400);
+    player.requests.add(requestId);
+    this.revision++;
+    return this.state();
+  }
+
+  disconnect(player) {
+    if (!player.connected) return;
+    player.connected = false;
+    if (this.phase !== 'finished') {
+      this.phase = 'disconnected';
+      this.activePlayer = null;
+    }
+    this.lastEvent = { type: 'disconnect', playerId: player.id };
+    this.revision++;
+  }
+}
+
+return Match; })();
+// Requests travel through the existing player socket. The elected referee runs the
+// same Match as the Node host and binds each seat to its cartridge player ID.
+class CartridgeFightHost {
+  constructor() {
+    this.match = new CartridgeMatch();
+    this.seats = new Map();
+  }
+  reply(id, { seq, path, body = {}, token }) {
+    const result = { t: "fightReply", seq };
+    const match = this.match;
+    try {
+      match.expire();
+      if (path === "/join") {
+        if (["finished", "disconnected"].includes(match.phase)) {
+          match.reset();
+          this.seats.clear();
+        }
+        const previous = this.seats.get(id);
+        if (previous) {
+          const p = match.authenticate(previous);
+          result.data = { playerId: p.id, token: previous, state: match.state() };
+        } else {
+          result.data = match.join();
+          this.seats.set(id, result.data.token);
+        }
+      } else {
+        if (!token || this.seats.get(id) !== token) throw Error("unauthorized");
+        const player = match.authenticate(token);
+        if (path === "/command") result.data = match.command(player, body);
+        else if (path === "/state") result.data = match.state();
+        else if (path === "/leave") { match.disconnect(player); result.data = match.state(); }
+        else if (path === "/reset") {
+          if (!["finished", "disconnected"].includes(match.phase)) throw Error("match_in_progress");
+          if (match.matchId !== body.matchId || match.revision !== body.expectedRevision) throw Error("stale_revision");
+          match.reset(); this.seats.clear(); result.data = match.state();
+        } else throw Error("invalid_request");
+      }
+    } catch (e) { result.error = e.code || e.message; }
+    return result;
+  }
+}
+
+class CartridgeFightSession extends OnlineSession {
+  constructor() { super(); this.pending = new Map(); this.counter = 0; this.prefix = Math.random().toString(36).slice(2); }
+  req(path, body) {
+    if (Party.ws?.readyState !== 1 || !Party.s?.you) return Promise.reject(Error("no_host"));
+    const seq = this.prefix + "-" + ++this.counter;
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => { this.pending.delete(seq); reject(Error("timeout")); }, 4500);
+      this.pending.set(seq, { resolve, reject, timer });
+      Party.send({ t: "fight", path, body, seq, token: this.token });
+    });
+  }
+  receive(reply) {
+    const call = this.pending.get(reply.seq);
+    if (!call) return;
+    clearTimeout(call.timer); this.pending.delete(reply.seq);
+    if (reply.error) call.reject(Object.assign(Error(reply.error), { code: reply.error }));
+    else call.resolve(reply.data);
+  }
+}
+
+
 /* --- Connect to player --- */
 const Connect = {
   session: null,
@@ -5248,10 +5511,11 @@ const Connect = {
   status(text, err) { const s = $("#cxStatus"); s.textContent = text; s.classList.toggle("err", !!err); },
   async join() {
     $("#cxJoin").disabled = true; this.status("Connecting to the match host…");
-    const ses = new OnlineSession(); this.session = ses;
+    const ses = (Cartridge.info || document.documentElement.dataset.soundtrack === "cartridge") ? new CartridgeFightSession() : new OnlineSession(); this.session = ses;
     try { await ses.join(); }
     catch (e) {
       $("#cxJoin").disabled = false;
+      if (ses instanceof CartridgeFightSession && e.code !== "match_full") return this.status("Waiting for the cartridge lobby. Open Party Mode on both phones and try Join Match again.", true);
       if (e.code === "match_full") return this.status("That match is full or already running. Ask the host to reset it.", true);
       return this.status("No match host found at this address. In the repo run: cd server → npm start, then open the address it prints on both devices.", true);
     }

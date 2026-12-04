@@ -47,7 +47,7 @@ Any `PartyError` thrown by the room is sent back as `{"t":"error","code":"<code>
     { "slot": 2, "name": "Nic",  "connected": true, "ready": false, "score": 0 }
   ],
   "pos": null, "picked": { "1": true, "2": false }, "myPick": null,
-  "winner": null, "led": "#8000FF",
+  "winner": null, "led": "#FF8000",
   "lastEvent": { "seq": 17, "kind": "picked", "slot": 1 }
 }
 ```
@@ -60,9 +60,9 @@ The snapshot is personal: `you` and `myPick` depend on the receiver. An opponent
 
 | Game | Game phases | Round won when | Match |
 | --- | --- | --- | --- |
-| Quick Draw | `wait` (LED red, random 1.5–4.5 s) → `go` (LED green) | First `tap` in `go`. A `tap` in `wait` is a foul: the other player scores. No tap within 3 s of GO: round void | First to 3 |
-| Tug of War | `pull` (LED blends blue ↔ red with the rope) | Rope reaches −100 (Player 1) or +100 (Player 2), or the leader when 20 s run out | First to 2 |
-| Rock Paper Scissors | `pick` (LED purple, 10 s) | Rock > scissors > paper > rock. No pick by the deadline loses; both missing or a tie scores nobody | First to 3 |
+| Quick Draw | `wait` (random 1.5–4.5 s) → `go` (DRAW! on screen) | First `tap` in `go`. A `tap` in `wait` is a foul: the other player scores. No tap within 3 s of GO: round void | First to 3 |
+| Tug of War | `pull` | Rope reaches −100 (Player 1) or +100 (Player 2), or the leader when 20 s run out | First to 2 |
+| Rock Paper Scissors | `pick` (10 s) | Rock > scissors > paper > rock. No pick by the deadline loses; both missing or a tie scores nobody | First to 3 |
 
 `lastEvent.kind` values the client animates: `join`, `leave`, `disconnect`, `pick`, `ready`, `start`, `round`, `go`, `picked`, `round_won` (with `winner`, plus `foul`, `ms`, `tooSlow`, `timeUp`, `pos` or `hands`), `match_won` (same fields as the final `round_won`, with `winner` = match winner; the final round's `round_won` is replaced by it in the same update).
 
@@ -74,7 +74,7 @@ The snapshot is personal: `you` and `myPick` depend on the receiver. An opponent
 | Captive portal | DNS server answers every name with `192.168.4.1`, and the web server redirects unknown paths to `/`, so phones open the game automatically after joining |
 | Files | `web/index.html` served from LittleFS at `/` |
 | Join QR code | On the cartridge sticker: `WIFI:T:WPA;S:OneHope-XXXX;P:letsplay;;` |
-| LED | External RGB in the cartridge (Adrian's wiring). Party games use `room.led()`. Retro Fighter keeps Adrian's fighter colors |
+| LED | Single onboard RGB pixel on GPIO48. The party referee supplies the state. Retro Fighter uses character colors |
 | Retro Fighter | Unchanged: Adrian's existing ESP32 plan runs alongside on the same web server |
 
 ## v2 (Dec 2026): 2–4 players and five more games
@@ -99,3 +99,16 @@ The snapshot is personal: `you` and `myPick` depend on the receiver. An opponent
 The big screen shows a QR code for `<host>/?join` (opens straight into Party · Phones). On the cartridge, firmware can also set
 `window.ONEHOPE_WIFI = {ssid:"OneHope-XXXX", pass:"letsplay"}` in a small script served before the page; the big screen then shows a
 second QR that joins the cartridge Wi-Fi. QR generation: qrcode-generator (MIT) inlined from `web/src/vendor/`.
+
+## Party lighting integration
+
+Use the referee snapshot for every phone. The big screen publishes lighting when present. In a session without a screen, the host publishes. The cartridge accepts one lighting writer at a time. Lobby and simultaneous play use orange. For a turn, set `phase` to `turn` and `turnSlot` to the active slot. The UI and pixel use blue, red, green and yellow for slots 1 through 4.
+
+For a competitive result, publish `phase: "result"` and the winning slots in `winners`. One winner flashes their color. Multiple winners flash orange. For solo and cooperative games, publish `playMode: "solo"` or `"cooperative"` and set `outcome: "failure"` for a shared loss. A shared victory flashes orange and a shared loss fades orange to dark. The result holds until a new lobby or countdown. Returning to the main menu releases the light to blue.
+### Playing together on the cartridge
+
+Join the same OneHope Wi-Fi on every device and open Party Mode in the cartridge app or visit `http://192.168.4.1/`. Each player joins under their own name. Confirm the lobby shows both names before choosing a game. The first available phone runs the rules automatically. Keep the hosting game open during play. To use a dedicated big screen, join it first.
+
+For a party minigame, the lobby host picks the game and each player taps Ready. For Retro Fighter, both players select Retro Fighter, choose their own fighter and tap Join Match. Fighter seats are assigned in join order. The cartridge relays match requests to the same referee over its local WebSocket. The referee runs the same turn and damage rules used by the Node match server.
+
+If the referee leaves, the remaining phones can form a new lobby. The departing referee's in-memory match cannot be resumed on a different phone.

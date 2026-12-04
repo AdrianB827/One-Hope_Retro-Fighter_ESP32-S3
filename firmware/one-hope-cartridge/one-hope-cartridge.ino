@@ -176,7 +176,9 @@ static void onPhoneText(AsyncWebSocketClient *client, const String &msg) {
   const String t = field(msg, "t");
   Phone *p = byClient(client->id());
 
-  if (t == "hello" && field(msg, "role") == "screen") {           // the big screen becomes the referee
+  const String role = t == "hello" ? field(msg, "role") : "";
+  if (t == "hello" && (role == "screen" || role == "phone-host")) {           // the big screen becomes the referee
+    if (screenClient && screenClient != client->id()) { phoneError(client->id(), "screen_in_use"); client->close(); return; }
     if (p) { p->client = 0; }
     screenClient = client->id();
     refreshRelayLight();
@@ -222,7 +224,9 @@ static void onScreenText(const String &msg) {
 static void onEvent(AsyncWebSocket *, AsyncWebSocketClient *client, AwsEventType type, void *arg, uint8_t *data, size_t len) {
   if (type == WS_EVT_CONNECT) { client->client()->setNoDelay(true); return; }   // LAG FIX: send each tiny game message now, don't batch (Nagle)
   if (type == WS_EVT_DISCONNECT) {
-    if (client->id() == screenClient) { screenClient = 0; refreshRelayLight(); return; }
+    if (client->id() == screenClient) { screenClient = 0; refreshRelayLight();
+      for (auto &q : phones) if (q.client && q.joined) phoneError(q.client, "no_screen");
+      return; }
     Phone *p = byClient(client->id());
     if (p) { toScreen(String("{\"t\":\"left\",\"id\":\"") + p->id + "\"}"); p->client = 0; p->joined = false; refreshRelayLight(); }
     return;

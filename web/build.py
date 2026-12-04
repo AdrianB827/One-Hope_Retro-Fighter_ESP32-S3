@@ -32,6 +32,9 @@ for key, name in [("__FRAME_BAMBOOHOT__", "frame-bamboo-hot"), ("__FRAME_BAMBOO_
 assert "/*__PARTY_RULES__*/" in s and "/*__COMBAT__*/" in s
 s = s.replace("/*__PARTY_RULES__*/", re.sub(r"^export\s+", "", rd(ROOT, "party", "party-rules.js"), flags=re.M))
 s = s.replace("/*__COMBAT__*/", rd(ROOT, "shared", "combat.cjs"))
+match = rd(ROOT, "shared", "match.mjs").replace("import combat from './combat.cjs';", "const combat = globalThis.RetroCombat;")
+match = re.sub(r"^export\s+", "", match, flags=re.M)
+s = s.replace("/*__CARTRIDGE_MATCH__*/", "const CartridgeMatch = (() => {\n" + match + "\nreturn Match; })();\n" + rd(SRC, "cartridge-match.js"))
 s = s.replace("/*__QRCODE__*/", rd(SRC, "vendor", "qrcode-generator.js"))   # MIT, Kazuhiko Arase
 left = sorted(set(re.findall(r"__[A-Z_]+__", s)))
 assert not left, f"unfilled placeholders: {left}"

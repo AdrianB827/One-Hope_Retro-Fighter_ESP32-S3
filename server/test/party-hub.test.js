@@ -123,7 +123,7 @@ test('Quick Draw runs a full match over the wire and emits LED changes', async t
     if (round < 3) h.clock.now += PARTY_CONFIG.roundEndMs;
     else assert.equal(result.winner, 1);
   }
-  assert.deepEqual(h.leds, ['#0000FF', '#FF8000']);
+  assert.deepEqual(h.leds, ['#FF8000', '#0000FF']);
   assert.ok(h.leds.every((color, i) => !i || color !== h.leds[i - 1]));
 });
 

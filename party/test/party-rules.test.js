@@ -3,7 +3,43 @@
 // (Node hub, browser same-screen mode, ESP32 C++ port). Port them with the rules.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { PartyRoom, PARTY_CONFIG } from "../party-rules.js";
+import { PartyRoom, PARTY_CONFIG, partyLighting } from "../party-rules.js";
+
+test("party RGB follows the referee across all eight games and two to four player slots", () => {
+  const colors = ["#0000FF", "#FF0000", "#00FF00", "#FFFF00"];
+  for (const game of Object.keys(PARTY_CONFIG.games)) {
+    for (const count of [2, 3, 4]) {
+      const { r, advance } = room();
+      for (let n = 1; n <= count; n++) r.join("p" + n, "Player " + n);
+      r.pick("p1", game);
+      assert.equal(r.led(), "#FF8000");
+      for (let n = 1; n <= count; n++) r.ready("p" + n);
+      advance(PARTY_CONFIG.countdownMs);
+      for (let n = 1; n <= count; n++) {
+        const snap = r.snapshot();
+        if (game === "connect4") {
+          assert.equal(snap.led, colors[snap.turnSlot - 1]);
+          snap.players.find(p => p.slot === snap.turnSlot).connected = false;
+          assert.equal(partyLighting(snap).color, "#FF8000");
+          r.input("p" + snap.turnSlot, { t: "drop", col: n - 1 });
+        } else assert.equal(snap.led, "#FF8000");
+        assert.deepEqual(partyLighting({ ...snap, phase: "result", winners: [n] }),
+          { pattern: "win", color: colors[n - 1] });
+      }
+    }
+  }
+});
+
+test("solo and shared outcomes use orange, while competitive losers share the winner's signal", () => {
+  const state = { phase: "result", players: [{ slot: 1 }, { slot: 2 }], winners: [2] };
+  for (const playMode of ["cooperative", "solo"]) {
+    for (const [outcome, pattern] of [["victory", "win"], ["failure", "loss"]]) {
+      assert.deepEqual(partyLighting({ ...state, playMode, outcome }), { pattern, color: "#FF8000" });
+    }
+  }
+  assert.deepEqual(partyLighting({ ...state, winners: [1, 2] }), { pattern: "win", color: "#FF8000" });
+  assert.deepEqual(partyLighting({ ...state, outcome: "failure" }), { pattern: "win", color: "#FF0000" });
+});
 
 function room({ random = () => 0.5 } = {}) {
   const clock = { t: 1000 };
