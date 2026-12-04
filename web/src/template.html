@@ -213,26 +213,6 @@ canvas.layer{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;image
 
 .victory .nearmiss{margin-top:12px;font:400 clamp(9px,1vw,12px)/1.5 var(--title);color:#ff9aa5;text-shadow:0 0 12px rgba(255,93,108,.55),0 2px 0 var(--ink)}
 
-/* Out-of-MP ultimatum */
-.ultimatum{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:stretch}
-.ult-head{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 4px 2px}
-.ult-head .t{font:400 clamp(14px,1.8vw,22px)/1.2 var(--title)}
-.ult-head .sub{font-size:9px;line-height:1.6;color:var(--text-2)}
-.ult-timer{flex:1;max-width:340px;height:10px;background:#060c2a;border:2px solid var(--silver);box-shadow:0 0 0 1.5px var(--ink);overflow:hidden}
-.ult-timer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff5d6c,#ffd76b);transform-origin:0 50%;animation:ultDrain var(--secs,10s) linear forwards}
-@keyframes ultDrain{to{transform:scaleX(0)}}
-.ult-opt{position:relative;text-align:left;padding:14px 18px 15px 70px;min-height:96px;--n:10px;display:flex;flex-direction:column;justify-content:center;gap:5px}
-.ult-opt .ic{position:absolute;left:18px;top:50%;transform:translateY(-50%);width:38px;height:38px;display:grid;place-items:center}
-.ult-opt .nm{font-weight:400;font-size:clamp(11px,1.15vw,14px);text-shadow:0 2px 0 var(--ink)}
-.ult-opt .ds{font-size:9px;line-height:1.6;color:var(--text-2)}
-.ult-opt .k{position:absolute;right:10px;top:9px;font-family:var(--pixel);font-size:8px;color:var(--text-3)}
-.ult-opt.pay{--frame:var(--frame-r)}
-.ult-opt.pay.sel,.ult-opt.pay:hover:not(:disabled){--frame:var(--frame-rs);filter:drop-shadow(0 0 2px #ffd0da) drop-shadow(0 0 12px rgba(255,80,110,.85)) drop-shadow(0 3px 0 rgba(5,10,35,.85))}
-.ult-opt:disabled{cursor:not-allowed}.ult-opt:disabled>*{opacity:.5}
-.ultimatum-shake{animation:ultShake .4s}
-@keyframes ultShake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
-@media (max-width:760px){.ultimatum{grid-template-columns:1fr;gap:10px}.ult-opt{min-height:72px;padding:10px 12px 11px 58px}.ult-head .sub{display:none}.ult-opt .ds{font-size:8px}}
-
 /* KO slow-zoom (3 s push-in before VICTORY) */
 body.ko #battleArt,body.ko #bg,body.ko #scene{transform:scale(var(--ko-s,1.22));transition:transform 5.2s cubic-bezier(.4,0,.3,1)}
 body.ko #battle .hud,body.ko #battle .panel,body.ko #battle .pause-btn,body.ko #battle .mode-tag,body.ko #battle .msg,body.ko #battle .coach{opacity:0;transition:opacity .6s}
@@ -2377,7 +2357,7 @@ const Battle = {
     const skey = mode === "local" ? `local:${this.picks[1]}:${this.picks[2]}` : mode;
     if (this.series.mode !== skey) this.series = { 1: 0, 2: 0, mode: skey };
     this.stats = { moves: { 1: 0, 2: 0 }, dmg: { 1: 0, 2: 0 }, big: null, low: { 1: Infinity, 2: Infinity } };
-    clearTimeout(this.ultTimer); this.capTop = null; R.setGroundCapPx(null); this.myTurns = 0; this.setDanger(false); $("#coach").classList.remove("on");
+    this.capTop = null; R.setGroundCapPx(null); this.myTurns = 0; this.setDanger(false); $("#coach").classList.remove("on");
     this.renderSeries();
   },
   pairIds() { return this.mode === "local" && this.picks ? [this.picks[1], this.picks[2]] : (this.view?.players?.map(p => p.fighterId || "jayden") || [CONFIG.matchup.p1, CONFIG.matchup.p2]); },
@@ -2517,48 +2497,13 @@ const Battle = {
     const sug = this.suggest(active, ids);
     const cards = ids.map((id, i) => this.moveCard(id, i, active, id === sug));
     const anyUsable = ids.some(id => this.mode === "local" ? !this.engine.canUse(active, id) : active.mp >= M(id).mp && active.hp > (M(id).hpCost || 0));
-    if (!anyUsable && this.mode === "online") {
-      panel.innerHTML = `<div class="panel-head">No affordable moves</div><button class="orn" id="online-rest" ${this.busy ? "disabled" : ""}>Wait: recover ${CONFIG.rules.lowMp.restMp} MP and end turn</button>`;
-      $("#online-rest").onclick = () => this.choose("rest"); this.syncPanelH(); return;
+    if (!anyUsable) {
+      panel.innerHTML = `<div class="panel-head">No affordable moves</div><button class="orn" data-move="rest" ${this.busy ? "disabled" : ""}>Wait: recover ${CONFIG.rules.lowMp.restMp} MP and end turn</button>`;
+      this.sel = 0; this.syncPanelH(); return;
     }
-    if (!anyUsable && this.mode === "local" && CONFIG.rules.lowMp.rest) { this.renderUltimatum(active); return; }
     if (!this.busy) this.showCoach();
     panel.innerHTML = `<div class="panel-head"><span class="who"><b>Player ${active.id}</b> · ${esc(f.name)}${this.mode === "online" ? " · your turn" : ""}</span><span class="hint">CHOOSE A MOVE · 1-4 OR ARROWS</span></div><div class="moves">${cards.join("")}</div>`;
     this.syncPanelH();
-  },
-  renderUltimatum(p) {
-    const L = CONFIG.rules.lowMp, cost = this.engine.pactCost(p), canPay = p.hp > cost, f = F(p.fighterId), panel = $("#panel");
-    panel.style.setProperty("--fc", f.color);
-    panel.innerHTML = `<div class="ultimatum">
-      <div class="ult-head"><span class="t chrome">Out of MP!</span><span class="sub">${esc(f.short)} has to choose: wait it out, or pay to fight on.</span>
-        <span class="ult-timer" style="--secs:${L.seconds}s"><i></i></span></div>
-      <button class="ult-opt orn ${this.sel === 0 ? "sel" : ""}" data-ult="wait" ${this.busy ? "disabled" : ""}><span class="k">1</span>
-        <span class="ic"><svg width="30" height="34" viewBox="0 0 30 34" aria-hidden="true"><path d="M5 3h20M5 31h20M8 3c0 9 14 9 14 14S8 22 8 31M22 3c0 9-14 9-14 14s14 5 14 14" fill="none" stroke="#cfe8ff" stroke-width="3"/></svg></span>
-        <span class="nm">Wait It Out</span><span class="ds">Skip this turn and recover ${L.restMp} MP.</span></button>
-      <button class="ult-opt orn pay ${this.sel === 1 ? "sel" : ""}" data-ult="pact" ${this.busy || !canPay ? "disabled" : ""}><span class="k">2</span>
-        <span class="ic"><svg width="30" height="34" viewBox="0 0 30 34" aria-hidden="true"><path d="M15 2C9 12 5 17 5 22a10 10 0 0 0 20 0c0-5-4-10-10-20z" fill="#ff5d6c" stroke="#ffd0da" stroke-width="2"/></svg></span>
-        <span class="nm">Blood Pact</span><span class="ds">${canPay ? `Pay ${cost} HP for ${L.pactMp} MP and attack right now.` : "Not enough HP to make a pact."}</span></button>
-    </div>`;
-    this.syncPanelH();
-    if (!this.busy) {
-      Sound.sfx("heart"); panel.parentElement.classList.remove("ultimatum-shake"); void panel.offsetWidth; panel.parentElement.classList.add("ultimatum-shake");
-      clearTimeout(this.ultTimer); const g = this.gen, rev = this.view.revision;
-      this.ultTimer = setTimeout(() => { if (g === this.gen && this.view.revision === rev && !this.busy && !this.over) { toast("Time's up! You wait it out."); this.choose("rest"); } }, L.seconds * 1000);
-    }
-  },
-  async bloodPact() {
-    if (this.busy || this.over || this.mode !== "local") return;
-    clearTimeout(this.ultTimer);
-    const active = this.view.players.find(p => p.id === this.view.activePlayer);
-    let ev; try { ev = this.engine.pact(active.id); } catch (e) { toast(e.message); return; }
-    this.busy = true; this.renderPanel();
-    const side = ev.playerId - 1, rf = R.fighter(side);
-    rf.flash = 1; rf.tint = "#ff2a50"; R.FX.rings(rf.x, rf.y - 16, "#ff5d6c"); R.shake(5); R.hitstop(90);
-    Sound.sfx("heavy"); Sound.sfx("magic");
-    this.floatAt(side, `−${ev.hpCost} HP`, "self", 6); setTimeout(() => this.floatAt(side, `+${ev.mpGain} MP`, "heal", -22), 260);
-    this.say(`${F(active.fighterId).short} makes a Blood Pact!`, 2000); this.stats.moves[ev.playerId] += 0;
-    this.renderHud(); await sleep(900);
-    this.busy = false; this.sel = 0; this.render();
   },
   syncPanelH() {
     document.documentElement.style.setProperty("--panel-h", $("#panelWrap").offsetHeight + "px");
@@ -2966,7 +2911,6 @@ function R_disc(cx, cy, r, col) { R_ctx.fillStyle = col; for (let y = -r; y <= r
 function R_ring(cx, cy, rx, ry, col) { R_ctx.fillStyle = col; for (let a = -1.2; a < 1.2; a += .1) R_ctx.fillRect(Math.round(cx + Math.cos(a) * rx), Math.round(cy + Math.sin(a) * ry), 1, 1); }
 
 $("#panel").addEventListener("click", e => {
-  const u = e.target.closest("[data-ult]"); if (u && !u.disabled) { clearTimeout(Battle.ultTimer); return u.dataset.ult === "wait" ? Battle.choose("rest") : Battle.bloodPact(); }
   const b = e.target.closest("[data-move]"); if (b && !b.disabled) Battle.choose(b.dataset.move);
 });
 $("#pauseBtn").addEventListener("click", () => { Sound.sfx("select"); Screens.show("pause"); });
@@ -3027,13 +2971,6 @@ addEventListener("keydown", e => {
   }
   if (Screens.current === "battle" && !Battle.busy && !Battle.over) {
     if ($("#readyCover")) { if (k === "Enter" || k === " ") { $("#readyCover").click(); e.preventDefault(); } return; }
-    const ult = $$("#panel [data-ult]");
-    if (ult.length) {
-      if (k === "1" || k === "2") { const b = ult[+k - 1]; if (!b.disabled) b.click(); return; }
-      if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(k)) { Battle.sel = Battle.sel ? 0 : 1; ult.forEach((b, i) => b.classList.toggle("sel", i === Battle.sel)); Sound.sfx("move"); e.preventDefault(); }
-      if (k === "Enter" && !ult[Battle.sel].disabled) ult[Battle.sel].click();
-      return;
-    }
     const btns = $$("#panel [data-move]"); if (!btns.length) return;
     if (/^[1-4]$/.test(k)) { const b = btns[+k - 1]; if (b && !b.disabled) Battle.choose(b.dataset.move); return; }
     const cols = innerWidth <= 760 ? 2 : 4;

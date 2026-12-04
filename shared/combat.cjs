@@ -68,10 +68,7 @@ const CONFIG = {
     // PLACEHOLDER damage: power × (1 + (attacker stat − defender DEF) / 100). Hybrid uses the average of ATK and ARC.
     statMin: 10,                       // README: ATK cannot drop below 10 (proposed minimum attribute rule)
     opener: "spd",                     // PROPOSAL: higher SPD opens; ties → Player 1
-    // PROPOSAL for Adrian — the out-of-MP ultimatum (same rule for both players).
-    // When no move is affordable the player must choose fast: WAIT (skip the turn, refill MP) or
-    // PAY (a Blood Pact: spend HP for MP and attack right away). If the timer runs out, they wait.
-    lowMp: { rest: true, restMp: 35, pactHpPct: 15, pactMp: 40, seconds: 10 },
+    lowMp: { restMp: 35 },
   },
 
   // Online play: moves the host supports for a given ruleset. Unknown rulesets fall back to the roster above.
@@ -168,16 +165,7 @@ function createLocalMatch(p1, p2, { random = Math.random } = {}) {
     else state.activePlayer = d.id;
     return ev;
   }
-  function pactCost(p) { return Math.max(1, Math.round(F(p.fighterId).hp * CONFIG.rules.lowMp.pactHpPct / 100)); }
-  function pact(playerId) {
-    if (state.phase !== "battle" || playerId !== state.activePlayer) throw Error("not_your_turn");
-    const a = players[playerId - 1], cost = pactCost(a);
-    if (a.hp <= cost) throw Error("Not enough HP for a Blood Pact");
-    const gain = Math.min(F(a.fighterId).mp - a.mp, CONFIG.rules.lowMp.pactMp);
-    a.hp -= cost; a.mp += gain; state.revision++;
-    return { type: "pact", playerId, hpCost: cost, mpGain: gain };
-  }
-  return { state, act, pact, pactCost, startTurn, canUse, damageOf };
+  return { state, act, startTurn, canUse, damageOf };
 }
 
 

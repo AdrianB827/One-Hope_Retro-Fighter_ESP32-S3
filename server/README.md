@@ -29,7 +29,7 @@ For online Retro Fighter, choose **Join Party**, then the **Retro Fighter** card
 
 All five fighters and 20 current moves are supported. Jayden uses Mother's Rosaria; X-Slash is retained only for the original test fixture. Host ruleset: `development-roster-v1`.
 
-**Balance is provisional.** This implementation uses Mina's values with Nicholas's approval for development, not Adrian's final balancing approval. This includes increasing/decreasing damage phases and the late Eclipse phase disabling healing. The online HUD displays the current phase. No affordable move: **Wait** restores up to 35 MP and ends the turn. The host rejects Wait when a normal move is affordable. Same-screen Blood Pact remains a local-only experiment; it is not an online command.
+**Balance is provisional.** This implementation uses Mina's values with Nicholas's approval for development, not Adrian's final balancing approval. This includes increasing/decreasing damage phases and the late Eclipse phase disabling healing. The online HUD displays the current phase. No affordable move: **Wait** restores up to 35 MP and ends the turn. The host rejects Wait when a normal move is affordable.
 
 Status support includes Darkness, regeneration, ATK/DEF changes, shield, resource absorption, revenge bonus, missing-HP scaling, and a host-only Backstab roll. Mina's implemented subset is not every character-spec mechanic: hidden passives, Solar Eclipse transformation, revival, and final rule reconciliation remain pending. Fenrir follows its character-specific refresh exception; other active effects do not refresh or stack. Costs cannot defeat the acting fighter.
 

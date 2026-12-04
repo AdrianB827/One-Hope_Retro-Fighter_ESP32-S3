@@ -70,6 +70,6 @@ Online mode supports all five fighters and all 20 current moves with provisional
 
 Mina's legacy `development-xslash-v1` fallback remains supported. The default is now `development-roster-v1`, which uses the full roster including Mother's Rosaria. Edit shared configuration rather than maintaining independent browser/server balance tables.
 
-Provisional extras include damage pacing, late-match healing suppression, and low-resource recovery. Same-screen Blood Pact remains local-only. Hidden passives and transformations from the evolving character specs are not implemented. These are development rules requiring Adrian's review.
+Provisional extras include damage pacing, late-match healing suppression, and low-resource recovery. Hidden passives and transformations from the evolving character specs are not implemented. These are development rules requiring Adrian's review.
 
 Validation on November 30: the actual OnlineSession code completed a match against the HTTP host and reset it; all 19 server tests pass. Browser script syntax was checked. Native browser access failed during visual QA, so rendered desktop/mobile layout and click-through checks remain pending. ESP32 and physical-phone checks also remain pending.
