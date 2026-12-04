@@ -40,7 +40,7 @@ wss.on("connection", ws => {
       return;
     }
     let m; try { m = JSON.parse(text); } catch { return send(ws, { t: "error", code: "invalid_request" }); }
-    if (m.t === "hello" && m.role === "screen") {
+    if (m.t === "hello" && (m.role === "screen" || m.role === "phone-host")) {   // same as the firmware
       phones.delete(ws); screen = ws;
       return send(ws, { t: "relay", ssid: SSID, pass: PASS, chip: "ESP32-S3 (simulator)", players: [...phones.values()].filter(p => p.joined).map(({ id, name }) => ({ id, name })) });
     }
