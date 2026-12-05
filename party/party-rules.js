@@ -97,8 +97,8 @@ const pNum = (v, d = 0) => (typeof v === "number" && Number.isFinite(v) ? v : d)
 
 export class PartyRoom {
   /** @param {{now?:()=>number, random?:()=>number, config?:object}} opts */
-  constructor({ now = () => Date.now(), random = Math.random, config = PARTY_CONFIG } = {}) {
-    this.now = now; this.random = random; this.cfg = config;
+  constructor({ now = () => Date.now(), random = Math.random, config = PARTY_CONFIG, createFight = null } = {}) {
+    this.now = now; this.random = random; this.cfg = config; this.createFight = createFight;
     this.rev = 1;
     this.players = [];      // {id, slot, name, connected, ready, score}
     this.game = null;
@@ -145,7 +145,8 @@ export class PartyRoom {
   pick(id, gameId) {
     const p = this.mustPlayer(id);
     if (p !== this.host()) throw new PartyError("host_only");
-    if (!this.cfg.games[gameId]) throw new PartyError("unknown_game");
+    if (gameId === "fighter" && this.players.length > 2) throw new PartyError("fighter_two_players");
+    if (!(gameId === "fighter" && this.createFight) && !Object.hasOwn(this.cfg.games, gameId)) throw new PartyError("unknown_game");
     if (this.phase !== "lobby" && this.phase !== "result") throw new PartyError("game_running");
     this.toLobby(); this.game = gameId; this.event("pick", { game: gameId });
   }
@@ -154,12 +155,13 @@ export class PartyRoom {
     if (this.phase !== "lobby" && this.phase !== "result") throw new PartyError("game_running");
     if (!this.game) throw new PartyError("no_game");
     if (this.phase === "result") this.toLobby();
+    if (this.game === "fighter" && this.players.length !== 2) throw new PartyError("fighter_two_players");
     p.ready = true; this.event("ready", { slot: p.slot });
     const n = this.players.length;
     if (n >= this.cfg.minPlayers && this.players.every(x => x.ready && x.connected)) this.start();
   }
   toLobby() {
-    this.playMode = null; this.outcome = null;
+    this.fight = null; this.playMode = null; this.outcome = null;
     this.phase = "lobby"; this.round = 0; this.winner = null; this.winners = []; this.picks = {}; this.pos = 0; this.sim = null; this.board = null;
     for (const p of this.players) { p.ready = false; p.score = 0; }
     this.bump();
@@ -167,6 +169,11 @@ export class PartyRoom {
   start() {
     for (const p of this.players) { p.score = 0; p.ready = false; }
     this.round = 0; this.winner = null; this.winners = [];
+    if (this.game === "fighter") {
+      this.fight = this.createFight();
+      this.fight.join(); this.fight.join();
+      this.phase = "fighter"; this.event("start", { game: this.game }); return;
+    }
     this.phase = "countdown"; this.deadline = this.now() + this.cfg.countdownMs;
     this.event("start", { game: this.game, players: this.slots() });
   }
@@ -200,6 +207,18 @@ export class PartyRoom {
     if (!msg || typeof msg !== "object") throw new PartyError("invalid_request");
     const g = this.game && this.cfg.games[this.game];
 
+    if (this.fight) {
+      if (msg.matchId !== this.fight.matchId) throw new PartyError("wrong_match");
+      if (msg.t === "fighter_exit") { this.toLobby(); return; }
+      if (!["fighter_pick", "fighter_move"].includes(msg.t)) throw new PartyError("invalid_request");
+      const pick = msg.t === "fighter_pick";
+      const player = this.fight.players[this.players.indexOf(p)];
+      try {
+        this.fight.command(player, { ...msg, expectedRevision: pick ? this.fight.revision : msg.expectedRevision,
+          type: pick ? "select_fighter" : "move" });
+      } catch (error) { throw new PartyError(error.code || "invalid_request"); }
+      this.bump(); return;
+    }
     if (this.game === "quickdraw" && msg.t === "tap") {
       if (this.out[s]) return;
       if (this.phase === "wait") {           // tapped early: out for this round
@@ -485,6 +504,7 @@ export class PartyRoom {
     const t = this.now(), me = forId && this.player(forId), g = this.game && this.cfg.games[this.game];
     return {
       t: "state", rev: this.rev, game: this.game, phase: this.phase, round: this.round,
+      ...(this.fight ? { fight: this.fight.state() } : {}),
       firstTo: g ? g.firstTo : null, kind: g ? g.kind : null,
       remainingMs: ["countdown", "pull", "pick", "round_end", "turn"].includes(this.phase) ? Math.max(0, Math.round(this.deadline - t)) : null,
       you: me ? me.slot : null, host: this.host() ? this.host().slot : null,

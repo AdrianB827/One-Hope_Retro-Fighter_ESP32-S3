@@ -9,7 +9,7 @@
 :root { --ink: #0a0626; --pink: #ff4fd8; --cyan: #4ff3ff; --gold: #ffd76b; --led: #b04cff; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; background: radial-gradient(circle at 50% 30%, #2a1660, var(--ink) 70%); color: #fff;
-  font-family: "Press Start 2P", monospace; overflow: hidden; user-select: none; }
+  font-family: "Press Start 2P", monospace; overflow-x: hidden; overflow-y: auto; user-select: none; }
 .wrap { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
   padding: max(24px, env(safe-area-inset-top)) 22px max(24px, env(safe-area-inset-bottom)); text-align: center; }
 .cart { width: 92px; height: 112px; background: #2b2d3a; border: 4px solid #05030f; position: relative; image-rendering: pixelated;
@@ -50,8 +50,11 @@ summary::-webkit-details-marker { display: none; }
   <button class="btn alt" id="online">PLAY ONLINE<small>ANYONE, ANYWHERE · PUBLIC SERVER</small></button>
   <button class="btn alt" id="local">PLAY ON THIS PHONE<small>SAME-SCREEN, NO CARTRIDGE NEEDED</small></button>
   <details id="dev">
-    <summary>▸ ONLINE / LAPTOP SERVER</summary>
-    <div class="row"><input id="host" inputmode="url" autocomplete="off" placeholder="one-hope.onrender.com"><button id="go">GO</button></div>
+    <summary class="btn alt">JOIN COMPUTER PARTY</summary>
+    <p>Which address is on the computer screen?</p>
+    <p><button id="publicParty">Public One Hope server</button> <button id="cartParty">OneHope cartridge (192.168.4.1)</button></p>
+    <label for="host">Or enter the computer’s LAN address or invite link</label>
+    <div class="row"><input id="host" inputmode="url" autocomplete="off" placeholder="192.168.1.20:8080"><button id="go">JOIN</button></div>
     <button class="forget" id="forget">FORGET SAVED HOST</button>
   </details>
   <div class="ver" id="ver"></div>
@@ -65,15 +68,34 @@ window.onAppStatus = s => {
   const defaults = { idle: "Power on the cartridge, then join its Wi-Fi.", connected: "Connected!", searching: "Searching…", error: "Something went wrong." };
   $("msg").textContent = s.message || defaults[s.status] || "";
   $("join").disabled = s.status === "searching";
-  if (s.host && !$("host").value) $("host").value = s.host.replace(/^https?:\/\//, "").replace(/\/$/, "");
+  if (s.host && !$("host").value) $("host").value = s.host;
   $("forget").style.display = s.host ? "" : "none";
   $("ver").textContent = "APP v" + (s.version || "?") + (s.canAutoJoin ? "" : " · JOIN ONEHOPE WI-FI IN SETTINGS FIRST");
 };
-$("join").onclick = () => { tap(30); app ? app.connectCartridge() : location.href = "http://192.168.4.1/"; };
+$("join").onclick = () => { tap(30); app ? app.joinCartridgeParty() : location.href = "http://192.168.4.1/"; };
 const ONLINE = "https://one-hope-43012481156.us-central1.run.app/";
 $("online").onclick = () => { tap(30); app ? app.useHost(ONLINE) : location.href = ONLINE; };
 $("local").onclick = () => { tap(30); app ? app.playOnThisPhone() : location.href = "game/index.html"; };
-$("go").onclick = () => { tap(30); app && app.useHost($("host").value); };
+function joinComputer(raw) {
+  try {
+    const text = raw.trim();
+    if (!text) throw Error();
+    const explicit = /^https?:\/\//i.test(text);
+    const lan = /^\d+\.\d+\.\d+\.\d+(?:[:/?#]|$)/.test(text);
+    const url = new URL(explicit ? text : (lan ? "http://" : "https://") + text);
+    if (!["http:", "https:"].includes(url.protocol) || url.username || url.password ||
+        ["localhost","127.0.0.1","[::1]"].includes(url.hostname)) throw Error();
+    if (url.hostname === "192.168.4.1" && !url.port) { $("join").click(); return; }
+    if (lan && !explicit && !url.port) url.port = "8080";
+    url.searchParams.set("join", "");
+    url.hash = "";
+    tap(30); if (app) app.useHost(url.href); else location.href = url.href;
+  } catch { $("msg").textContent = "Enter the LAN address or game link shown on the computer."; }
+}
+$("publicParty").onclick = () => joinComputer(ONLINE);
+$("cartParty").onclick = () => $("join").click();
+$("go").onclick = () => joinComputer($("host").value);
+$("host").onkeydown = e => { if (e.key === "Enter") $("go").click(); };
 $("forget").onclick = () => { tap(20); app && app.forgetHost(); };
 if (app) window.onAppStatus(JSON.parse(app.status()));
 </script>

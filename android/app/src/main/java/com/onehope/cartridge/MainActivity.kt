@@ -104,15 +104,14 @@ class MainActivity : ComponentActivity() {
             override fun handleOnBackPressed() {
                 when {
                     web.url == LAUNCHER_URL -> finish()
-                    web.canGoBack() -> web.goBack()
+                    // Back from any game returns directly to the party cartridge launcher.
                     else -> showLauncher("idle", "")
                 }
             }
         })
 
-        val host = prefs().getString("host", null)
         if (savedInstanceState != null) web.restoreState(savedInstanceState)
-        else if (!host.isNullOrBlank()) loadGame(host) else showLauncher("idle", "")
+        else showLauncher("idle", "")
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -275,7 +274,7 @@ class MainActivity : ComponentActivity() {
         }
         val afterScheme = url.substringAfter("://")
         if (isLocalIp && !afterScheme.substringBefore("/").contains(":")) url = url.replaceFirst(afterScheme.substringBefore("/"), afterScheme.substringBefore("/") + ":8080")
-        if (!url.endsWith("/")) url += "/"
+        if (!url.contains("?") && !url.contains("#") && !url.endsWith("/")) url += "/"
         return url
     }
 
@@ -289,6 +288,35 @@ class MainActivity : ComponentActivity() {
 
         @JavascriptInterface
         fun connectCartridge() = runOnUiThread { this@MainActivity.connectCartridge() }
+
+        @JavascriptInterface
+        fun joinCartridgeParty() = runOnUiThread {
+            val wifi = connectivity.allNetworks.filter {
+                connectivity.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
+            }
+            showLauncher("searching", "Opening the cartridge lobby…")
+            Thread {
+                val cartridge = wifi.firstOrNull { network ->
+                    runCatching {
+                        val connection = network.openConnection(java.net.URL(CARTRIDGE_URL + "cartridge.json")) as java.net.HttpURLConnection
+                        try {
+                            connection.connectTimeout = 1200
+                            connection.readTimeout = 1200
+                            connection.instanceFollowRedirects = false
+                            connection.useCaches = false
+                            connection.inputStream.bufferedReader().use { JSONObject(it.readText()).optString("chip") == "ESP32-S3" }
+                        } finally { connection.disconnect() }
+                    }.getOrDefault(false)
+                }
+                runOnUiThread {
+                    if (isDestroyed || status != "searching" || web.url != LAUNCHER_URL) return@runOnUiThread
+                    if (cartridge != null && connectivity.bindProcessToNetwork(cartridge)) {
+                        boundNetwork = cartridge
+                        loadGame(CARTRIDGE_URL)
+                    } else connectCartridge()
+                }
+            }.start()
+        }
 
         @JavascriptInterface
         fun playOnThisPhone() = runOnUiThread { releaseWifi(); loadGame(BUNDLED_GAME_URL) }

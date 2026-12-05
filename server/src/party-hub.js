@@ -1,3 +1,4 @@
+import { Match } from './match.js';
 import { WebSocket, WebSocketServer } from 'ws';
 import { PartyRoom, PartyError, PARTY_CONFIG } from '../../party/party-rules.js';
 
@@ -14,7 +15,7 @@ export function createLedSink({ url = process.env.LED_URL, log = console.log } =
 
 /** One room, attached to the existing HTTP server. Rules remain owned by PartyRoom. */
 export function attachPartyHub(server, {
-  room = new PartyRoom(), setLed = createLedSink(), disconnectMs = 30000,
+  room = new PartyRoom({ createFight: () => new Match() }), setLed = createLedSink(), disconnectMs = 30000,
   reportError = error => console.error('Party hub:', error.message),
 } = {}) {
   // Enforce the 1 KiB application limit below. ws's maxPayload closes the socket,
@@ -102,9 +103,10 @@ export function attachPartyHub(server, {
         switch (message.t) {
           case 'pick':
             // Reject inherited property names before passing a game ID to the rules.
-            if (typeof message.game !== 'string' || !Object.hasOwn(PARTY_CONFIG.games, message.game)) throw new PartyError('unknown_game');
+            if (typeof message.game !== 'string' || (message.game !== 'fighter' && !Object.hasOwn(PARTY_CONFIG.games, message.game))) throw new PartyError('unknown_game');
             room.pick(id, message.game); break;
           case 'ready': room.ready(id); break;
+          case 'fighter_pick': case 'fighter_move': case 'fighter_exit':
           case 'tap': case 'throw': case 'mash':
           case 'drop': case 'move': case 'stick': case 'turn': case 'fire':   // party pack v2 games (rules validate the values)
             if (message.t === 'mash' && !Number.isFinite(message.n)) throw new PartyError('invalid_request');

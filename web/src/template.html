@@ -450,7 +450,7 @@ body.qd-go #scene{filter:brightness(1.8) saturate(.4)}
 .namebox label{font-size:9px;color:var(--gold)}.namebox input{width:min(320px,80vw);padding:14px;font:12px var(--pixel);color:#fff;background:#0a0626;border:3px solid #5d8dff;text-align:center}
 .namebox .btn{min-width:min(320px,80vw)}.namebox small{font-size:7px;line-height:1.7;color:var(--text-3);max-width:340px}
 .hp-msg.big{font-size:11px;line-height:2}.hp-msg b{font-weight:400;color:#fff}
-#party.bigscreen .pt-controls{display:none}#party.bigscreen .pt-quit{display:none}
+#party.bigscreen .pt-controls{display:none}
 #party.controller #arena{display:none}
 #party.controller.arena-game .pt-center{bottom:auto;top:30%}
 .ctl-note{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);text-align:center;font-size:10px;color:#fff;display:flex;flex-direction:column;gap:10px;pointer-events:none;
@@ -669,6 +669,12 @@ body.qd-go #scene{filter:brightness(1.8) saturate(.4)}
     <div class="sel-detail orn" id="selDetail"><span class="gem t"></span><span class="gem l"></span><span class="gem r"></span><div id="selDetailIn"></div></div>
     <div class="sel-actions"><button class="btn orn" id="selBack">Back</button><button class="btn orn" id="cpuToggle">2-Player Mode</button><button class="btn orn sel" id="selLock">Lock In</button></div>
     <div class="sel-keys">ARROWS CHOOSE · ENTER LOCK IN · ESC BACK</div>
+  </div></div>
+</section>
+
+<section id="fighterWaiting" class="screen" aria-label="Party fighter selection">
+  <div class="dialog-wrap"><div class="dialog orn"><h2 class="chrome">Choose Your Fighters</h2>
+    <p id="partyPicks" role="status"></p><button class="btn orn" id="fightBack">Party Hub</button>
   </div></div>
 </section>
 
@@ -1545,7 +1551,7 @@ const Select = {
     if (this.mode === "local" && this.step === 1) { this.step = 2; Sound.sfx("buff"); this.render(); return; }
     Sound.sfx("buff"); this.onDone?.(this.picks);
   },
-  back() { Sound.sfx("back"); if (this.mode === "local" && this.step === 2) { this.step = 1; delete this.picks[1]; this.render(); } else Hub.open(Hub.mode || "local"); },
+  back() { Sound.sfx("back"); if (this.mode === "party") return PartyFight.exit(); if (this.mode === "local" && this.step === 2) { this.step = 1; delete this.picks[1]; this.render(); } else Hub.open(Hub.mode || "local"); },
 };
 $("#selRoster").addEventListener("click", e => { const b = e.target.closest("[data-pick]"); if (!b) return; const i = +b.dataset.pick; if (i === Select.idx) Select.lock(); else { Select.idx = i; Sound.sfx("move"); Select.render(); } });
 $("#selLock").addEventListener("click", () => Select.lock());
@@ -1582,11 +1588,12 @@ function qrSvg(text, px = 200) {
     return `<svg class="qr" viewBox="0 0 ${size} ${size}" width="${px}" height="${px}" shape-rendering="crispEdges" role="img" aria-label="QR code"><rect width="${size}" height="${size}" fill="#fff"/><path d="${d}" fill="#0a0626"/></svg>`; }
   catch { return ""; }
 }
-function joinUrl() { return location.origin + location.pathname.replace(/\/play\/?$/, "/") + "?join"; }
+function joinUrl() { if (Cartridge.info) return "http://192.168.4.1/?join"; return location.origin + location.pathname.replace(/\/play\/?$/, "/") + "?join"; }
 function qrBlock(big) {
   const onCartridge = !!Cartridge.info, wifi = Cartridge.info && { ssid: Cartridge.info.ssid, pass: Cartridge.info.pass };   // the cartridge tells us its Wi-Fi so phones can scan straight onto it
   const size = big ? Math.min(260, Math.round(innerHeight * .32)) : 170;
-  const join = `<figure>${qrSvg(joinUrl(), size)}<figcaption>${onCartridge ? "2 · " : ""}SCAN TO JOIN<br><b>${esc(location.host)}</b></figcaption></figure>`;
+  if (["localhost","127.0.0.1","[::1]"].includes(location.hostname)) return "<p>Open the LAN client address printed by the server on this computer to show a phone-accessible QR code.</p>";
+  const join = `<figure>${qrSvg(joinUrl(), size)}<figcaption>${onCartridge ? "2 · " : ""}OPEN GAME IN BROWSER<br><b>${esc(joinUrl())}</b></figcaption></figure>`;
   const net = onCartridge && wifi ? `<figure>${qrSvg(`WIFI:T:WPA;S:${wifi.ssid};P:${wifi.pass};;`, size)}<figcaption>1 · SCAN FOR WI-FI<br><b>${esc(wifi.ssid)}</b></figcaption></figure>` : "";
   return `<div class="qrs ${big ? "big" : ""}">${net}${join}</div>`;
 }
@@ -1635,7 +1642,7 @@ const PhoneHost = {
 const Referee = {
   ws: null, room: null, timer: 0, rev: 0, led: "", ids: new Set(), gone: new Map(),
   begin(ws, hello, headless = false) {
-    this.stop(); this.ws = ws; this.room = new PartyRoom(); this.fights = new CartridgeFightHost((id, event) => this.to(id, event)); this.rev = 0; this.headless = headless;
+    this.stop(); this.ws = ws; this.room = new PartyRoom({ createFight: () => new CartridgeMatch() }); this.fights = new CartridgeFightHost((id, event) => this.to(id, event)); this.rev = 0; this.headless = headless;
     for (const p of hello.players || []) this.on({ t: "join", id: p.id, name: p.name });
     this.timer = setInterval(() => { this.room.tick(); this.publish(); }, 30);
     this.slow = setInterval(() => this.publish(true), 500);
@@ -1702,8 +1709,9 @@ const Hub = {
   back() { if (this.mode === "tutorial") this.open("local"); else { Party.disconnect(); Menu.open(); } },
   open(mode) {
     if (mode === "local") Lighting.release();
+    $("#hubBack").textContent = mode === "party" ? "Leave Lobby" : "Back";
     this.mode = mode; this.idx = 0; Screens.show("hub"); BattleArt.setScene("default"); R.setGap(null); R.setMode("menu"); R.setRope(null); Sound.music("select");
-    if (mode === "party") { if (!Party.role && !this.askedName && !(settings.name || "").trim()) { this.askName(); return; } Party.connect(); } else { Party.disconnect(); Party.role = null; }
+    if (mode === "party") { if (!Party.role && !this.askedName) { this.askName(); return; } Party.connect(); } else { Party.disconnect(); Party.role = null; }
     this.render();
   },
   askName() {
@@ -1718,7 +1726,7 @@ const Hub = {
   },
   card(id, i) {
     const on = i === this.idx, s = Party.s, picked = this.mode === "party" && s?.game === id;
-    if (id === "fighter") return `<button class="hub-card orn featured ${on ? "sel" : ""}" data-game="fighter"><span class="art"></span><span class="badge">FEATURED</span>
+    if (id === "fighter") return `<button class="hub-card orn featured ${on ? "sel" : ""}" data-game="fighter"><span class="art"></span><span class="badge">${picked ? "PICKED" : "FEATURED"}</span>
       <span class="ic"><img src="${Select.img("jayden", "attack", 3)}" alt=""><img src="${Select.img("lysander", "attack", 3)}" alt="" style="transform:scaleX(-1)"></span>
       <span style="display:flex;flex-direction:column;gap:8px"><span class="nm chrome">Retro Fighter</span><span class="rl">Pick a fighter and battle turn by turn. 5 fighters, 20 moves, a signature move each.</span><span class="tg">1V1 · TURN-BASED · ${this.mode === "party" ? "TWO PHONES" : "SAME SCREEN"}</span></span></button>`;
     if (id === "tutorial" || this.mode === "tutorial") {
@@ -1752,9 +1760,9 @@ const Hub = {
     else if (Party.status === "offline") msg = window.OneHopeApp
       ? `<span class="hp-msg err">Not connected to a cartridge. <button class="btn orn sel" id="hubAppJoin" style="margin-top:10px">Join Cartridge</button></span>`
       : `<span class="hp-msg err">No cartridge hub found here. Join the OneHope Wi-Fi, or play Retro Fighter below.</span>`;
-    else if (Party.role === "screen") msg = `${qrBlock(true)}<span class="hp-msg big">Scan with your phone camera to join. Up to 4 players.<br>${s?.game ? `${esc(PARTY_CONFIG.games[s.game].name)}: everyone presses Ready.` : `Player ${s?.host || 1} picks the game on their phone.`}</span>`;
+    else if (Party.role === "screen") msg = `${qrBlock(true)}<span class="hp-msg big">Scan with your phone camera to join. Up to 4 players.<br>${s?.game ? `${esc(s.game === "fighter" ? "Retro Fighter" : PARTY_CONFIG.games[s.game].name)}: everyone presses Ready.` : `Player ${s?.host || 1} picks the game on their phone.`}</span>`;
     else if (!s?.game) msg = `<span class="hp-msg">${s?.you === s?.host ? "<b>You pick the game.</b> Tap one below. Up to 4 players can join." : `Waiting for <b>${esc(s?.players.find(p => p.slot === s.host)?.name || "Player 1")}</b> to pick a game…`}</span>`;
-    else msg = `<span class="hp-msg">${esc(PARTY_CONFIG.games[s.game].name)}: ${s.players.length < 2 ? "waiting for a second player…" : `${s.players.length} players · everyone presses Ready.`}</span>`;
+    else msg = `<span class="hp-msg">${esc(s.game === "fighter" ? "Retro Fighter" : PARTY_CONFIG.games[s.game].name)}: ${s.players.length < 2 ? "waiting for a second player…" : `${s.players.length} players · everyone presses Ready.`}</span>`;
     const n = Math.max(2, Math.min(4, (s?.players.length || 0) + 1));
     $("#hubPartyIn").innerHTML = `${[1, 2, 3, 4].slice(0, n).map(chip).join("")}<span class="hp-led" style="--led:${s?.led || "#1a2b6b"}"><i></i>CARTRIDGE</span>${msg}`;
     if (Party.status === "online" && Party.role !== "screen") { $("#hubPartyIn").insertAdjacentHTML("beforeend", `<button class="btn orn invite" id="hubInvite">${this.showQr ? "Hide QR" : "Invite: show QR"}</button>${this.showQr ? qrBlock(false) : ""}`);
@@ -1770,8 +1778,7 @@ const Hub = {
     if (this.mode === "tutorial") {
       return Battle.startLocal({1:id === "game" ? "jayden" : id, 2:id === "lysander" ? "jayden" : "lysander"}, id);
     }
-    if (id === "fighter") {
-      if (this.mode === "party") return Select.open("online", picks => { Connect.wanted = picks[1]; Connect.open(); });
+    if (id === "fighter" && this.mode === "local") {
       return Select.open("local", picks => Battle.startLocal(picks));
     }
     if (this.mode === "local") { if (!ONE_SCREEN.includes(id)) return toast(`${PARTY_CONFIG.games[id].name} is a phones game: each player uses their own phone. Use Party Mode.`); return Party.startLocal(id); }
@@ -1786,6 +1793,41 @@ $("#hubBack").addEventListener("click", () => { Sound.sfx("back"); Hub.back(); }
 $("#hubReady").addEventListener("click", () => { Sound.sfx("select"); Party.send({ t: "ready" }); });
 
 /* --- Party games: same-screen runs PartyRoom here; two phones talk to the cartridge over /ws --- */
+const PartyFight = {
+  matchId: null, session: null, seq: 0,
+  send(t, fields = {}) {
+    Party.send({ t, matchId: this.matchId, requestId: "party-" + Date.now() + "-" + ++this.seq, ...fields });
+  },
+  exit() { this.send("fighter_exit"); },
+  show(s) {
+    const state = s.fight, me = s.players.findIndex(p => p.slot === s.you) + 1;
+    if (this.matchId && this.matchId !== state.matchId) this.clear();
+    this.matchId = state.matchId;
+    if (state.phase === "lobby") {
+      if (me && !state.players[me - 1].fighterId) {
+        if (Screens.current !== "select") Select.open("party", picks => this.send("fighter_pick", { fighterId: picks[1] }));
+      } else {
+        Screens.show("fighterWaiting");
+        $("#partyPicks").textContent = state.players.map((p,i) => s.players[i].name + ": " + (p.fighterId ? F(p.fighterId).short : "choosing…")).join(" · ");
+        $("#fightBack").hidden = !me;
+      }
+      return;
+    }
+    if (!this.session) {
+      this.session = { state, playerId: me, command: ({ moveId }) => this.send("fighter_move", { moveId, expectedRevision: this.session.state.revision }) };
+      Battle.startOnline(this.session);
+    } else if (this.session.state.revision !== state.revision) {
+      this.session.state = state; this.session.onState?.(state);
+    }
+  },
+  clear() {
+    this.matchId = null; this.session = null; Battle.session = null; Battle.gen++; Battle.over = true;
+    Battle.setDanger(false); document.body.classList.remove("ko"); R.slowmo(1);
+    $$(".victory,.vs,.banner").forEach(n => n.remove()); $("#coach").classList.remove("on");
+  }
+};
+$("#fightBack").onclick = () => PartyFight.exit();
+
 const Party = {
   mode: null, role: null, room: null, loop: null, ws: null, tapLog: {}, sinking: false,
   riverHalf() { const sc = BattleArt.scenes.jungle, r = BattleArt.el.getBoundingClientRect(); return r.width ? (sc.river * r.width) / R.scale() : 30; }, status: "idle", s: null, seenSeq: 0, lastCount: null, mash: { 1: 0, 2: 0 }, flushT: null, retry: 0,
@@ -1797,6 +1839,7 @@ const Party = {
     this.room = new PartyRoom({ config: cfg }); this.secret = { turn: 1, open: false };
     this.room.join("p1", "Player 1"); this.room.join("p2", "Player 2"); this.room.pick("p1", game); this.room.ready("p1"); this.room.ready("p2");
     this.loop = setInterval(() => { this.flush(); if (this.room.tick()) this.apply(this.room.snapshot()); }, 30);
+    $("#ptQuit").textContent = "Games";
     this.s = this.room.snapshot(); Lighting.party(this.s); this.enter(); this.render(null);
   },
   connect() {
@@ -1807,19 +1850,22 @@ const Party = {
     let ws; try { ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`); } catch { this.status = "offline"; Hub.render(); return; }
     this.ws = ws; const failT = setTimeout(() => { if (this.status === "connecting") { this.status = "offline"; Hub.render(); try { ws.close(); } catch {} } }, 3500);
     ws.onopen = () => ws.send(JSON.stringify(this.role === "screen" ? { t: "hello", role: "screen", id: "screen-" + this.id() } : { t: "hello", id: this.id(), name: (settings.name || "").trim() || "" }));
-    ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch { return; }
+    ws.onmessage = e => { if (this.ws !== ws) return; let m; try { m = JSON.parse(e.data); } catch { return; }
       if (m.t === "fightState") { Connect.session?.receiveState?.(m.state); return; }
       if (m.t === "fightReply") { Connect.session?.receive?.(m); return; }
       if (m.t === "state") { clearTimeout(failT); this.status = "online"; this.retry = 0; this.apply(m); }
       else if (m.t === "relay") { clearTimeout(failT); this.status = "online"; this.retry = 0; Referee.begin(ws, m); }   // on the cartridge: this big screen runs the rules
       else if (Referee.ws === ws && (m.t === "join" || m.t === "msg" || m.t === "left")) Referee.on(m);
       else if (m.t === "error") { if (m.code === "no_screen") { this.status = "online"; this.noScreen = true; clearTimeout(failT); Hub.render(); if (this.role !== "screen") PhoneHost.maybeStart(); return; }
-        toast({ room_full: "This party is full (4 players).", host_only: "Player 1 picks the game.", game_running: "A game is already running. Wait for the next one.", screen_only: "The big screen only watches." }[m.code] || `Cartridge said: ${m.code}`); } };
+        if (this.s?.fight && !Battle.animating) { Battle.busy = false; if (Screens.current === "battle") Battle.renderPanel(); }
+        toast({ fighter_two_players: "Retro Fighter needs exactly two players. Extra devices can join as big screens.", room_full: "This party is full (4 players).", host_only: "Player 1 picks the game.", game_running: "A game is already running. Wait for the next one.", screen_only: "The big screen only watches." }[m.code] || `Cartridge said: ${m.code}`); } };
     ws.onclose = () => { clearTimeout(failT); if (this.ws !== ws) return; Lighting.error(true); this.ws = null;
       if (this.mode === "party" && this.retry < 5) { this.status = "connecting"; this.retry++; Hub.render(); setTimeout(() => this.mode === "party" && !this.ws && this.connect(), 1200); }
       else { this.status = "offline"; Hub.render(); } };
   },
   disconnect() {
+    if (PartyFight.matchId) PartyFight.clear();
+    Hub.askedName = false; this.role = null; this.retry = 0;
     Lighting.release(); Referee.stop(); PhoneHost.stop(); this.noScreen = false;
     clearInterval(this.loop); this.loop = null; this.room = null; clearInterval(this.flushT); this.flushT = null;
     if (this.ws) { const w = this.ws; this.ws = null; try { if (w.readyState === 1) w.send(JSON.stringify({ t: "leave" })); w.close(); } catch {} }
@@ -1833,6 +1879,14 @@ const Party = {
   flush() { for (const n of [1, 2]) if (this.mash[n]) { const k = this.mash[n]; this.mash[n] = 0; this.send({ t: "mash", n: k }, n); } },
   /* ---- state → screen ---- */
   apply(s) {
+    if (s.fight) {
+      this.s = s;
+      PartyFight.show(s);
+      return;
+    }
+    if (PartyFight.matchId) {
+      PartyFight.clear(); this.s = s; Hub.open("party"); return;
+    }
     if (s.phase === "lobby" && ["select","connect","battle","menu"].includes(Screens.current)) { this.s = s; return; }
     if (this.mode === "local" || this.role === "screen" || (!s.screens && s.you === s.host)) {
       Lighting.party(s);
@@ -1850,6 +1904,7 @@ const Party = {
     if (Screens.current === "party") this.render(prev);
   },
   enter() {
+    $("#ptQuit").textContent = this.mode === "party" ? "Leave Party" : "Games";
     Screens.show("party"); $("#party").dataset.game = this.s?.game || ""; BattleArt.setScene({ quickdraw: "western", tug: "jungle", rps: "neon", connect4: "neon", hockey: "neon", curve: "neon", tanks: "default", sumo: "jungle" }[this.s?.game] || "default");
     $("#party").classList.toggle("arena-game", Arena.is(this.s?.game)); $("#party").classList.toggle("crowd", (this.s?.players.length || 2) > 2);
     $("#party").classList.toggle("bigscreen", this.role === "screen"); this.syncController();
@@ -1861,7 +1916,7 @@ const Party = {
     this.buildControls();
   },
   me() { return this.mode === "local" ? null : this.s?.you; },
-  controller() { return this.mode === "party" && this.role !== "screen" && !!this.s?.screens; },
+  controller() { return this.mode === "party" && this.role !== "screen" && !!this.s?.screens && !["connect4", "hockey"].includes(this.s.game); },
   syncController() { const on = this.controller(); $("#party").classList.toggle("controller", on); $("#ctlNote").classList.toggle("hidden", !on);
     if (on) { const C = PARTY_CONFIG.colors, me = this.s?.you; $("#ctlNote").style.setProperty("--c", C[me] || "#fff"); $("#ctlNote").innerHTML = `<b>PLAYER ${me}</b> · ${esc(this.s?.players.find(p => p.slot === me)?.name || "")}<span>WATCH THE BIG SCREEN</span>`; } },
   fighterIds() { return Arena.is(this.s?.game) ? [] : FIGHTER_IDS.slice(0, Math.max(2, this.s?.players.length || 2)); },
@@ -2059,7 +2114,7 @@ const Party = {
     ov.querySelector("[data-x=games]").onclick = () => { Sound.sfx("select"); ov.remove(); if (this.mode === "local") { this.disconnect(); Hub.open("local"); } else { if (s.you === s.host) this.send({ t: "pick", game: s.game }); Hub.open("party"); } };
     ov.querySelector("[data-x=menu]").onclick = () => { ov.remove(); this.disconnect(); Menu.open(); };
   },
-  quit() { Arena.stop(); clearInterval(this.paceT); this.sinking = false; $("#rpsCards").innerHTML = ""; $("#secretCurtain").classList.remove("on"); this.shooting = false; $$(".victory").forEach(n => n.remove()); R.setRope(null); R.setGroundCapPx(null); if (this.mode === "local") { this.disconnect(); Hub.open("local"); } else { this.send({ t: "leave" }); this.disconnect(); Hub.open("party"); } },
+  quit() { Arena.stop(); clearInterval(this.paceT); this.sinking = false; $("#rpsCards").innerHTML = ""; $("#secretCurtain").classList.remove("on"); this.shooting = false; $$(".victory").forEach(n => n.remove()); R.setRope(null); R.setGroundCapPx(null); if (this.mode === "local") { this.disconnect(); Hub.open("local"); } else { this.disconnect(); Menu.open(); } },
   /* ---- input ---- */
   tap(n) {
     const s = this.s; if (!s) return;
@@ -2311,7 +2366,7 @@ const Connect = {
     const others = s.players.filter(p => p.id !== this.session.playerId);
     this.status(others.length ? `Player ${others[0].id} joined. Waiting for their fighter…` : `You are Player ${this.session.playerId}. Waiting for an opponent…`);
   },
-  async back() { Sound.sfx("back"); if (this.session) { await this.session.leave(); this.session = null; } Menu.open(); },
+  async back() { Sound.sfx("back"); if (this.session) { await this.session.leave(); this.session = null; } Party.disconnect(); Menu.open(); },
 };
 $("#cxJoin").addEventListener("click", () => { Sound.sfx("select"); Connect.join(); });
 $("#cxBack").addEventListener("click", () => Connect.back());
@@ -2344,6 +2399,7 @@ const Battle = {
     const g = this.gen; await this.intro(); if (g !== this.gen) return;
     session.onState = s => this.onOnlineState(s);
     this.busy = false; this.render(); await this.announceTurn();
+    if (session.state.phase === "finished" && session.state.revision === this.view.revision) return this.victory();
     this.onOnlineState(session.state); // catch anything that changed during the intro
   },
   reset(mode) {
@@ -2626,7 +2682,7 @@ const Battle = {
   },
   connectionLost(text) {
     Lighting.error(true);
-    if (this.over) return; this.over = true; this.session?.stop();
+    if (this.over) return; this.over = true; this.session?.stop?.();
     const v = document.createElement("div"); v.className = "victory defeat";
     v.innerHTML = `<div class="inner"><h2 style="font-size:clamp(44px,8vw,96px)"><span class="chrome">Disconnected</span></h2><div class="plate orn"><div class="who">${esc(text)}</div></div>
       <div class="row" style="animation-delay:.2s"><button class="btn orn sel" data-x="reset">Reset Match</button><button class="btn orn" data-x="menu">Main Menu</button></div></div>`;
@@ -2836,7 +2892,7 @@ const Battle = {
 
   /* --- victory --- */
   async victory() {
-    if (this.over) return; this.over = true; this.busy = true; this.session?.stop(); const g = this.gen;
+    if (this.over) return; this.over = true; this.busy = true; this.session?.stop?.(); const g = this.gen;
     const w = this.view.winner, wSide = w - 1, lSide = 1 - wSide;
     const W = R.fighter(wSide), L = R.fighter(lSide);
     this.setDanger(false); $("#coach").classList.remove("on");
@@ -2845,7 +2901,7 @@ const Battle = {
     L.pose = "defeated"; L.alpha = .85; W.pose = "victory";
     this.render(); this.flash(); R.shake(6); R.hitstop(220);
     const wf = F(this.view.players[wSide].fighterId);
-    const youLost = this.cpu ? w !== 1 : this.mode === "online" && this.me !== w;
+    const youLost = this.cpu ? w !== 1 : this.mode === "online" && !!this.me && this.me !== w;
     Sound.sfx(youLost ? "defeat" : "victory"); Sound.music("victory"); if (this.mode === "local" || this.me === 1) {
       const loss = this.cpu && youLost;
       Lighting.set(loss ? "loss" : "win", F(this.view.players[loss ? 0 : wSide].fighterId).led);
@@ -2874,7 +2930,7 @@ const Battle = {
     ov.innerHTML = `<div class="rays"></div><div class="inner">
       <h2 aria-label="${word}">${[...word].map((c, i) => `<span class="chrome" style="animation-delay:${i * 70}ms">${c}</span>`).join("")}</h2>
       <div class="plate orn"><span class="gem l"></span><span class="gem r"></span><span class="gem b"></span>
-        <div class="who"><b>Player ${w}</b> · ${esc(wf.name)} wins${this.mode === "online" ? (youLost ? "" : " · that's you!") : "!"}</div>
+        <div class="who"><b>Player ${w}</b> · ${esc(wf.name)} wins${this.mode === "online" ? (this.me === w ? " · that's you!" : "") : "!"}</div>
         ${closeHtml}${nearHtml}
         <div class="vstats">
           <div><b>${st.big ? st.big.v : 0}</b><span>Biggest hit${st.big ? ` · ${esc(st.big.move)}` : ""}</span></div>
@@ -2882,14 +2938,22 @@ const Battle = {
           <div><b>${lowHp} HP</b><span>Winner's closest call</span></div>
         </div>
         <div class="seriesline">Series · ${esc(F(this.pairIds()[0]).short)} <b>${this.series[1]} – ${this.series[2]}</b> ${esc(F(this.pairIds()[1]).short)}</div></div>
-      <div class="row"><button class="btn orn sel" data-x="again">${againLabel}</button>${this.mode === "local" ? `<button class="btn orn" data-x="fighters">Fighters</button>` : ""}<button class="btn orn" data-x="menu">Main Menu</button></div>
+      <div class="row"><button class="btn orn sel" data-x="again">${againLabel}</button>${this.mode === "local" ? `<button class="btn orn" data-x="fighters">Fighters</button>` : ""}<button class="btn orn" data-x="menu">${this.mode === "local" ? "Games" : "Main Menu"}</button></div>
       <div class="keys">${this.mode === "local" ? "ENTER OR R · REMATCH &nbsp;&nbsp; ESC · MENU" : "ESC · MENU"}</div></div>`;
+    if (PartyFight.matchId) {
+      ov.querySelector("[data-x=again]").hidden = true;
+      const back = ov.querySelector("[data-x=menu]");
+      back.textContent = this.me ? "Party Hub" : "Waiting for players";
+      back.disabled = !this.me;
+      ov.querySelector(".keys").textContent = "";
+    }
     document.body.appendChild(ov);
     ov.querySelector("[data-x=again]").onclick = () => this.again();
     ov.querySelector("[data-x=menu]").onclick = () => this.quit();
     ov.querySelector("[data-x=fighters]")?.addEventListener("click", () => { Sound.sfx("select"); $$(".victory").forEach(n => n.remove()); document.body.classList.remove("ko"); R.slowmo(1); this.gen++; Select.open("local", p => this.startLocal(p)); });
   },
   async again() {
+    if (PartyFight.matchId) return PartyFight.exit();
     Sound.sfx("select");
     if (this.mode === "local") return this.startLocal();
     document.body.classList.remove("ko"); R.slowmo(1);
@@ -2897,11 +2961,12 @@ const Battle = {
     $$(".victory").forEach(n => n.remove()); Connect.open(); Connect.status("Match reset. Both players press Join Match.");
   },
   async quit() {
+    if (PartyFight.matchId) return PartyFight.exit();
     document.body.classList.remove("ko"); R.slowmo(1);
     $$(".victory,.vs,.banner").forEach(n => n.remove());
     this.setDanger(false); $("#coach").classList.remove("on"); this.series = { 1: 0, 2: 0, mode: null };
     if (this.session) { await this.session.leave(); this.session = null; }
-    this.over = true; this.gen++; Menu.open();
+    this.over = true; this.gen++; if (this.mode === "local") Hub.open(this.lesson ? "tutorial" : "local"); else { Party.disconnect(); Menu.open(); }
   },
 };
 // tiny wrappers so VFX lambdas can draw lines/discs on the main canvas

@@ -26,6 +26,15 @@ gcloud run deploy one-hope --source . --region us-central1 --allow-unauthenticat
 
 ## Update after new pushes
 
+### Play on a shared Wi-Fi network with a computer as the host
+
+1. On the computer, install Node.js 22 or newer. From the repository folder run `npm ci --prefix server` once, then `npm start --prefix server` each time you host.
+2. Open the **LAN client** address printed by the server on the computer itself. Choose the address for the Wi-Fi network the phones joined. Opening that address on the computer makes its invite QR code point the phones to the computer.
+3. Choose **Party Mode**, then **Use this device as the big screen**. On each phone, scan the QR code or open the same LAN address and join as a player. If Windows prompts for network access, allow the server on your trusted private network.
+4. Player one picks the game and both players press **Ready**. For Retro Fighter, each phone then locks in a fighter. Keep the server terminal open throughout play. The cartridge is optional for this setup.
+
+### Redeploy the public service
+
 ```bash
 cd ~/onehope && git pull && gcloud run deploy one-hope --source . --region us-central1
 ```

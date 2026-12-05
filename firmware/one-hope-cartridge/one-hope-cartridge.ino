@@ -303,8 +303,18 @@ void setup() {
     });
   }
   // captive-portal checks from Android / iOS / Windows → open the game
+  // Serve a small sign-in page directly to captive-network assistants.
+  auto portal = [](AsyncWebServerRequest *r) {
+    auto *response = r->beginResponse(200, "text/html; charset=utf-8",
+      "<!doctype html><meta name='viewport' content='width=device-width,initial-scale=1'>"
+      "<title>One Hope</title><h1>One Hope</h1><p>You are connected to the cartridge.</p>"
+      "<p><a href='http://192.168.4.1/?join'>Open Party Mode</a></p>"
+      "<p>You can also open http://192.168.4.1/ in Safari or Chrome.</p>");
+    response->addHeader("Cache-Control", "no-store");
+    r->send(response);
+  };
   for (const char *path : {"/generate_204", "/gen_204", "/hotspot-detect.html", "/library/test/success.html", "/ncsi.txt", "/connecttest.txt", "/fwlink", "/redirect"})
-    server.on(path, HTTP_ANY, [](AsyncWebServerRequest *r) { r->redirect("http://192.168.4.1/"); });
+    server.on(path, HTTP_ANY, portal);
   server.onNotFound([](AsyncWebServerRequest *r) { r->redirect("http://192.168.4.1/"); });
   server.begin();
 
