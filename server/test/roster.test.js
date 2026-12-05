@@ -152,9 +152,12 @@ test('game, shared rules, and audio are served; HTTP roster state agrees for bot
   for (const [p, fighterId] of [[p1, 'jayden'], [p2, 'sophia']]) state = await request('/command', {
     type: 'select_fighter', fighterId, matchId: state.matchId, expectedRevision: state.revision, requestId: 'select',
   }, p.token);
-  state = await request('/command', { type: 'move', moveId: 'crescent-fang', matchId: state.matchId, expectedRevision: state.revision, requestId: 'move' }, p1.token);
+  const [actor, observer] = state.activePlayer === 1 ? [p1, p2] : [p2, p1];
+  const fighter = state.players.find(player => player.id === state.activePlayer);
+  const moveId = CONFIG.fighters[fighter.fighterId].moves[0];
+  state = await request('/command', { type: 'move', moveId, matchId: state.matchId, expectedRevision: state.revision, requestId: 'move' }, actor.token);
   assert.equal(state.ruleset, 'development-roster-v1');
-  assert.deepEqual(await request('/state', undefined, p2.token), state);
+  assert.deepEqual(await request('/state', undefined, observer.token), state);
 });
 
 test('browser JavaScript parses and its actual OnlineSession completes a match against the host', async t => {
