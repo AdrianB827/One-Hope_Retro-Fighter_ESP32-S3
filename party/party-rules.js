@@ -130,6 +130,7 @@ export class PartyRoom {
   }
   leave(id) {
     const p = this.player(id); if (!p) return;
+    this.previousFight = null;
     this.players = this.players.filter(x => x.id !== id);
     if (this.phase !== "lobby") this.toLobby();          // a game cannot continue short-handed
     this.event("leave", { slot: p.slot });
@@ -170,7 +171,8 @@ export class PartyRoom {
     for (const p of this.players) { p.score = 0; p.ready = false; }
     this.round = 0; this.winner = null; this.winners = [];
     if (this.game === "fighter") {
-      this.fight = this.createFight();
+      this.fight = this.previousFight || this.createFight();
+      this.fight.reset(); this.previousFight = this.fight;
       this.fight.join(); this.fight.join();
       this.phase = "fighter"; this.event("start", { game: this.game }); return;
     }

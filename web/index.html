@@ -633,7 +633,7 @@ body.qd-go #scene{filter:brightness(1.8) saturate(.4)}
     <button class="mbtn orn" data-act="options"><span class="gem l"></span><span class="gem r"></span><span class="gem t"></span><span class="gem b"></span><span class="cursor">▶</span>Options</button>
     <button class="mbtn orn" data-act="credits"><span class="gem l"></span><span class="gem r"></span><span class="gem t"></span><span class="gem b"></span><span class="cursor">▶</span>Credits</button>
   </nav>
-  <div class="footer"><span id="menuHint" class="blink">PRESS ENTER</span> &nbsp;·&nbsp; DS 3870 DEMO BUILD v0.8 · PARTY PACK</div>
+  <div class="footer"><span id="menuHint" class="blink">PRESS ENTER</span> &nbsp;·&nbsp; Final Build v0.9 · PARTY PACK</div>
 </section>
 
 <!-- GAME HUB -->
@@ -775,10 +775,10 @@ const CONFIG = {
     sophia:   { name: "Sophia Fuyuki",    short: "Sophia",   cls: "Sorceress", hp: 280, mp: 200, atk: 10, def: 20, arc: 50, spd: 30, color: "#8FD3FF", led: "87CEFA",
       style: "Arcana specialist with the biggest MP pool", signature: "shattered-dreams",
       moves: ["glacier", "celestias-respite", "frozen-tomb", "shattered-dreams"] },
-    zora:     { name: "Zora Dreamer",     short: "Zora",     cls: "Rogue",     hp: 270, mp: 160, atk: 40, def: 20, arc: 10, spd: 50, color: "#FF5D6C", led: "FF0000",
+    zora:     { name: "Zora Dreamer",     short: "Zora",     cls: "Rogue",     hp: 280, mp: 160, atk: 40, def: 20, arc: 10, spd: 50, color: "#FF5D6C", led: "FF0000",
       style: "Fastest fighter, risky knife play", signature: "vengeance",
       moves: ["devils-kiss", "bloodlust", "backstab", "vengeance"] },
-    damon:    { name: "Damon Wolfbane",   short: "Damon",    cls: "Lord",      hp: 250, mp: 90,  atk: 50, def: 10, arc: 40, spd: 30, color: "#B07CFF", led: "8000FF",
+    damon:    { name: "Damon Wolfbane",   short: "Damon",    cls: "Lord",      hp: 250, mp: 90,  atk: 50, def: 20, arc: 40, spd: 30, color: "#B07CFF", led: "8000FF",
       style: "Glass cannon who pays HP for power", signature: "twilight-moon",
       moves: ["revenge-counter", "siphon", "fenrir", "twilight-moon"] },
   },
@@ -787,38 +787,38 @@ const CONFIG = {
   // power / mp / hp costs are PLACEHOLDERS (marked TBD in the character files).
   moves: {
     // Jayden
-    "crescent-fang":      { name: "Crescent Fang",      type: "physical", scale: "ATK", power: 25, mp: 0, fx: "crescent",
+    "crescent-fang":      { name: "Crescent Fang",      type: "physical", scale: "ATK", power: 35, mp: 0, fx: "crescent",
                             effect: null, text: "A quick, low-power sword strike" },
     "radiant-light":      { name: "Radiant Light",      type: "arcana",   scale: "ARC", power: 60, mp: 20, fx: "radiant",
                             effect: { kind: "atkDown", target: "foe", turns: 2, amount: 10 }, text: "Lowers enemy ATK by 10 for 2 turns" },
     "mothers-rosaria":    { name: "Mother's Rosaria",   type: "utility",  scale: null,  power: 0,  mp: 20, fx: "rosaria",
-                            effect: { kind: "regen", target: "self", turns: 3, pct: 5 }, text: "Restores 5% max HP per turn for 3 turns" },
-    "luminescent-shadow": { name: "Luminescent Shadow", type: "hybrid",   scale: "ATK+ARC", power: 95, mp: 45, fx: "xslash", signature: true,
+                            effect: { kind: "regen", target: "self", turns: 2, amount: 20 }, text: "Heal 20 HP now and on your next two turns" },
+    "luminescent-shadow": { name: "Luminescent Shadow", type: "hybrid",   scale: "ATK+ARC", power: 95, mp: 55, fx: "xslash", signature: true,
                             effect: { kind: "darkness", target: "foe", turns: 3, perTurn: 5 }, text: "Inflicts Darkness: −5 HP per turn for 3 turns (ignores DEF)" },
     // Lysander
-    "tempest-slash":      { name: "Tempest Slash",      type: "physical", scale: "ATK", power: 25, mp: 0, fx: "tempest", effect: null, text: "Diagonal wind slash. Free to use" },
-    "golden-vow":         { name: "Golden Vow",         type: "arcana",   scale: "ARC", power: 60, mp: 15, fx: "vow", effect: null, text: "Golden lightning from his open hand" },
+    "tempest-slash":      { name: "Tempest Slash",      type: "physical", scale: "ATK", power: 30, mp: 0, fx: "tempest", effect: null, text: "Diagonal wind slash. Free to use" },
+    "golden-vow":         { name: "Golden Vow",         type: "arcana",   scale: "ARC", power: 60, mp: 20, fx: "vow", effect: null, text: "Golden lightning from his open hand" },
     "lions-roar":         { name: "Lion's Roar",        type: "utility",  scale: null,  power: 0,  mp: 15, fx: "roar",
-                            effect: { kind: "roar", target: "self", turns: 3, atk: 10, def: -10 }, text: "+10 ATK, −10 DEF for 3 turns" },
-    "stormbringer":       { name: "Stormbringer",       type: "physical", scale: "ATK", power: 100, mp: 30, hpCost: 25, fx: "storm", signature: true, effect: null, text: "Crimson-lightning slash. Costs HP and MP" },
+                            effect: { kind: "roar", target: "self", turns: 3, atk: 15, def: -10 }, text: "+15 ATK, −10 DEF for 3 turns" },
+    "stormbringer":       { name: "Stormbringer",       type: "physical", scale: "ATK", power: 85, mp: 30, hpCost: 35, fx: "storm", signature: true, effect: null, text: "Crimson-lightning slash. Costs HP and MP" },
     // Sophia
-    "glacier":            { name: "Glacier",            type: "arcana",   scale: "ARC", power: 30, mp: 0, fx: "glacier", effect: null, text: "Jagged glass erupts from the ground" },
-    "celestias-respite":  { name: "Celestia's Respite", type: "physical", scale: "ATK", power: 16, mp: 20, heal: 10, fx: "respite", effect: null, text: "Heal 10% max HP, then a grimoire bonk" },
+    "glacier":            { name: "Glacier",            type: "arcana",   scale: "ARC", power: 35, mp: 0, fx: "glacier", effect: null, text: "Jagged glass erupts from the ground" },
+    "celestias-respite":  { name: "Celestia's Respite", type: "physical", scale: "ATK", power: 18, mp: 20, heal: 30, fx: "respite", effect: null, text: "Heal 30 HP, then a grimoire bonk" },
     "frozen-tomb":        { name: "Frozen Tomb",        type: "utility",  scale: null,  power: 0,  mp: 22, fx: "tomb",
-                            effect: { kind: "shield", target: "self", turns: 99, pct: 50 }, text: "Glass shell: 50% less damage until her next turn" },
-    "shattered-dreams":   { name: "Shattered Dreams",   type: "arcana",   scale: "ARC", power: 105, mp: 50, fx: "dreams", signature: true, effect: null, text: "Shatters a glass replica of the foe" },
+                            effect: { kind: "shield", target: "self", turns: 2, pct: 50 }, text: "Glass shell: 50% less direct damage, then 25% on the next opposing turn" },
+    "shattered-dreams":   { name: "Shattered Dreams",   type: "arcana",   scale: "ARC", power: 95, mp: 60, fx: "dreams", signature: true, effect: null, text: "Shatters a glass replica of the foe" },
     // Zora
-    "devils-kiss":        { name: "Devil's Kiss",       type: "physical", scale: "ATK", power: 25, mp: 0, fx: "kiss", effect: null, text: "Muay Thai roundhouse kick" },
+    "devils-kiss":        { name: "Devil's Kiss",       type: "physical", scale: "ATK", power: 35, mp: 0, fx: "kiss", effect: null, text: "Muay Thai roundhouse kick" },
     "bloodlust":          { name: "Bloodlust",          type: "physical", scale: "ATK+SPD", stats: ["atk", "spd"], power: 50, mp: 18, fx: "bloodlust",
                             effect: { kind: "defDown", target: "foe", turns: 2, amount: 10 }, text: "Roll, lunge, slash. Enemy DEF −10 for 2 turns" },
     "backstab":           { name: "Backstab",           type: "physical", scale: "ATK", power: 48, mp: 20, instakill: 0.05, fx: "backstab", effect: null, text: "5% chance to instantly defeat (Blood Moon)" },
     "vengeance":          { name: "Vengeance",          type: "physical", scale: "ATK+LOST HP", power: 55, missingHpBonus: 1.6, mp: 40, fx: "vengeance", signature: true, effect: null, text: "Hits harder the more HP Zora has lost" },
     // Damon
-    "revenge-counter":    { name: "Revenge Counter",    type: "physical", scale: "ATK", power: 25, mp: 0, revenge: 0.15, fx: "counter", effect: null, text: "+15% damage if Damon was hit last turn" },
-    "siphon":             { name: "Siphon",             type: "drain",    scale: "DRAIN", power: 0, mp: 10, drain: { hp: 18, mp: 15 }, fx: "siphon", effect: null, text: "Claw that steals 18 HP and 15 MP" },
-    "fenrir":             { name: "Fenrir",             type: "physical", scale: "ATK", power: 82, mp: 20, hpCost: 25, fx: "fenrir",
-                            effect: { kind: "defDown", target: "foe", turns: 2, amount: 10, refresh: true }, text: "Prosthetic blast. Costs HP. Enemy DEF −10" },
-    "twilight-moon":      { name: "Twilight Moon",      type: "arcana",   scale: "ARC", power: 112, mp: 20, hpCost: 35, fx: "twilight", signature: true, effect: null, text: "Crescent claw wave. Costs HP" },
+    "revenge-counter":    { name: "Revenge Counter",    type: "physical", scale: "ATK", power: 35, mp: 0, revenge: 0.25, fx: "counter", effect: null, text: "+25% damage if Damon was hit last turn" },
+    "siphon":             { name: "Siphon",             type: "drain",    scale: "DRAIN", power: 0, mp: 10, drain: { hp: 25, mp: 15 }, fx: "siphon", effect: null, text: "Claw that steals 25 HP and 15 MP" },
+    "fenrir":             { name: "Fenrir",             type: "physical", scale: "ATK", power: 83, mp: 20, hpCost: 15, fx: "fenrir",
+                            effect: { kind: "defDown", target: "foe", turns: 2, amount: 10 }, text: "Prosthetic blast. Costs HP. Enemy DEF −10" },
+    "twilight-moon":      { name: "Twilight Moon",      type: "arcana",   scale: "ARC", power: 112, mp: 20, hpCost: 30, fx: "twilight", signature: true, effect: null, text: "Crescent claw wave. Costs HP" },
     // Nicholas's current dev host (ruleset development-xslash-v1) only knows this move.
     "x-slash":            { name: "X-Slash",            type: "physical", scale: "ATK", power: null, mp: 10, fx: "xslash", effect: null, text: "Dev host fixture: fixed 50 damage" },
   },
@@ -826,7 +826,7 @@ const CONFIG = {
   rules: {
     // PLACEHOLDER damage: power × (1 + (attacker stat − defender DEF) / 100). Hybrid uses the average of ATK and ARC.
     statMin: 10,                       // README: ATK cannot drop below 10 (proposed minimum attribute rule)
-    opener: "spd",                     // PROPOSAL: higher SPD opens; ties → Player 1
+    opener: "spd",                     // PROPOSAL: higher SPD opens; equal speeds use the series tie opener
     lowMp: { restMp: 35 },
   },
 
@@ -846,11 +846,11 @@ const CONFIG = {
 
 const F = id => CONFIG.fighters[id];
 const M = id => CONFIG.moves[id];
-function createLocalMatch(p1, p2, { random = Math.random } = {}) {
+function createLocalMatch(p1, p2, { random = Math.random, tieOpener } = {}) {
   const mk = (id, fighterId) => { const f = F(fighterId); return { id, connected: true, fighterId, hp: f.hp, mp: f.mp, effects: {} }; };
   const players = [mk(1, p1), mk(2, p2)];
   const s1 = F(p1).spd, s2 = F(p2).spd;
-  const state = { phase: "battle", revision: 1, activePlayer: CONFIG.rules.opener === "spd" && s2 > s1 ? 2 : 1, winner: null, lastEvent: null, players, turnCount: 0 };
+  const state = { phase: "battle", revision: 1, activePlayer: s1 === s2 ? (tieOpener ?? (random() < 0.5 ? 2 : 1)) : s2 > s1 ? 2 : 1, winner: null, lastEvent: null, players, turnCount: 0 };
 
   const stat = (p, key) => {
     const base = F(p.fighterId)[key]; let v = base;
@@ -876,14 +876,15 @@ function createLocalMatch(p1, p2, { random = Math.random } = {}) {
   // Start-of-turn effects for the player about to act. Returns list of tick events for animation.
   function startTurn() {
     const p = players[state.activePlayer - 1], ticks = [];
-    if (p.effects.shield) { delete p.effects.shield; ticks.push({ kind: "shatter", playerId: p.id }); } // Frozen Tomb lasts until her next turn
+    if (p.effects.shield && --p.effects.shield.turns === 0) { delete p.effects.shield; ticks.push({ kind: "shatter", playerId: p.id }); } // Frozen Tomb lasts until her next turn
+    if (p.effects.shield) p.effects.shield.pct = 25;
     if (p.effects.darkness) { const dmg = Math.min(p.hp, p.effects.darkness.perTurn); p.hp -= dmg; ticks.push({ kind: "darkness", playerId: p.id, amount: dmg }); }
-    if (p.effects.regen && p.hp > 0) { const max = F(p.fighterId).hp; const heal = Math.min(max - p.hp, Math.round(max * p.effects.regen.pct / 100)); p.hp += heal; ticks.push({ kind: "regen", playerId: p.id, amount: heal }); }
+    if (p.effects.regen && p.hp > 0) { const max = F(p.fighterId).hp; const heal = Math.min(max - p.hp, p.effects.regen.amount); p.hp += heal; ticks.push({ kind: "regen", playerId: p.id, amount: heal }); }
     if (p.hp <= 0) { state.phase = "finished"; state.winner = 3 - p.id; state.activePlayer = null; }
     return ticks;
   }
   function endTurn(p) {
-    for (const [k, e] of Object.entries(p.effects)) { if (e.fresh) { e.fresh = false; continue; } if (--e.turns <= 0) delete p.effects[k]; }
+    for (const [k, e] of Object.entries(p.effects)) { if (k === "shield") continue; if (e.fresh) { e.fresh = false; continue; } if (--e.turns <= 0) delete p.effects[k]; }
   }
   function act(playerId, moveId) {
     if (state.phase !== "battle") throw Error("not_in_battle");
@@ -894,12 +895,12 @@ function createLocalMatch(p1, p2, { random = Math.random } = {}) {
     else {
       const m = M(moveId), why = canUse(a, moveId); if (why) throw Error(why);
       a.mp -= m.mp; ev.mpCost = m.mp; if (m.hpCost) { a.hp -= m.hpCost; ev.hpCost = m.hpCost; }
-      if (m.heal) { const max = F(a.fighterId).hp; ev.heal = Math.min(max - a.hp, Math.round(max * m.heal / 100)); a.hp += ev.heal; }
+      if (m.heal) { const max = F(a.fighterId).hp; ev.heal = Math.min(max - a.hp, m.heal); a.hp += ev.heal; }
       if (m.power) {
         let dmg = damageOf(m, a, d);
         if (m.missingHpBonus) dmg *= 1 + (1 - a.hp / F(a.fighterId).hp) * m.missingHpBonus;
         if (m.revenge && a.wasHit) { dmg *= 1 + m.revenge; ev.revenge = true; }
-        if (d.effects.shield) { dmg *= 1 - d.effects.shield.pct / 100; ev.shielded = true; }
+        if (d.effects.shield) { dmg *= 1 - d.effects.shield.pct / 100; ev.shielded = true; ev.shieldPct = d.effects.shield.pct; }
         ev.damage = Math.min(d.hp, Math.max(1, Math.round(dmg)));
         if (m.instakill && random() < m.instakill) { ev.instakill = true; ev.damage = d.hp; }
         d.hp -= ev.damage;
@@ -915,7 +916,7 @@ function createLocalMatch(p1, p2, { random = Math.random } = {}) {
       if (m.effect) {
         const tgt = m.effect.target === "self" ? a : d;
         if (tgt.effects[m.effect.kind] && !m.effect.refresh) ev.blocked = m.effect.kind; // README: no stacking or refreshing while active
-        else { tgt.effects[m.effect.kind] = { ...m.effect, fresh: tgt === a }; ev.applied = { kind: m.effect.kind, playerId: tgt.id }; }
+        else { tgt.effects[m.effect.kind] = { ...m.effect, fresh: tgt === a }; if (m.effect.kind === "regen") { ev.heal = Math.min(F(a.fighterId).hp - a.hp, m.effect.amount); a.hp += ev.heal; } ev.applied = { kind: m.effect.kind, playerId: tgt.id }; }
       }
     }
     state.lastEvent = ev; state.revision++; state.turnCount++;
@@ -3374,6 +3375,7 @@ class PartyRoom {
   }
   leave(id) {
     const p = this.player(id); if (!p) return;
+    this.previousFight = null;
     this.players = this.players.filter(x => x.id !== id);
     if (this.phase !== "lobby") this.toLobby();          // a game cannot continue short-handed
     this.event("leave", { slot: p.slot });
@@ -3414,7 +3416,8 @@ class PartyRoom {
     for (const p of this.players) { p.score = 0; p.ready = false; }
     this.round = 0; this.winner = null; this.winners = [];
     if (this.game === "fighter") {
-      this.fight = this.createFight();
+      this.fight = this.previousFight || this.createFight();
+      this.fight.reset(); this.previousFight = this.fight;
       this.fight.join(); this.fight.join();
       this.phase = "fighter"; this.event("start", { game: this.game }); return;
     }
@@ -5426,8 +5429,9 @@ class Match {
         this.phase = 'battle';
         this.activePlayer = 1; // Provisional opening order; SPD rules remain undecided.
         if (modern) {
-          this.engine = createLocalMatch(this.players[0].fighterId, this.players[1].fighterId, { random: this.random });
+          this.engine = createLocalMatch(this.players[0].fighterId, this.players[1].fighterId, { random: this.random, tieOpener: this.nextTieOpener });
           this.activePlayer = this.engine.state.activePlayer;
+          if (CONFIG.fighters[this.players[0].fighterId].spd === CONFIG.fighters[this.players[1].fighterId].spd) this.nextTieOpener = 3 - this.activePlayer;
         }
       }
       this.lastEvent = { type, playerId: player.id, fighterId: body.fighterId };
@@ -5617,7 +5621,8 @@ const Battle = {
     if (picks) this.picks = { 1: picks[1], 2: picks[2] };
     this.picks ||= { 1: CONFIG.matchup.p1, 2: CONFIG.matchup.p2 };
     this.reset("local");
-    this.engine = createLocalMatch(this.picks[1], this.picks[2]);
+    this.engine = createLocalMatch(this.picks[1], this.picks[2], { tieOpener: picks ? undefined : this.nextTieOpener });
+    this.nextTieOpener = F(this.picks[1]).spd === F(this.picks[2]).spd ? 3 - this.engine.state.activePlayer : undefined;
     this.view = this.engine.state;
     const g = this.gen; await this.intro(); if (g !== this.gen) return;
     await this.beginTurn();
@@ -5727,7 +5732,7 @@ const Battle = {
     if (e.regen) chips.push(`<span class="chip regen">REGEN ${e.regen.turns}</span>`);
     if (e.roar) chips.push(`<span class="chip up">ATK +10 DEF −10 · ${e.roar.turns}</span>`);
     if (e.defDown) chips.push(`<span class="chip down">DEF −${e.defDown.amount} · ${e.defDown.turns}</span>`);
-    if (e.shield) chips.push(`<span class="chip regen">GLASS SHELL −50%</span>`);
+    if (e.shield) chips.push(`<span class="chip regen">GLASS SHELL −${e.shield.pct}%</span>`);
     const you = this.mode === "online" && p.id === this.me ? " · YOU" : "";
     return `<span class="gem ${idx ? "l" : "r"}"></span><div class="name"><span class="tag">P${idx + 1}${you}</span><span class="full">${esc(f.name)}</span><span class="cls">${esc(f.cls)}</span><span class="led" title="Cartridge LED color"></span></div>
       <div class="bar-row"><span class="lbl">HP</span><div class="bar hp"><i class="ghost" style="width:${hpPct}%"></i><i class="fill ${hpPct <= 25 ? "low" : hpPct <= 50 ? "mid" : ""}" style="width:${hpPct}%"></i></div><span class="num">${Math.max(0, p.hp)}/${f.hp}</span></div>
@@ -5861,7 +5866,7 @@ const Battle = {
       while (this.gen === g && Screens.current === "pause") await sleep(150);
       if (this.gen !== g || Screens.current !== "battle" || this.view.revision !== revision) return;
       const actor = this.view.players[1];
-      const legal = F(actor.fighterId).moves.filter(id => !this.engine.canUse(actor,id));
+      const legal = F(actor.fighterId).moves.filter(id => !this.engine.canUse(actor,id) && !(M(id).type === "utility" && actor.effects[M(id).effect.kind]));
       await this.choose(legal[Math.floor(Math.random() * legal.length)], true);
     }
   },
@@ -5952,7 +5957,7 @@ const Battle = {
       if (ev.blocked) this.floatAt(["regen", "roar", "shield"].includes(ev.blocked) ? aSide : dSide, "ALREADY ACTIVE", "info", -14);
       if (ev.heal && !ev._healShown) this.floatAt(aSide, `+${ev.heal}`, "heal", -10);
       if (ev.drain && !ev._drainLater) { if (ev.drain.hp) this.floatAt(aSide, `+${ev.drain.hp} HP`, "heal", -6); if (ev.drain.mp) setTimeout(() => this.floatAt(aSide, `+${ev.drain.mp} MP`, "heal", -26), 220); }
-      if (ev.shielded) this.floatAt(dSide, "SHELL −50%", "info", -34);
+      if (ev.shielded) this.floatAt(dSide, `SHELL −${ev.shieldPct}%`, "info", -34);
       if (ev.revenge) this.floatAt(aSide, "COUNTER!", "close", -30);
       if (ev.instakill) this.floatAt(dSide, "INSTANT DEFEAT", "close", -38, 1.2);
       this.renderHud();

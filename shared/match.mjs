@@ -93,8 +93,9 @@ export class Match {
         this.phase = 'battle';
         this.activePlayer = 1; // Provisional opening order; SPD rules remain undecided.
         if (modern) {
-          this.engine = createLocalMatch(this.players[0].fighterId, this.players[1].fighterId, { random: this.random });
+          this.engine = createLocalMatch(this.players[0].fighterId, this.players[1].fighterId, { random: this.random, tieOpener: this.nextTieOpener });
           this.activePlayer = this.engine.state.activePlayer;
+          if (CONFIG.fighters[this.players[0].fighterId].spd === CONFIG.fighters[this.players[1].fighterId].spd) this.nextTieOpener = 3 - this.activePlayer;
         }
       }
       this.lastEvent = { type, playerId: player.id, fighterId: body.fighterId };

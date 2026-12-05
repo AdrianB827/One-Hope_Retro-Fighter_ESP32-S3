@@ -69,7 +69,7 @@ test('speed opens, foreign moves and unaffordable HP costs are rejected atomical
   assert.throws(() => command(2, { type: 'move', moveId: 'rest' }), /rest_not_needed/);
   assert.deepEqual(match.state(), before);
   const d = battle('damon', 'damon');
-  d.match.engine.state.players[0].hp = 25;
+  d.match.engine.state.players[0].hp = 15;
   const low = d.match.state();
   assert.throws(() => d.command(1, { type: 'move', moveId: 'fenrir' }), /insufficient_hp/);
   assert.deepEqual(d.match.state(), low);
@@ -96,8 +96,8 @@ test('Backstab randomness is evaluated once by host and shared', () => {
   assert.deepEqual(match.state(), result);
 });
 
-test('Darkness ticks, expires, and cannot refresh while active; regeneration ticks three times', () => {
-  const engine = createLocalMatch('jayden', 'jayden');
+test('Darkness ticks, expires, and cannot refresh while active; regeneration heals immediately and ticks twice', () => {
+  const engine = createLocalMatch('jayden', 'jayden', { tieOpener: 1 });
   engine.act(1, 'luminescent-shadow');
   assert.equal(engine.startTurn()[0].amount, 5);
   engine.act(2, 'radiant-light'); engine.startTurn();
@@ -109,10 +109,10 @@ test('Darkness ticks, expires, and cannot refresh while active; regeneration tic
   assert.equal(engine.state.players[1].effects.darkness, undefined);
   const regen = createLocalMatch('jayden', 'lysander');
   regen.state.players[0].hp = 100;
-  regen.act(1, 'mothers-rosaria');
-  for (let i = 0; i < 3; i++) {
+  assert.equal(regen.act(1, 'mothers-rosaria').heal, 20);
+  for (let i = 0; i < 2; i++) {
     regen.startTurn(); regen.act(2, 'lions-roar');
-    assert.equal(regen.startTurn().find(t => t.kind === 'regen').amount, 18);
+    assert.equal(regen.startTurn().find(t => t.kind === 'regen').amount, 20);
     regen.act(1, 'radiant-light');
   }
   assert.equal(regen.state.players[0].effects.regen, undefined);
@@ -123,11 +123,13 @@ test('shared engine shield, drain, and damage modifiers affect results', () => {
   e.act(1, 'frozen-tomb'); e.startTurn();
   const event = e.act(2, 'tempest-slash');
   assert.equal(event.shielded, true);
+  e.startTurn(); assert.equal(e.state.players[0].effects.shield.pct, 25);
+  e.act(1, "glacier"); e.startTurn(); e.act(2, "lions-roar");
   e.startTurn(); assert.equal(e.state.players[0].effects.shield, undefined);
-  const d = createLocalMatch('damon', 'damon');
+  const d = createLocalMatch('damon', 'damon', { tieOpener: 1 });
   d.state.players[0].hp = 100; d.state.players[1].mp = 3;
   const drain = d.act(1, 'siphon');
-  assert.deepEqual(drain.drain, { hp: 18, mp: 3 });
+  assert.deepEqual(drain.drain, { hp: 25, mp: 3 });
   assert.equal(d.state.players[1].mp, 0);
 });
 

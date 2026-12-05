@@ -626,7 +626,7 @@ body.qd-go #scene{filter:brightness(1.8) saturate(.4)}
     <button class="mbtn orn" data-act="options"><span class="gem l"></span><span class="gem r"></span><span class="gem t"></span><span class="gem b"></span><span class="cursor">▶</span>Options</button>
     <button class="mbtn orn" data-act="credits"><span class="gem l"></span><span class="gem r"></span><span class="gem t"></span><span class="gem b"></span><span class="cursor">▶</span>Credits</button>
   </nav>
-  <div class="footer"><span id="menuHint" class="blink">PRESS ENTER</span> &nbsp;·&nbsp; DS 3870 DEMO BUILD v0.8 · PARTY PACK</div>
+  <div class="footer"><span id="menuHint" class="blink">PRESS ENTER</span> &nbsp;·&nbsp; Final Build v0.9 · PARTY PACK</div>
 </section>
 
 <!-- GAME HUB -->
@@ -2385,7 +2385,8 @@ const Battle = {
     if (picks) this.picks = { 1: picks[1], 2: picks[2] };
     this.picks ||= { 1: CONFIG.matchup.p1, 2: CONFIG.matchup.p2 };
     this.reset("local");
-    this.engine = createLocalMatch(this.picks[1], this.picks[2]);
+    this.engine = createLocalMatch(this.picks[1], this.picks[2], { tieOpener: picks ? undefined : this.nextTieOpener });
+    this.nextTieOpener = F(this.picks[1]).spd === F(this.picks[2]).spd ? 3 - this.engine.state.activePlayer : undefined;
     this.view = this.engine.state;
     const g = this.gen; await this.intro(); if (g !== this.gen) return;
     await this.beginTurn();
@@ -2495,7 +2496,7 @@ const Battle = {
     if (e.regen) chips.push(`<span class="chip regen">REGEN ${e.regen.turns}</span>`);
     if (e.roar) chips.push(`<span class="chip up">ATK +10 DEF −10 · ${e.roar.turns}</span>`);
     if (e.defDown) chips.push(`<span class="chip down">DEF −${e.defDown.amount} · ${e.defDown.turns}</span>`);
-    if (e.shield) chips.push(`<span class="chip regen">GLASS SHELL −50%</span>`);
+    if (e.shield) chips.push(`<span class="chip regen">GLASS SHELL −${e.shield.pct}%</span>`);
     const you = this.mode === "online" && p.id === this.me ? " · YOU" : "";
     return `<span class="gem ${idx ? "l" : "r"}"></span><div class="name"><span class="tag">P${idx + 1}${you}</span><span class="full">${esc(f.name)}</span><span class="cls">${esc(f.cls)}</span><span class="led" title="Cartridge LED color"></span></div>
       <div class="bar-row"><span class="lbl">HP</span><div class="bar hp"><i class="ghost" style="width:${hpPct}%"></i><i class="fill ${hpPct <= 25 ? "low" : hpPct <= 50 ? "mid" : ""}" style="width:${hpPct}%"></i></div><span class="num">${Math.max(0, p.hp)}/${f.hp}</span></div>
@@ -2629,7 +2630,7 @@ const Battle = {
       while (this.gen === g && Screens.current === "pause") await sleep(150);
       if (this.gen !== g || Screens.current !== "battle" || this.view.revision !== revision) return;
       const actor = this.view.players[1];
-      const legal = F(actor.fighterId).moves.filter(id => !this.engine.canUse(actor,id));
+      const legal = F(actor.fighterId).moves.filter(id => !this.engine.canUse(actor,id) && !(M(id).type === "utility" && actor.effects[M(id).effect.kind]));
       await this.choose(legal[Math.floor(Math.random() * legal.length)], true);
     }
   },
@@ -2720,7 +2721,7 @@ const Battle = {
       if (ev.blocked) this.floatAt(["regen", "roar", "shield"].includes(ev.blocked) ? aSide : dSide, "ALREADY ACTIVE", "info", -14);
       if (ev.heal && !ev._healShown) this.floatAt(aSide, `+${ev.heal}`, "heal", -10);
       if (ev.drain && !ev._drainLater) { if (ev.drain.hp) this.floatAt(aSide, `+${ev.drain.hp} HP`, "heal", -6); if (ev.drain.mp) setTimeout(() => this.floatAt(aSide, `+${ev.drain.mp} MP`, "heal", -26), 220); }
-      if (ev.shielded) this.floatAt(dSide, "SHELL −50%", "info", -34);
+      if (ev.shielded) this.floatAt(dSide, `SHELL −${ev.shieldPct}%`, "info", -34);
       if (ev.revenge) this.floatAt(aSide, "COUNTER!", "close", -30);
       if (ev.instakill) this.floatAt(dSide, "INSTANT DEFEAT", "close", -38, 1.2);
       this.renderHud();
