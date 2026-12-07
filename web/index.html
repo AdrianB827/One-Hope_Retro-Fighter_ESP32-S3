@@ -325,7 +325,7 @@ body.qd-go #scene{filter:brightness(1.8) saturate(.4)}
 .hub-card[data-game=tug] .art{background-image:var(--art-tug)}.hub-card[data-game=rps] .art{background-image:var(--art-rps)}
 .hub-card[data-game=connect4] .art{background-image:var(--art-connect4)}.hub-card[data-game=hockey] .art{background-image:var(--art-hockey)}.hub-card[data-game=tanks] .art{background-image:var(--art-tanks)}
 .hub-card[data-game=curve] .art{background-image:var(--art-curve)}.hub-card[data-game=sumo] .art{background-image:var(--art-sumo)}
-.hub-card.off{opacity:.55}.hub-card .new{position:absolute;top:-10px;left:14px;font:7px var(--pixel);padding:4px 6px 3px;color:var(--ink);background:#7dffea;box-shadow:0 0 0 2px var(--ink)}
+.hub-card.off{opacity:.55}
 .hub-card.sel .art,.hub-card:hover .art{opacity:.62}
 
 /* Tug of War — Croc River */
@@ -472,14 +472,14 @@ body.qd-go #scene{filter:brightness(1.8) saturate(.4)}
 .qrs.big figcaption{font-size:11px}.hub-party .invite{margin:6px auto 0;display:block}
 
 /* Character select */
-.sel-wrap{position:absolute;inset:0;display:flex;background:rgba(6,12,40,.62);backdrop-filter:blur(4px);overflow:auto;padding:16px}
+.sel-wrap{padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));position:absolute;inset:0;display:flex;background:rgba(6,12,40,.62);backdrop-filter:blur(4px);overflow:auto}
 .sel-box{width:min(100%,1080px);display:flex;flex-direction:column;gap:16px;margin:auto}
 .sel-head{text-align:center}.sel-head h2{margin:0;font:400 clamp(16px,2.4vw,28px)/1.3 var(--title)}
 .sel-head p{margin:8px 0 0;font-size:9px;color:var(--text-2);line-height:1.7}
 .sel-head p b{color:var(--pc,#fff);font-weight:400;text-shadow:0 0 8px var(--pc,#fff)}
 .sel-roster{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
 .sel-card{position:relative;--px:2px;padding:14px 6px 12px;display:flex;flex-direction:column;align-items:center;gap:7px;color:#fff;outline:none}
-.sel-card img{width:clamp(52px,7vw,92px);image-rendering:pixelated;image-rendering:crisp-edges;filter:drop-shadow(0 3px 0 rgba(0,0,0,.45))}
+.sel-card img{max-width:100%;height:auto;width:clamp(52px,7vw,92px);image-rendering:pixelated;image-rendering:crisp-edges;filter:drop-shadow(0 3px 0 rgba(0,0,0,.45))}
 .sel-card .nm{font-size:clamp(7px,.85vw,10px);text-shadow:0 2px 0 var(--ink)}.sel-card .cl{font-size:7px;color:var(--fc)}
 .sel-card.p2cur{--frame:var(--frame-rs);filter:drop-shadow(0 0 3px #ffd0da) drop-shadow(0 0 12px rgba(255,80,110,.8)) drop-shadow(0 3px 0 rgba(5,10,35,.85))}
 .sel-card .pk{position:absolute;top:-9px;font:7px var(--pixel);padding:4px 5px 3px;color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
@@ -504,6 +504,7 @@ body.qd-go #scene{filter:brightness(1.8) saturate(.4)}
 .sd-move b{display:block;font-size:9px;font-weight:400;color:#fff;margin-bottom:3px}
 .sd-move .sgem{display:inline-block;width:7px;height:7px;margin-left:8px;transform:rotate(45deg);background:#ffd76b;box-shadow:0 0 6px #ffd76b;vertical-align:1px}
 .sd-move.sig{border-color:#ffd76b;box-shadow:inset 0 0 14px rgba(255,215,107,.18)}.sd-move.sig b{color:#ffd76b}
+#cpuToggle[aria-pressed="true"]{--frame:var(--frame-rs);color:#fff}
 .sel-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}
 .sel-keys{text-align:center;font-size:7px;color:var(--text-3)}
 .move .meta .sigt{color:var(--ink);background:linear-gradient(180deg,#fff7d1,#ffd76b);border-color:#ffd76b}
@@ -633,7 +634,7 @@ body.qd-go #scene{filter:brightness(1.8) saturate(.4)}
     <button class="mbtn orn" data-act="options"><span class="gem l"></span><span class="gem r"></span><span class="gem t"></span><span class="gem b"></span><span class="cursor">▶</span>Options</button>
     <button class="mbtn orn" data-act="credits"><span class="gem l"></span><span class="gem r"></span><span class="gem t"></span><span class="gem b"></span><span class="cursor">▶</span>Credits</button>
   </nav>
-  <div class="footer"><span id="menuHint" class="blink">PRESS ENTER</span> &nbsp;·&nbsp; Final Build v 1.0 · PARTY PACK</div>
+  <div class="footer"><span id="menuHint" class="blink">PRESS ENTER</span> &nbsp;·&nbsp; Final Build v1.0 · PARTY PACK</div>
 </section>
 
 <!-- GAME HUB -->
@@ -4766,7 +4767,7 @@ const Hub = {
       return `<button class="hub-card orn ${on ? "sel" : ""}" data-game="${id}"><span class="nm">${esc(name)}</span><span class="rl">${esc(desc)}</span></button>`;
     }
     const g = PARTY_CONFIG.games[id];
-    return `<button class="hub-card orn ${on ? "sel" : ""} ${this.mode === "local" && !ONE_SCREEN.includes(id) ? "off" : ""}" data-game="${id}"><span class="art"></span>${picked ? `<span class="picked">PICKED</span>` : ["connect4", "hockey", "tanks", "curve", "sumo"].includes(id) ? `<span class="new">NEW</span>` : ""}<span class="ic">${PIX.svg(id === "rps" ? "scissors" : id)}</span>
+    return `<button class="hub-card orn ${on ? "sel" : ""} ${this.mode === "local" && !ONE_SCREEN.includes(id) ? "off" : ""}" data-game="${id}"><span class="art"></span>${picked ? `<span class="picked">PICKED</span>` : ""}<span class="ic">${PIX.svg(id === "rps" ? "scissors" : id)}</span>
       <span class="nm">${esc(g.name)}</span><span class="rl">${esc(g.rule)}</span><span class="tg">2–4 PLAYERS · FIRST TO ${g.firstTo}${ONE_SCREEN.includes(id) ? "" : " · PHONES"}</span></button>`;
   },
   render() {
@@ -5702,10 +5703,11 @@ const Battle = {
         "You control Jayden on the left. Each corner shows remaining HP and MP. Reduce Lysander’s HP to zero to win.",
         "SPD decides who goes first. Players then alternate. Your first move costs no MP.",
         "Each card lists its scaling stat and cost. ATK powers physical hits, ARC powers spells, and DEF reduces incoming damage.",
-        "Try Luminescent Shadow. Darkness drains HP at the start of the opponent’s turn. The HUD tracks active effects."
+        "Signatures need one other move before reuse. Luminescent Shadow inflicts 5 Darkness damage on each of the opponent’s next two turns.",
+        "Debuffs count down after the caster’s follow-up actions. Active effects cannot stack or refresh."
       ] : [fighter.style, ...fighter.moves.map(id => {
         const m = M(id);
-        return m.name + " · " + (m.scale || "Utility") + " · " + m.mp + " MP" + (m.hpCost ? " + " + m.hpCost + " HP" : "") + ". " + m.text;
+        return m.name + " · " + (m.scale || "Utility") + " · " + m.mp + " MP" + (m.hpCost ? " + " + m.hpCost + " HP" : "") + ". " + m.text + (m.signature ? " Use another move before repeating this signature." : ["regen","shield","roar"].includes(m.effect?.kind) ? " Available again when the effect ends." : "");
       })];
       $("#coachText").textContent = lessons[Math.min(this.lessonTurn, lessons.length-1)];
       c.classList.toggle("on", this.lessonTurn < lessons.length);
