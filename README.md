@@ -18,7 +18,7 @@ A local, two-player pixel-art RPG featuring five fighters from Adrian’s *One H
 3. Both screens show what happened. During cartridge play, the onboard RGB LED can light up in the active fighter’s color.
 4. When one fighter runs out of HP, the two players see the corresponding victory and defeat screens.
 
-**Temporary buffs and debuffs.** Each effect lasts the number of turns specified by its move. Using the same move again while its effect is active on a target leaves both the effect’s strength and its remaining turns unchanged. Once the effect expires, the move can apply it again.
+**Temporary buffs and debuffs.** Each effect lasts the number of turns specified by its move. Using the same move again while its effect is active on a target leaves both the effect’s strength and its remaining turns unchanged. Enemy debuffs spend one turn after each subsequent action by the fighter who applied them. Bloodlust therefore benefits both of Zora’s next two attacks if she attacks on those turns. Once the effect expires, the move can apply it again.
 
 ## Battle screen
 
@@ -39,12 +39,12 @@ Adrian will draw limited-frame sprite sheets for all five fighters, with distinc
 
 ## The roster
 
-HP (health), MP (magic points), fighter colors, and signature strengths are established. The table also records the first draft of ATK (physical attack), DEF (defense), ARC (arcana), and SPD (speed) for playtesting. These four attributes use ten-point steps up to 50, shown as five segments in character selection. HP and MP use their own scales.
+HP (health), MP (magic points), fighter colors, and signature strengths are established. The table also records the first draft of ATK (physical attack), DEF (defense), ARC (arcana), and SPD (speed) for playtesting. These four attributes range up to 50, shown as five segments in character selection. HP and MP use their own scales.
 
 | Fighter | Class | HP | MP | ATK | DEF | ARC | SPD | LED color |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| Jayden Kamikage | Hero | 350 | 150 | 30 | 30 | 30 | 30 | White |
-| Lysander Goldwyn | Warrior | 400 | 100 | 30 | **50** | 20 | 10 | Gold |
+| Jayden Kamikage | Hero | 340 | 150 | 30 | 30 | 30 | 30 | White |
+| Lysander Goldwyn | Warrior | 360 | 100 | 30 | **45** | 20 | 10 | Gold |
 | Sophia Fuyuki | Sorceress | 280 | 200 | 10 | 20 | **50** | 30 | Light blue |
 | Zora Dreamer | Rogue | 270 | 160 | 40 | 20 | 10 | **50** | Red |
 | Damon Wolfbane | Lord | 250 | 90 | **50** | 10 | 40 | 30 | Purple |

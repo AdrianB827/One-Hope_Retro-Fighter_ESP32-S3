@@ -626,7 +626,7 @@ body.qd-go #scene{filter:brightness(1.8) saturate(.4)}
     <button class="mbtn orn" data-act="options"><span class="gem l"></span><span class="gem r"></span><span class="gem t"></span><span class="gem b"></span><span class="cursor">▶</span>Options</button>
     <button class="mbtn orn" data-act="credits"><span class="gem l"></span><span class="gem r"></span><span class="gem t"></span><span class="gem b"></span><span class="cursor">▶</span>Credits</button>
   </nav>
-  <div class="footer"><span id="menuHint" class="blink">PRESS ENTER</span> &nbsp;·&nbsp; Final Build v0.9 · PARTY PACK</div>
+  <div class="footer"><span id="menuHint" class="blink">PRESS ENTER</span> &nbsp;·&nbsp; Final Build v 1.0 · PARTY PACK</div>
 </section>
 
 <!-- GAME HUB -->
@@ -758,7 +758,7 @@ body.qd-go #scene{filter:brightness(1.8) saturate(.4)}
    CONFIG — Adrian edits this section. Everything marked PLACEHOLDER is a development value
    until he sets the real one (README: "Do not treat unfinished values as finalized").
    ====================================================================================== */
-const { CONFIG, createLocalMatch } = globalThis.RetroCombat; // shared/combat.cjs, inlined at build time (same file the Node host runs)
+const { CONFIG, createLocalMatch, moveUnavailable } = globalThis.RetroCombat; // shared/combat.cjs, inlined at build time (same file the Node host runs)
 
 /* ======================================================================================
    Party Pack rules — inlined at build time from party/party-rules.js (the same file the hub runs)
@@ -1191,8 +1191,6 @@ const R = (() => {
       const P = [[0, -36], [14, -28], [15, -6], [0, 2], [-15, -6], [-14, -28]];
       for (let i = 0; i < 6; i++) { const [x0, y0] = P[i], [x1, y1] = P[(i + 1) % 6]; line(ctx, sx + x0, sy + y0, sx + x1, sy + y1, i % 2 ? "#bfe6ff" : "#ffffff"); }
       const g = (t * 30) % 40 - 36; ctx.globalAlpha = .7; line(ctx, sx - 10, sy + g, sx - 4, sy + g - 6, "#ffffff"); }
-    if (st.defDown) { ctx.globalAlpha = .85; rect(ctx, f.x - 12, f.y - 41, 4, 5, "#ff9aa5"); rect(ctx, f.x - 11, f.y - 39, 1, 3, "#5a1010"); }
-    if (st.atkDown) { ctx.globalAlpha = .8; rect(ctx, f.x + 9, f.y - 40, 1, 4, "#ff9aa5"); rect(ctx, f.x + 8, f.y - 37, 3, 1, "#ff9aa5"); }
     ctx.globalAlpha = 1;
   }
 
@@ -2462,7 +2460,7 @@ const Battle = {
   },
   suggest(p, ids) {
     if (!settings.tips) return null;
-    const foe = this.view.players.find(x => x.id !== p.id), f = F(p.fighterId), ok = ids.filter(id => (this.mode === "local" ? !this.engine.canUse(p, id) : p.mp >= M(id).mp));
+    const foe = this.view.players.find(x => x.id !== p.id), f = F(p.fighterId), ok = ids.filter(id => (this.mode === "local" ? !this.engine.canUse(p, id) : !moveUnavailable(p, M(id))));
     if (!ok.length) return null;
     const by = k => ok.find(id => M(id).effect?.kind === k);
     if (p.hp / f.hp < 0.5 && by("regen") && !p.effects?.regen) return by("regen");
@@ -2494,9 +2492,9 @@ const Battle = {
     if (e.darkness) chips.push(`<span class="chip dark">DARKNESS ${e.darkness.turns}</span>`);
     if (e.atkDown) chips.push(`<span class="chip down">ATK −${e.atkDown.amount} · ${e.atkDown.turns}</span>`);
     if (e.regen) chips.push(`<span class="chip regen">REGEN ${e.regen.turns}</span>`);
-    if (e.roar) chips.push(`<span class="chip up">ATK +10 DEF −10 · ${e.roar.turns}</span>`);
+    if (e.roar) chips.push(`<span class="chip up">ATK +${e.roar.atk} ARC +${e.roar.arc} · ${e.roar.turns}</span>`);
     if (e.defDown) chips.push(`<span class="chip down">DEF −${e.defDown.amount} · ${e.defDown.turns}</span>`);
-    if (e.shield) chips.push(`<span class="chip regen">GLASS SHELL −${e.shield.pct}%</span>`);
+    if (e.shield) chips.push(`<span class="chip regen">GLASS SHELL −${e.shield.pct}% · ${e.shield.hits} HIT${e.shield.hits === 1 ? "" : "S"}</span>`);
     const you = this.mode === "online" && p.id === this.me ? " · YOU" : "";
     return `<span class="gem ${idx ? "l" : "r"}"></span><div class="name"><span class="tag">P${idx + 1}${you}</span><span class="full">${esc(f.name)}</span><span class="cls">${esc(f.cls)}</span><span class="led" title="Cartridge LED color"></span></div>
       <div class="bar-row"><span class="lbl">HP</span><div class="bar hp"><i class="ghost" style="width:${hpPct}%"></i><i class="fill ${hpPct <= 25 ? "low" : hpPct <= 50 ? "mid" : ""}" style="width:${hpPct}%"></i></div><span class="num">${Math.max(0, p.hp)}/${f.hp}</span></div>
@@ -2531,10 +2529,10 @@ const Battle = {
     const m = M(id);
     const tcls = { physical: "atk", arcana: "arc", utility: "util", hybrid: "hyb", drain: "arc" }[m.type] || "atk";
     const scale = m.scale ? m.scale : "UTILITY";
-    const why = this.mode === "local" ? this.engine.canUse(p, id) : (p.mp < m.mp ? "Not enough MP" : p.hp <= (m.hpCost || 0) ? "Not enough HP" : null);
+    const why = this.mode === "local" ? this.engine.canUse(p, id) : moveUnavailable(p, m);
     return `<button class="move orn ${i === this.sel ? "sel" : ""}" data-move="${esc(id)}" ${why || this.busy ? "disabled" : ""}>
       <span class="cur">▶</span><span class="k">${i + 1}</span>${suggested && !why ? `<span class="sug">SUGGESTED</span>` : ""}<span class="mn">${esc(m.name)}</span>
-      <span class="meta">${m.signature ? `<span class="sigt">SIGNATURE</span>` : ""}<span class="${tcls}">${esc(scale)}</span><span class="cost">${m.mp} MP</span>${m.hpCost ? `<span class="hpc">${m.hpCost} HP</span>` : ""}</span>
+      <span class="meta">${m.signature ? `<span class="sigt">SIGNATURE · 1 TURN COOLDOWN</span>` : ""}<span class="${tcls}">${esc(scale)}</span><span class="cost">${m.mp} MP</span>${m.hpCost ? `<span class="hpc">${m.hpCost} HP</span>` : ""}</span>
       <span class="fx">${esc(m.text || "")}</span>${why ? `<span class="why">${esc(why.toUpperCase())}</span>` : ""}</button>`;
   },
   renderPanel() {
@@ -2553,7 +2551,7 @@ const Battle = {
     const ids = this.movesFor(active);
     const sug = this.suggest(active, ids);
     const cards = ids.map((id, i) => this.moveCard(id, i, active, id === sug));
-    const anyUsable = ids.some(id => this.mode === "local" ? !this.engine.canUse(active, id) : active.mp >= M(id).mp && active.hp > (M(id).hpCost || 0));
+    const anyUsable = ids.some(id => this.mode === "local" ? !this.engine.canUse(active, id) : !moveUnavailable(active, M(id)));
     if (!anyUsable) {
       panel.innerHTML = `<div class="panel-head">No affordable moves</div><button class="orn" data-move="rest" ${this.busy ? "disabled" : ""}>Wait: recover ${CONFIG.rules.lowMp.restMp} MP and end turn</button>`;
       this.sel = 0; this.syncPanelH(); return;
@@ -2717,10 +2715,14 @@ const Battle = {
       }
       this.stats.moves[ev.playerId]++;
       if (ev.hpCost) this.floatAt(aSide, `−${ev.hpCost} HP`, "self", 10);
-      if (ev.applied) { const lbl = { darkness: "DARKNESS", atkDown: "ATK DOWN", regen: "REGEN", roar: "ATK UP · DEF DOWN", defDown: "DEF DOWN", shield: "GLASS SHELL" }[ev.applied.kind]; this.floatAt(ev.applied.playerId - 1, lbl, "info", -14); }
+      if (ev.applied) { const lbl = { darkness: "DARKNESS", atkDown: "ATK DOWN", regen: "REGEN", roar: "ATK/ARC UP", defDown: "DEF DOWN", shield: "GLASS SHELL" }[ev.applied.kind]; this.floatAt(ev.applied.playerId - 1, lbl, "info", -14); }
       if (ev.blocked) this.floatAt(["regen", "roar", "shield"].includes(ev.blocked) ? aSide : dSide, "ALREADY ACTIVE", "info", -14);
       if (ev.heal && !ev._healShown) this.floatAt(aSide, `+${ev.heal}`, "heal", -10);
       if (ev.drain && !ev._drainLater) { if (ev.drain.hp) this.floatAt(aSide, `+${ev.drain.hp} HP`, "heal", -6); if (ev.drain.mp) setTimeout(() => this.floatAt(aSide, `+${ev.drain.mp} MP`, "heal", -26), 220); }
+      if (ev.shattered) {
+        R.FX.shards(D.x, D.y - 18, 30, "#bfe6ff");
+        this.floatAt(dSide, "SHELL BREAKS", "info", -14);
+      }
       if (ev.shielded) this.floatAt(dSide, `SHELL −${ev.shieldPct}%`, "info", -34);
       if (ev.revenge) this.floatAt(aSide, "COUNTER!", "close", -30);
       if (ev.instakill) this.floatAt(dSide, "INSTANT DEFEAT", "close", -38, 1.2);

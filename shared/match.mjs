@@ -43,7 +43,7 @@ export class Match {
       players: this.players.map(({ id, connected, fighterId, hp, mp }) => {
         const fighter = this.engine?.state.players[id - 1];
         return { id, connected, fighterId, hp: fighter?.hp ?? hp, mp: fighter?.mp ?? mp,
-          ...(fighter ? { effects: structuredClone(fighter.effects) } : {}) };
+          ...(fighter ? { effects: structuredClone(fighter.effects), ...(fighter.signatureLocked ? { signatureLocked: true } : {}) } : {}) };
       }),
     };
   }

@@ -12,10 +12,10 @@
 
 | Stat | Value |
 |------|-------|
-| HP   | 400   |
+| HP   | 360   |
 | MP   | 100   |
 | ATK  | 30    |
-| DEF  | 50    |
+| DEF  | 45    |
 | ARC  | 20    |
 | SPD  | 10    |
 
@@ -65,17 +65,17 @@ a bolt of yellow lightning toward his opponent.
 - Type: Utility
 - Classification: Offensive Stance
 - Base Damage: None
-- MP Cost: TBD
-- Special Effect: Increases ATK by 10 and decreases DEF by 10.
+- MP Cost: 15
+- Special Effect: Increases ATK by 15 and ARC by 10.
 - Duration: 3 turns
 
 **Mechanics:**
-- ATK increases from 30 to 40.
-- DEF decreases from 50 to 40.
+- ATK increases from 30 to 45.
+- ARC increases from 20 to 30.
 - Both effects last for Lysander's next three turns.
 - The activation turn does not count toward the duration.
 - The stat modifications cannot stack.
-- Both ATK and DEF return to their original values
+- Both ATK and ARC return to their original values
   after expiration.
 
 **Animation:**
@@ -83,8 +83,7 @@ a bolt of yellow lightning toward his opponent.
 Lysander beats his chest three times with his fist.
 Each strike releases a pulse of golden energy.
 
-Following the third strike, his ATK increases
-while his DEF decreases.
+Following the third strike, his ATK and ARC increase.
 
 **Visual Effects:**
 - Three golden energy pulses.

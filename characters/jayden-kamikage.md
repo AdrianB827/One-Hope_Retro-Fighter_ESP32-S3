@@ -13,7 +13,7 @@
 
 | Stat | Value |
 |------|-------|
-| HP   | 350   |
+| HP   | 340   |
 | MP   | 150   |
 | ATK  | 30    |
 | DEF  | 30    |
@@ -123,8 +123,8 @@ to his idle stance.
 - Restores 5% of his maximum HP at the start of his turn.
 - Regeneration lasts for three turns.
 - Total potential recovery is 15% of maximum HP.
-- With Jayden's maximum HP of 350, the effect
-  restores approximately 53 HP over its duration,
+- With Jayden's maximum HP of 340, the effect
+  restores approximately 51 HP over its duration,
   depending on the final rounding rules.
 - Cannot restore HP beyond maximum HP.
 - Regeneration cannot stack.

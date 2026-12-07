@@ -1,5 +1,5 @@
 {
-  "note": "Crescent Fang costs no MP and deals 28 damage against Lysander.",
+  "note": "Crescent Fang costs no MP and deals 30 damage against Lysander.",
   "before": {
     "protocolVersion": 1,
     "ruleset": "development-roster-v1",
@@ -19,7 +19,7 @@
         "id": 1,
         "connected": true,
         "fighterId": "jayden",
-        "hp": 350,
+        "hp": 340,
         "mp": 150,
         "effects": {}
       },
@@ -27,7 +27,7 @@
         "id": 2,
         "connected": true,
         "fighterId": "lysander",
-        "hp": 400,
+        "hp": 360,
         "mp": 100,
         "effects": {}
       }
@@ -52,7 +52,7 @@
       "type": "move",
       "playerId": 1,
       "moveId": "crescent-fang",
-      "damage": 28,
+      "damage": 30,
       "mpCost": 0,
       "hpCost": 0,
       "applied": null,
@@ -65,7 +65,7 @@
         "id": 1,
         "connected": true,
         "fighterId": "jayden",
-        "hp": 350,
+        "hp": 340,
         "mp": 150,
         "effects": {}
       },
@@ -73,7 +73,7 @@
         "id": 2,
         "connected": true,
         "fighterId": "lysander",
-        "hp": 372,
+        "hp": 330,
         "mp": 100,
         "effects": {}
       }
