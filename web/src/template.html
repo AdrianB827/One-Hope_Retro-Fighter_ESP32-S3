@@ -610,6 +610,11 @@ body.qd-go #scene{filter:brightness(1.8) saturate(.4)}
   .waiting{min-height:62px}
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s !important;transition-duration:.01s !important}}
+/* A rotating 160vmax masked layer needs a large offscreen surface on Retina phones. */
+@media (pointer:coarse), (max-width:760px) {
+  .victory .rays { display:none }
+  .victory h2 span.chrome { animation:none; filter:none !important; text-shadow:none }
+}
 </style>
 </head>
 <body>
@@ -1847,11 +1852,11 @@ const Party = {
   },
   connect() {
     if (this.ws && this.ws.readyState <= 1) return;
-    this.mode = "party"; this.s = null;
+    clearTimeout(this.retryTimer); this.mode = "party";
     if (!location.protocol.startsWith("http")) { this.status = "offline"; Hub.render(); return; }
     this.status = "connecting"; Hub.render();
     let ws; try { ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`); } catch { this.status = "offline"; Hub.render(); return; }
-    this.ws = ws; const failT = setTimeout(() => { if (this.status === "connecting") { this.status = "offline"; Hub.render(); try { ws.close(); } catch {} } }, 3500);
+    this.ws = ws; const failT = setTimeout(() => { if (this.ws === ws && this.status === "connecting") { this.status = "offline"; Hub.render(); try { ws.close(); } catch {} } }, 3500);
     ws.onopen = () => ws.send(JSON.stringify(this.role === "screen" ? { t: "hello", role: "screen", id: "screen-" + this.id() } : { t: "hello", id: this.id(), name: (settings.name || "").trim() || "" }));
     ws.onmessage = e => { if (this.ws !== ws) return; let m; try { m = JSON.parse(e.data); } catch { return; }
       if (m.t === "fightState") { Connect.session?.receiveState?.(m.state); return; }
@@ -1863,10 +1868,15 @@ const Party = {
         if (this.s?.fight && !Battle.animating) { Battle.busy = false; if (Screens.current === "battle") Battle.renderPanel(); }
         toast({ fighter_two_players: "Retro Fighter needs exactly two players. Extra devices can join as big screens.", room_full: "This party is full (4 players).", host_only: "Player 1 picks the game.", game_running: "A game is already running. Wait for the next one.", screen_only: "The big screen only watches." }[m.code] || `Cartridge said: ${m.code}`); } };
     ws.onclose = () => { clearTimeout(failT); if (this.ws !== ws) return; Lighting.error(true); this.ws = null;
-      if (this.mode === "party" && this.retry < 5) { this.status = "connecting"; this.retry++; Hub.render(); setTimeout(() => this.mode === "party" && !this.ws && this.connect(), 1200); }
+      if (this.mode === "party") {
+        this.status = "connecting"; Hub.render();
+        const delay = Math.min(10000, 1200 * 2 ** Math.min(this.retry++, 4));
+        this.retryTimer = setTimeout(() => { if (this.mode === "party" && !this.ws) this.connect(); }, delay);
+      }
       else { this.status = "offline"; Hub.render(); } };
   },
   disconnect() {
+    clearTimeout(this.retryTimer); clearInterval(this.uiT); Arena.stop();
     if (PartyFight.matchId) PartyFight.clear();
     Hub.askedName = false; this.role = null; this.retry = 0;
     Lighting.release(); Referee.stop(); PhoneHost.stop(); this.noScreen = false;
@@ -1897,8 +1907,8 @@ const Party = {
     const prev = this.s; this.s = s; s._at = performance.now(); this.noScreen = false;
     if (this.mode === "party") {
       const playing = !["lobby"].includes(s.phase);
-      if (playing && Screens.current !== "party") this.enter();
-      if (!playing && Screens.current === "party") { $$(".victory").forEach(n => n.remove()); Hub.open("party"); return; }
+      if (playing && (Screens.current !== "party" || (s.phase !== "result" && (prev?.phase === "result" || prev?.game !== s.game)))) this.enter();
+      if (!playing && Screens.current === "party") { Arena.stop(); $$(".victory").forEach(n => n.remove()); Hub.open("party"); return; }
       if (Screens.current === "hub" && (prev?.rev !== s.rev || prev?.screens !== s.screens || prev?.you !== s.you)) Hub.render();
     }
 
@@ -1907,6 +1917,7 @@ const Party = {
     if (Screens.current === "party") this.render(prev);
   },
   enter() {
+    Arena.stop();
     $("#ptQuit").textContent = this.mode === "party" ? "Leave Party" : "Games";
     Screens.show("party"); $("#party").dataset.game = this.s?.game || ""; BattleArt.setScene({ quickdraw: "western", tug: "jungle", rps: "neon", connect4: "neon", hockey: "neon", curve: "neon", tanks: "default", sumo: "jungle" }[this.s?.game] || "default");
     $("#party").classList.toggle("arena-game", Arena.is(this.s?.game)); $("#party").classList.toggle("crowd", (this.s?.players.length || 2) > 2);
@@ -1942,7 +1953,7 @@ const Party = {
       this.stage = null; if (this.s && Screens.current === "party") this.render(this.s); }); // re-stage after the ground moved
   },
   render(prev) {
-    const s = this.s; if (!s) return;
+    const s = this.s; if (!s || (s.phase === "result" && document.querySelector(".victory"))) return;
     if (this.built !== s.game) this.buildControls();
     const g = PARTY_CONFIG.games[s.game], C = PARTY_CONFIG.colors, me = this.me(), ev = s.lastEvent;
     const name = n => { const p = s.players.find(x => x.slot === n); return p ? p.name : `Player ${n}`; };
@@ -2101,6 +2112,7 @@ const Party = {
     }
   },
   result() {
+    Arena.stop();
     const s = this.s, w = s.winner, g = PARTY_CONFIG.games[s.game], me = this.me(), wins = s.winners?.length ? s.winners : [w], lost = me && !wins.includes(me);
     const name = n => s.players.find(x => x.slot === n)?.name || `Player ${n}`, sc = n => s.players.find(x => x.slot === n)?.score || 0;
     R.setRope(null); $("#ptMeter").classList.add("hidden");
@@ -2142,7 +2154,23 @@ const Arena = {
   is(g) { return this.GAMES.includes(g); },
   cv: null, ctx: null, view: null, trails: null, heads: {}, raf: 0, sendT: 0, pending: null, game: null, me: null, s: null,
   reset() { this.trails = null; this.heads = {}; this.flashes = []; },
-  stop() { cancelAnimationFrame(this.raf); this.raf = 0; $("#arena").classList.add("hidden"); window.removeEventListener("keydown", this.keyH); window.removeEventListener("keyup", this.keyH); },
+  stop() {
+    cancelAnimationFrame(this.raf); this.raf = 0;
+    clearTimeout(this.pt); this.pending = null;
+    if (this.keyH) {
+      window.removeEventListener("keydown", this.keyH);
+      window.removeEventListener("keyup", this.keyH);
+      this.keyH = null;
+    }
+    if (this.cv) {
+      this.cv.classList.add("hidden");
+      this.cv.onpointerdown = this.cv.onpointermove = null;
+      this.cv.width = this.cv.height = 1;
+      this.cv = this.ctx = null;
+    }
+    if (this.trailCv) this.trailCv.width = this.trailCv.height = 1;
+    this.trailCv = null; this.segs = []; this.reset();
+  },
   controls(game, me) {
     const C = PARTY_CONFIG.colors, c = me ? C[me] : "#cfe8ff";
     if (game === "tanks" || game === "sumo") return `<div class="ar-ctl" style="--c:${c}"><div class="ar-stick" id="arStick"><i></i></div>${game === "tanks" ? `<button class="pt-pad orn ar-fire" id="arFire" style="--c:${c}"><b>FIRE</b><small>TAP</small></button>` : `<div class="ar-tip">PUSH THEM OFF THE RING</div>`}</div>`;
@@ -2162,12 +2190,13 @@ const Arena = {
     const availW = innerWidth - 24, availH = Math.max(120, bot - top), k = Math.min(availW / w, availH / h);
     const cw = Math.floor(w * k), ch = Math.floor(h * k), dpr = Math.min(2, devicePixelRatio || 1);
     Object.assign(cv.style, { left: Math.round((innerWidth - cw) / 2) + "px", top: Math.round(top + (availH - ch) / 2) + "px", width: cw + "px", height: ch + "px" });
-    if (cv.width !== cw * dpr || cv.height !== ch * dpr) { cv.width = cw * dpr; cv.height = ch * dpr; this.trailCv = null; }
+    const width = Math.round(cw * dpr), height = Math.round(ch * dpr);
+    if (cv.width !== width || cv.height !== height) { cv.width = width; cv.height = height; this.trailCv = null; }
     this.k = k * dpr; this.cw = cw; this.ch = ch;
   },
   bind(game) {
     this.game = game; this.cv = $("#arena"); this.ctx = this.cv.getContext("2d"); this.s = Party.s; this.reset();
-    requestAnimationFrame(() => this.layout());
+    this.layout();
     const send = (msg, slot) => Party.send(msg, slot);
     const throttle = (msg, slot) => { this.pending = [msg, slot]; const now = performance.now(); if (now - this.sendT > 40) { this.sendT = now; send(...this.pending); this.pending = null; } else clearTimeout(this.pt), this.pt = setTimeout(() => { if (this.pending) { this.sendT = performance.now(); send(...this.pending); this.pending = null; } }, 45); };
     // stick (tanks / sumo)
@@ -2218,7 +2247,7 @@ const Arena = {
     if (this.game === "curve" && s.sim) {
       for (const [k, h] of Object.entries(s.sim.p)) {
         const prev = this.heads[k]; this.heads[k] = h;
-        if (prev && h.d && prev.d && prev.g === h.g && h.alive !== false) (this.segs ||= []).push([+k, prev.x, prev.y, h.x, h.y]);
+        if (prev && h.d && prev.d && prev.g === h.g && (prev.x !== h.x || prev.y !== h.y) && h.alive !== false) (this.segs ||= []).push([+k, prev.x, prev.y, h.x, h.y]);
       }
     }
     const tip = $("#arTip"); if (tip && s.phase === "turn") { const mine = !me || s.turnSlot === me; tip.textContent = mine ? `${me ? "YOUR" : `PLAYER ${s.turnSlot}'S`} TURN · TAP A COLUMN` : `PLAYER ${s.turnSlot} IS THINKING…`; tip.style.color = PARTY_CONFIG.colors[s.turnSlot]; }
