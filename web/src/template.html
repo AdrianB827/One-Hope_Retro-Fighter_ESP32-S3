@@ -447,7 +447,7 @@ body.qd-go #scene{filter:brightness(1.8) saturate(.4)}
 .netbar.in-game{position:absolute;left:50%;transform:translateX(-50%);bottom:auto;top:max(8px,env(safe-area-inset-top));padding:5px 10px;font-size:7px;z-index:4;max-width:60vw;display:none}
 #party.controller .netbar.in-game,#party.bigscreen .netbar.in-game{display:flex}.netbar.in-game span{display:none}.netbar.in-game b{font-size:7px}
 .namebox{width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
-.namebox label{font-size:9px;color:var(--gold)}.namebox input{width:min(320px,80vw);padding:14px;font:12px var(--pixel);color:#fff;background:#0a0626;border:3px solid #5d8dff;text-align:center}
+.namebox label{font-size:9px;color:var(--gold)}.namebox input{width:min(320px,80vw);padding:14px;font:16px var(--pixel);color:#fff;background:#0a0626;border:3px solid #5d8dff;text-align:center}
 .namebox .btn{min-width:min(320px,80vw)}.namebox small{font-size:7px;line-height:1.7;color:var(--text-3);max-width:340px}
 .hp-msg.big{font-size:11px;line-height:2}.hp-msg b{font-weight:400;color:#fff}
 #party.bigscreen .pt-controls{display:none}
@@ -792,6 +792,7 @@ function toast(text) { const t = $("#toast"); t.textContent = text; t.classList.
    ====================================================================================== */
 const Sound = (() => {
   let ctx = null, track = null, trackKey = null;
+  let audioUnlocked = false;
   const ac = () => { if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch {} } if (ctx?.state === "suspended") ctx.resume(); return ctx; };
   function tone(freq, dur, { type = "square", vol = 0.06, slide = 0, delay = 0 } = {}) {
     const c = ac(); if (!c || !settings.sfx) return;
@@ -836,7 +837,7 @@ const Sound = (() => {
       track = null;
     }
     trackKey = key;
-    if (!settings.music || !key || !CONFIG.music[key]) return;
+    if (!audioUnlocked || !settings.music || !key || !CONFIG.music[key]) return;
     const path = document.documentElement.dataset.soundtrack === "cartridge" ? "/music/" + key + ".mp3" : CONFIG.music[key];
     const a = new Audio(encodeURI(path)); a.loop = key !== "victory"; a.volume = 0.35;
     a.addEventListener("error", () => { if (track === a) track = null; }, { once: true });
@@ -851,7 +852,7 @@ const Sound = (() => {
   const pauseAll = hidden => { try { if (hidden) { track?.pause(); ctx?.suspend(); } else { ctx?.resume(); if (track && settings.music) track.play().catch(() => {}); } } catch {} };
   document.addEventListener("visibilitychange", () => pauseAll(document.hidden));
   addEventListener("pagehide", () => pauseAll(true)); addEventListener("pageshow", () => pauseAll(document.hidden));
-  return { sfx: (k) => sfx[k]?.(), music, unlock: () => { ac(); if (track?.paused && settings.music) track.play().catch(() => {}); }, stop: () => music(null) };
+  return { sfx: (k) => sfx[k]?.(), music, unlock: () => { audioUnlocked = true; ac(); if (!track && trackKey) music(trackKey); else if (track?.paused && settings.music) track.play().catch(() => {}); }, stop: () => music(null) };
 })();
 
 /* ======================================================================================
@@ -879,7 +880,9 @@ const BG = (() => {
 
   function resize() {
     const vw = innerWidth, vh = innerHeight;
+    if (!on || !vw || !vh) return;
     P = Math.max(1, Math.round(Math.min(vw, vh) / 330));
+    if (cache.width === Math.ceil(vw / P) && cache.height === Math.ceil(vh / P)) return;
     W = Math.ceil(vw / P); H = Math.ceil(vh / P);
     cvs.width = cache.width = W; cvs.height = cache.height = H;
     ctx.imageSmoothingEnabled = false;
@@ -987,7 +990,7 @@ const BG = (() => {
     if (meteor) { meteor.l++; for (let i = 0; i < 16; i++) { ctx.globalAlpha = (1 - i / 16) * (1 - meteor.l / 50); R(ctx, meteor.x + meteor.l * 3 - i * 2, meteor.y + meteor.l - i * .7, 2, 1, i ? "#a9c4ff" : "#fff"); } ctx.globalAlpha = 1; if (meteor.l > 50) meteor = null; }
   }
   addEventListener("resize", resize);
-  return { init: resize, frame, show(v) { on = v; if (!v) ctx.clearRect(0, 0, W, H); }, groundFrac: () => (W > H ? 0.68 : 0.6) };
+  return { init: resize, frame, show(v) { on = v; if (v) resize(); else ctx.clearRect(0, 0, W, H); }, groundFrac: () => (W > H ? 0.68 : 0.6) };
 })();
 
 /* Painted battle backdrop (generated in Figma to match the menu art). Anchored so the open
@@ -1718,7 +1721,8 @@ const Hub = {
     $("#hubPartyIn").innerHTML = `<div class="namebox"><label for="pName">YOUR NAME</label><input id="pName" maxlength="12" autocomplete="nickname" placeholder="Mina" value="${esc(settings.name || "")}">
       <button class="btn orn sel" id="pGo">Join</button><button class="btn orn" id="pScreen">Use this device as the big screen</button>
       <small>Big screen = a laptop or TV everyone looks at. Phones then only show your buttons.</small></div>`;
-    renderNet(); setTimeout(() => $("#pName")?.focus(), 50);
+    renderNet();
+    if (matchMedia("(pointer: fine)").matches) $("#pName").focus();
     const go = () => { settings.name = ($("#pName").value || "").trim().slice(0, 12); saveSettings(); this.askedName = true; Sound.sfx("select"); Party.connect(); this.render(); };
     $("#pGo").onclick = go; $("#pName").onkeydown = e => { if (e.key === "Enter") go(); };
     $("#pScreen").onclick = () => { Party.role = "screen"; this.askedName = true; Sound.sfx("select"); Party.connect(); this.render(); };
@@ -3062,9 +3066,9 @@ document.addEventListener("fullscreenchange", () => full.textContent = document.
 
 /* --- boot --- */
 R.init(); BattleArt.init();
-if (/[?&]join\b/.test(location.search)) { history.replaceState(null, "", location.pathname); setTimeout(() => { Sound.unlock(); Hub.open("party"); }, 0); }
-if (window.SPRITES) R.loadSprites(window.SPRITES); // drop-in hook for Adrian's sprite sheets
-Menu.open();
+if (window.SPRITES) R.loadSprites(window.SPRITES);
+if (new URLSearchParams(location.search).has("join")) Hub.open("party");
+else Menu.open();
 for (const event of ["pointerdown","click","keydown"]) {
   addEventListener(event, Sound.unlock, { once:true, capture:true });
 }
