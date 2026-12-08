@@ -4651,7 +4651,7 @@ const Cartridge = {
   },
   line() { const i = this.info; return i ? `<br>HOSTED BY THE ONE HOPE CARTRIDGE · ${esc(i.chip)} · Wi-Fi ${esc(i.ssid)} · ${i.phones} phone${i.phones === 1 ? "" : "s"} · ${this.rate} msgs/s` : ""; },
 };
-Cartridge.poll().then(() => { if (Cartridge.info && Screens.current === "menu" && !Party.mode) Hub.open("party"); }); setInterval(() => { if (["hub", "party"].includes(Screens.current) && (Cartridge.info || Party.role === "screen")) Cartridge.poll(); }, 2000);
+Cartridge.poll().then(() => { if (Cartridge.info && !new URLSearchParams(location.search).has("play") && Screens.current === "menu" && !Party.mode) Hub.open("party"); }); setInterval(() => { if (["hub", "party"].includes(Screens.current) && (Cartridge.info || Party.role === "screen")) Cartridge.poll(); }, 2000);
 
 /* PhoneHost: no big screen on the cartridge? One phone quietly runs the rules (a hidden second socket
    that tells the cartridge "I'm the screen") while still playing as a normal phone. A real big screen
