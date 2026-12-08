@@ -46,7 +46,8 @@ class MainActivity : ComponentActivity() {
     companion object {
         const val SSID_PREFIX = "OneHope-"
         const val PASSPHRASE = "letsplay"
-        const val CARTRIDGE_URL = "http://192.168.4.1/"
+        const val CARTRIDGE_BASE = "http://192.168.4.1/"
+        const val CARTRIDGE_URL = CARTRIDGE_BASE + "?join"
         const val LAUNCHER_URL = "file:///android_asset/launcher.html"
         const val BUNDLED_GAME_URL = "file:///android_asset/game/index.html"
         const val PREFS = "onehope"
@@ -298,7 +299,7 @@ class MainActivity : ComponentActivity() {
             Thread {
                 val cartridge = wifi.firstOrNull { network ->
                     runCatching {
-                        val connection = network.openConnection(java.net.URL(CARTRIDGE_URL + "cartridge.json")) as java.net.HttpURLConnection
+                        val connection = network.openConnection(java.net.URL(CARTRIDGE_BASE + "cartridge.json")) as java.net.HttpURLConnection
                         try {
                             connection.connectTimeout = 1200
                             connection.readTimeout = 1200

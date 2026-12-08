@@ -289,10 +289,17 @@ void setup() {
     AsyncWebServerResponse *res = r->beginResponse(200, "application/json", j);
     res->addHeader("Cache-Control", "no-store"); r->send(res);
   });
-  // the game page (gzip in flash; the browser unzips it)
-  server.on("/", HTTP_GET, [](AsyncWebServerRequest *r) {
-    AsyncWebServerResponse *res = r->beginResponse(LittleFS, "/index.html.gz", "text/html");
-    res->addHeader("Content-Encoding", "gzip"); res->addHeader("Cache-Control", "no-cache"); r->send(res);
+  // Captive probes can arrive under an OS-owned hostname. The launcher uses
+  // absolute cartridge links so gameplay always has the same storage origin.
+  auto page = [](AsyncWebServerRequest *r, const char *path) {
+    auto *response = r->beginResponse(LittleFS, path, "text/html; charset=utf-8");
+    response->addHeader("Content-Encoding", "gzip");
+    response->addHeader("Cache-Control", "no-store");
+    r->send(response);
+  };
+  auto portal = [page](AsyncWebServerRequest *r) { page(r, "/launcher.html.gz"); };
+  server.on("/", HTTP_GET, [page](AsyncWebServerRequest *r) {
+    page(r, r->hasParam("join") || r->hasParam("play") ? "/index.html.gz" : "/launcher.html.gz");
   });
   for (const char *path : {"/music/menu.mp3", "/music/select.mp3", "/music/battle.mp3", "/music/victory.mp3"}) {
     server.on(path, HTTP_GET, [path](AsyncWebServerRequest *request) {
@@ -302,17 +309,6 @@ void setup() {
       request->send(response);
     });
   }
-  // captive-portal checks from Android / iOS / Windows → open the game
-  // Serve a small sign-in page directly to captive-network assistants.
-  auto portal = [](AsyncWebServerRequest *r) {
-    auto *response = r->beginResponse(200, "text/html; charset=utf-8",
-      "<!doctype html><meta name='viewport' content='width=device-width,initial-scale=1'>"
-      "<title>One Hope</title><h1>One Hope</h1><p>You are connected to the cartridge.</p>"
-      "<p><a href='http://192.168.4.1/?join'>Open Party Mode</a></p>"
-      "<p>You can also open http://192.168.4.1/ in Safari or Chrome.</p>");
-    response->addHeader("Cache-Control", "no-store");
-    r->send(response);
-  };
   for (const char *path : {"/generate_204", "/gen_204", "/hotspot-detect.html", "/library/test/success.html", "/ncsi.txt", "/connecttest.txt", "/fwlink", "/redirect"})
     server.on(path, HTTP_ANY, portal);
   server.onNotFound([](AsyncWebServerRequest *r) { r->redirect("http://192.168.4.1/"); });

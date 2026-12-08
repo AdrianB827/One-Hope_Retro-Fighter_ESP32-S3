@@ -72,10 +72,10 @@ window.onAppStatus = s => {
   $("forget").style.display = s.host ? "" : "none";
   $("ver").textContent = "APP v" + (s.version || "?") + (s.canAutoJoin ? "" : " · JOIN ONEHOPE WI-FI IN SETTINGS FIRST");
 };
-$("join").onclick = () => { tap(30); app ? app.joinCartridgeParty() : location.href = "http://192.168.4.1/"; };
+$("join").onclick = () => { tap(30); app ? app.joinCartridgeParty() : location.href = "http://192.168.4.1/?join"; };
 const ONLINE = "https://one-hope-43012481156.us-central1.run.app/";
 $("online").onclick = () => { tap(30); app ? app.useHost(ONLINE) : location.href = ONLINE; };
-$("local").onclick = () => { tap(30); app ? app.playOnThisPhone() : location.href = "game/index.html"; };
+$("local").onclick = () => { tap(30); app ? app.playOnThisPhone() : location.href = "http://192.168.4.1/?play"; };
 function joinComputer(raw) {
   try {
     const text = raw.trim();
@@ -98,6 +98,12 @@ $("go").onclick = () => joinComputer($("host").value);
 $("host").onkeydown = e => { if (e.key === "Enter") $("go").click(); };
 $("forget").onclick = () => { tap(20); app && app.forgetHost(); };
 if (app) window.onAppStatus(JSON.parse(app.status()));
+else {
+  $("msg").textContent = "Connected to the cartridge. Online play requires an internet connection.";
+  $("join").querySelector("small").textContent = "OPEN THE CARTRIDGE PARTY LOBBY";
+  $("local").querySelector("small").textContent = "SAME-SCREEN PLAY OVER CARTRIDGE WI-FI";
+  $("forget").hidden = true;
+}
 </script>
 </body>
 </html>

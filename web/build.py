@@ -49,3 +49,9 @@ if len(sys.argv) == 1:   # also refresh the cartridge's copy: gzip, stored in th
     gz = gzip.compress(cartridge.encode(), compresslevel=9, mtime=0)
     open(os.path.join(data_dir, "index.html.gz"), "wb").write(gz)
     print(f"built firmware/one-hope-cartridge/data/index.html.gz ({len(gz) // 1024} KB)")
+
+    assets = os.path.join(ROOT, "android", "app", "src", "main", "assets")
+    launcher = rd(assets, "launcher.html").replace("fonts/PressStart2P.ttf",
+        "data:font/woff2;base64," + b64(SRC, "fonts", "press-start-2p-latin-400-normal.woff2"))
+    with open(os.path.join(data_dir, "launcher.html.gz"), "wb") as f:
+        f.write(gzip.compress(launcher.encode(), compresslevel=9, mtime=0))
